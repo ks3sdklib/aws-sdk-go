@@ -125,6 +125,7 @@ type OptionalFields struct {
 	// Valid values:
 	// Size: The size of the object.
 	// LastModifiedDate: The last modified time of an object.
+	// LastAccessDate: The last access time of an object.
 	// ETag: The ETag value of an object, used to identify its contents.
 	// StorageClass: The storage type of Object.
 	// IsMultipartUploaded: Is it an object uploaded through shard upload method.

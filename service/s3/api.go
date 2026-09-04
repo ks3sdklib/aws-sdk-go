@@ -3404,6 +3404,9 @@ type HeadObjectOutput struct {
 	// Last modified date of the object
 	LastModified *time.Time `location:"header" locationName:"Last-Modified" type:"timestamp" timestampFormat:"rfc822"`
 
+	// 最后访问时间。
+	LastAccess *time.Time `location:"header" locationName:"Last-Access" type:"timestamp" timestampFormat:"rfc822"`
+
 	// This is set to the number of metadata entries not returned in x-amz-meta
 	// headers. This can happen if you create metadata using an API like SOAP that
 	// supports more flexible metadata than the REST API. For example, using SOAP,
@@ -3990,6 +3993,9 @@ type Object struct {
 
 	// 对象最后被修改的时间。
 	LastModified *time.Time `type:"timestamp" timestampFormat:"iso8601"`
+
+	// 最后访问时间。
+	LastAccess *time.Time `type:"timestamp" timestampFormat:"iso8601"`
 
 	// 保存对象所有者信息的容器。
 	Owner *Owner `type:"structure"`
