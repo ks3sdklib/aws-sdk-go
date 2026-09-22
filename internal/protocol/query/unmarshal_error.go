@@ -17,6 +17,7 @@ type XmlErrorResponse struct {
 	Message    string   `xml:"Message"`
 	Resource   string   `xml:"Resource"`
 	RequestID  string   `xml:"RequestId"`
+	EC         string   `xml:"EC"`
 }
 
 type Ks3BillJsonErrorResponse struct {
@@ -24,6 +25,7 @@ type Ks3BillJsonErrorResponse struct {
 	Code      string   `xml:"Code"`
 	Message   string   `xml:"Message"`
 	RequestID string   `xml:"RequestId"`
+	EC        string   `json:"EC"`
 }
 
 type Ks3BillXmlErrorResponse struct {
@@ -36,6 +38,7 @@ type Ks3BillXmlError struct {
 	XMLName xml.Name `xml:"Error"`
 	Code    string   `xml:"Code"`
 	Message string   `xml:"Message"`
+	EC      string   `xml:"EC"`
 }
 
 // UnmarshalError unmarshal an error response for an AWS Query service.
@@ -57,7 +60,11 @@ func UnmarshalError(r *aws.Request) {
 				return
 			}
 
-			r.Error = apierr.NewRequestError(apierr.New(resp.Error.Code, resp.Error.Message, nil), r.HTTPResponse.StatusCode, resp.RequestID)
+			ec := resp.Error.EC
+			if ec == "" {
+				ec = r.HTTPResponse.Header.Get("x-kss-ec")
+			}
+			r.Error = apierr.NewRequestError(apierr.New(resp.Error.Code, resp.Error.Message, nil), r.HTTPResponse.StatusCode, resp.RequestID, ec)
 			return
 		}
 
@@ -68,7 +75,11 @@ func UnmarshalError(r *aws.Request) {
 			return
 		}
 
-		r.Error = apierr.NewRequestError(apierr.New(resp.Code, resp.Message, nil), r.HTTPResponse.StatusCode, resp.RequestID)
+		ec := resp.EC
+		if ec == "" {
+			ec = r.HTTPResponse.Header.Get("x-kss-ec")
+		}
+		r.Error = apierr.NewRequestError(apierr.New(resp.Code, resp.Message, nil), r.HTTPResponse.StatusCode, resp.RequestID, ec)
 		return
 	}
 
@@ -84,7 +95,8 @@ func UnmarshalError(r *aws.Request) {
 			title = matches[1]
 		}
 
-		r.Error = apierr.NewRequestError(apierr.New(title, "", nil), r.HTTPResponse.StatusCode, "")
+		ec := r.HTTPResponse.Header.Get("x-kss-ec")
+		r.Error = apierr.NewRequestError(apierr.New(title, "", nil), r.HTTPResponse.StatusCode, "", ec)
 		return
 	}
 
@@ -99,10 +111,15 @@ func UnmarshalError(r *aws.Request) {
 	if err != nil && err != io.EOF {
 		r.Error = apierr.New("Unmarshal", "failed to decode query XML error response", err)
 	} else {
+		ec := resp.EC
+		if ec == "" {
+			ec = r.HTTPResponse.Header.Get("x-kss-ec")
+		}
 		r.Error = apierr.NewRequestError(
 			apierr.New(resp.Code, resp.Message, nil),
 			r.HTTPResponse.StatusCode,
 			resp.RequestID,
+			ec,
 		)
 	}
 }

@@ -49,6 +49,7 @@ func UnmarshalError(r *aws.Request) {
 			apierr.New(resp.Code, resp.Message, nil),
 			r.HTTPResponse.StatusCode,
 			resp.RequestID,
+			"",
 		)
 	}
 }

@@ -97,6 +97,7 @@ type RequestError struct {
 	*BaseError
 	statusCode int
 	requestID  string
+	ec         string
 }
 
 // NewRequestError returns a wrapped error with additional information for request
@@ -107,19 +108,24 @@ type RequestError struct {
 // that may be meaningful.
 //
 // Also wraps original errors via the BaseError.
-func NewRequestError(base *BaseError, statusCode int, requestID string) *RequestError {
+func NewRequestError(base *BaseError, statusCode int, requestID string, ec string) *RequestError {
 	return &RequestError{
 		BaseError:  base,
 		statusCode: statusCode,
 		requestID:  requestID,
+		ec:         ec,
 	}
 }
 
 // Error returns the string representation of the error.
 // Satisfies the error interface.
 func (r *RequestError) Error() string {
-	return r.ErrorWithExtra(fmt.Sprintf("status code: %d, request id: [%s]",
-		r.statusCode, r.requestID))
+	extra := fmt.Sprintf("status code: %d, request id: [%s]",
+		r.statusCode, r.requestID)
+	if r.ec != "" {
+		extra += fmt.Sprintf(", ec: %s", r.ec)
+	}
+	return r.ErrorWithExtra(extra)
 }
 
 // String returns the string representation of the error.

@@ -98,6 +98,7 @@ func UnmarshalError(req *aws.Request) {
 			apierr.New("Unmarshal", req.HTTPResponse.Status, nil),
 			req.HTTPResponse.StatusCode,
 			"",
+			"",
 		)
 		return
 	}
@@ -111,6 +112,7 @@ func UnmarshalError(req *aws.Request) {
 	req.Error = apierr.NewRequestError(
 		apierr.New(codes[len(codes)-1], jsonErr.Message, nil),
 		req.HTTPResponse.StatusCode,
+		"",
 		"",
 	)
 }

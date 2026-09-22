@@ -44,6 +44,7 @@ func unmarshalError(req *Request) {
 			apierr.New("UnmarshaleError", req.HTTPResponse.Status, fmt.Errorf("empty body")),
 			req.HTTPResponse.StatusCode,
 			"",
+			"",
 		)
 		return
 	}
@@ -55,6 +56,7 @@ func unmarshalError(req *Request) {
 	req.Error = apierr.NewRequestError(
 		apierr.New(jsonErr.Code, jsonErr.Message, nil),
 		req.HTTPResponse.StatusCode,
+		"",
 		"",
 	)
 }
