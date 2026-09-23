@@ -266,38 +266,6 @@ func (c *S3) DeleteBucketPolicyWithContext(ctx aws.Context, input *DeleteBucketP
 	return out, err
 }
 
-// DeleteBucketWebsiteRequest generates a request for the DeleteBucketWebsite operation.
-func (c *S3) DeleteBucketWebsiteRequest(input *DeleteBucketWebsiteInput) (req *aws.Request, output *DeleteBucketWebsiteOutput) {
-	op := &aws.Operation{
-		Name:       "DeleteBucketWebsite",
-		HTTPMethod: "DELETE",
-		HTTPPath:   "/{Bucket}?website",
-	}
-
-	if input == nil {
-		input = &DeleteBucketWebsiteInput{}
-	}
-
-	req = c.newRequest(op, input, output)
-	output = &DeleteBucketWebsiteOutput{}
-	req.Data = output
-	return
-}
-
-// DeleteBucketWebsite This operation removes the website configuration from the bucket.
-func (c *S3) DeleteBucketWebsite(input *DeleteBucketWebsiteInput) (*DeleteBucketWebsiteOutput, error) {
-	req, out := c.DeleteBucketWebsiteRequest(input)
-	err := req.Send()
-	return out, err
-}
-
-func (c *S3) DeleteBucketWebsiteWithContext(ctx aws.Context, input *DeleteBucketWebsiteInput) (*DeleteBucketWebsiteOutput, error) {
-	req, out := c.DeleteBucketWebsiteRequest(input)
-	req.SetContext(ctx)
-	err := req.Send()
-	return out, err
-}
-
 // DeleteObjectRequest generates a request for the DeleteObject operation.
 func (c *S3) DeleteObjectRequest(input *DeleteObjectInput) (req *aws.Request, output *DeleteObjectOutput) {
 	op := &aws.Operation{
@@ -636,38 +604,6 @@ func (c *S3) GetBucketVersioning(input *GetBucketVersioningInput) (*GetBucketVer
 
 func (c *S3) GetBucketVersioningWithContext(ctx aws.Context, input *GetBucketVersioningInput) (*GetBucketVersioningOutput, error) {
 	req, out := c.GetBucketVersioningRequest(input)
-	req.SetContext(ctx)
-	err := req.Send()
-	return out, err
-}
-
-// GetBucketWebsiteRequest generates a request for the GetBucketWebsite operation.
-func (c *S3) GetBucketWebsiteRequest(input *GetBucketWebsiteInput) (req *aws.Request, output *GetBucketWebsiteOutput) {
-	op := &aws.Operation{
-		Name:       "GetBucketWebsite",
-		HTTPMethod: "GET",
-		HTTPPath:   "/{Bucket}?website",
-	}
-
-	if input == nil {
-		input = &GetBucketWebsiteInput{}
-	}
-
-	req = c.newRequest(op, input, output)
-	output = &GetBucketWebsiteOutput{}
-	req.Data = output
-	return
-}
-
-// GetBucketWebsite Returns the website configuration for a bucket.
-func (c *S3) GetBucketWebsite(input *GetBucketWebsiteInput) (*GetBucketWebsiteOutput, error) {
-	req, out := c.GetBucketWebsiteRequest(input)
-	err := req.Send()
-	return out, err
-}
-
-func (c *S3) GetBucketWebsiteWithContext(ctx aws.Context, input *GetBucketWebsiteInput) (*GetBucketWebsiteOutput, error) {
-	req, out := c.GetBucketWebsiteRequest(input)
 	req.SetContext(ctx)
 	err := req.Send()
 	return out, err
@@ -1314,24 +1250,6 @@ func (c *S3) PutBucketVersioningWithContext(ctx aws.Context, input *PutBucketVer
 	return out, err
 }
 
-// PutBucketWebsiteRequest generates a request for the PutBucketWebsite operation.
-func (c *S3) PutBucketWebsiteRequest(input *PutBucketWebsiteInput) (req *aws.Request, output *PutBucketWebsiteOutput) {
-	op := &aws.Operation{
-		Name:       "PutBucketWebsite",
-		HTTPMethod: "PUT",
-		HTTPPath:   "/{Bucket}?website",
-	}
-
-	if input == nil {
-		input = &PutBucketWebsiteInput{}
-	}
-
-	req = c.newRequest(op, input, output)
-	output = &PutBucketWebsiteOutput{}
-	req.Data = output
-	return
-}
-
 type metadataGeneratePresignedUrlInput struct {
 	SDKShapeTraits bool `type:"structure" payload:"GeneratePresignedUrlInput"`
 }
@@ -1393,20 +1311,6 @@ type GeneratePresignedUrlInput struct {
 }
 type GeneratePresignedUrlOutput struct {
 	url *string
-}
-
-// PutBucketWebsite Set the website configuration for a bucket.
-func (c *S3) PutBucketWebsite(input *PutBucketWebsiteInput) (*PutBucketWebsiteOutput, error) {
-	req, out := c.PutBucketWebsiteRequest(input)
-	err := req.Send()
-	return out, err
-}
-
-func (c *S3) PutBucketWebsiteWithContext(ctx aws.Context, input *PutBucketWebsiteInput) (*PutBucketWebsiteOutput, error) {
-	req, out := c.PutBucketWebsiteRequest(input)
-	req.SetContext(ctx)
-	err := req.Send()
-	return out, err
 }
 
 // PutObjectRequest generates a request for the PutObject operation.
@@ -1933,30 +1837,6 @@ type metadataCompletedPart struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-type Condition struct {
-	// The HTTP error code when the redirect is applied. In the event of an error,
-	// if the error code equals this value, then the specified redirect is applied.
-	// Required when parent element Condition is specified and sibling KeyPrefixEquals
-	// is not specified. If both are specified, then both must be true for the redirect
-	// to be applied.
-	HTTPErrorCodeReturnedEquals *string `locationName:"HttpErrorCodeReturnedEquals" type:"string"`
-
-	// The object key name prefix when the redirect is applied. For example, to
-	// redirect requests for ExamplePage.html, the key prefix will be ExamplePage.html.
-	// To redirect request for all pages with the prefix docs/, the key prefix will
-	// be /docs, which identifies all objects in the docs/ folder. Required when
-	// the parent element Condition is specified and sibling HttpErrorCodeReturnedEquals
-	// is not specified. If both conditions are specified, both must be true for
-	// the redirect to be applied.
-	KeyPrefixEquals *string `type:"string"`
-
-	metadataCondition `json:"-" xml:"-"`
-}
-
-type metadataCondition struct {
-	SDKShapeTraits bool `type:"structure"`
-}
-
 type CopyObjectInput struct {
 	// The canned ACL to apply to the object.
 	ACL *string `location:"header" locationName:"x-amz-acl" type:"string"`
@@ -2474,36 +2354,6 @@ type metadataDeleteBucketPolicyOutput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-type DeleteBucketWebsiteInput struct {
-	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
-
-	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
-
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
-	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
-
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
-	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
-
-	metadataDeleteBucketWebsiteInput `json:"-" xml:"-"`
-}
-
-type metadataDeleteBucketWebsiteInput struct {
-	SDKShapeTraits bool `type:"structure"`
-}
-
-type DeleteBucketWebsiteOutput struct {
-	metadataDeleteBucketWebsiteOutput `json:"-" xml:"-"`
-
-	Metadata map[string]*string `location:"headers"  type:"map"`
-
-	StatusCode *int64 `location:"statusCode" type:"integer"`
-}
-
-type metadataDeleteBucketWebsiteOutput struct {
-	SDKShapeTraits bool `type:"structure"`
-}
-
 type DeleteMarkerEntry struct {
 	// Specifies whether the object is (true) or is not (false) the latest version
 	// of an object.
@@ -2683,17 +2533,6 @@ type Error struct {
 }
 
 type metadataError struct {
-	SDKShapeTraits bool `type:"structure"`
-}
-
-type ErrorDocument struct {
-	// The object key name to use when a 4XX class error occurs.
-	Key *string `type:"string" required:"true"`
-
-	metadataErrorDocument `json:"-" xml:"-"`
-}
-
-type metadataErrorDocument struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
@@ -2897,44 +2736,6 @@ type GetBucketVersioningOutput struct {
 }
 
 type metadataGetBucketVersioningOutput struct {
-	SDKShapeTraits bool `type:"structure"`
-}
-
-type GetBucketWebsiteInput struct {
-	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
-
-	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
-
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
-	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
-
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
-	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
-
-	metadataGetBucketWebsiteInput `json:"-" xml:"-"`
-}
-
-type metadataGetBucketWebsiteInput struct {
-	SDKShapeTraits bool `type:"structure"`
-}
-
-type GetBucketWebsiteOutput struct {
-	ErrorDocument *ErrorDocument `type:"structure"`
-
-	IndexDocument *IndexDocument `type:"structure"`
-
-	RedirectAllRequestsTo *RedirectAllRequestsTo `type:"structure"`
-
-	RoutingRules []*RoutingRule `locationNameList:"RoutingRule" type:"list"`
-
-	metadataGetBucketWebsiteOutput `json:"-" xml:"-"`
-
-	Metadata map[string]*string `location:"headers"  type:"map"`
-
-	StatusCode *int64 `location:"statusCode" type:"integer"`
-}
-
-type metadataGetBucketWebsiteOutput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
@@ -3457,20 +3258,6 @@ type HeadObjectOutput struct {
 }
 
 type metadataHeadObjectOutput struct {
-	SDKShapeTraits bool `type:"structure"`
-}
-
-type IndexDocument struct {
-	// A suffix that is appended to a request that is for a directory on the website
-	// endpoint (e.g. if the suffix is index.html and you make a request to samplebucket/images/
-	// the data that is returned will be for the object with the key name images/index.html)
-	// The suffix must not be empty and must not include a slash character.
-	Suffix *string `type:"string" required:"true"`
-
-	metadataIndexDocument `json:"-" xml:"-"`
-}
-
-type metadataIndexDocument struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
@@ -4276,38 +4063,6 @@ type metadataPutBucketVersioningOutput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-type PutBucketWebsiteInput struct {
-	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
-
-	WebsiteConfiguration *WebsiteConfiguration `locationName:"WebsiteConfiguration" type:"structure" required:"true"`
-
-	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
-
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
-	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
-
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
-	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
-
-	metadataPutBucketWebsiteInput `json:"-" xml:"-"`
-}
-
-type metadataPutBucketWebsiteInput struct {
-	SDKShapeTraits bool `type:"structure" payload:"WebsiteConfiguration"`
-}
-
-type PutBucketWebsiteOutput struct {
-	metadataPutBucketWebsiteOutput `json:"-" xml:"-"`
-
-	Metadata map[string]*string `location:"headers"  type:"map"`
-
-	StatusCode *int64 `location:"statusCode" type:"integer"`
-}
-
-type metadataPutBucketWebsiteOutput struct {
-	SDKShapeTraits bool `type:"structure"`
-}
-
 type PutObjectACLInput struct {
 	// The canned ACL to apply to the object.
 	ACL *string `location:"header" locationName:"x-amz-acl" type:"string"`
@@ -4669,53 +4424,6 @@ type metadataPutObjectOutput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-type Redirect struct {
-	// The HTTP redirect code to use on the response. Not required if one of the
-	// siblings is present.
-	HTTPRedirectCode *string `locationName:"HttpRedirectCode" type:"string"`
-
-	// The host name to use in the redirect request.
-	HostName *string `type:"string"`
-
-	// Protocol to use (http, https) when redirecting requests. The default is the
-	// protocol that is used in the original request.
-	Protocol *string `type:"string"`
-
-	// The object key prefix to use in the redirect request. For example, to redirect
-	// requests for all pages with prefix docs/ (objects in the docs/ folder) to
-	// documents/, you can set a condition block with KeyPrefixEquals set to docs/
-	// and in the Redirect set ReplaceKeyPrefixWith to /documents. Not required
-	// if one of the siblings is present. Can be present only if ReplaceKeyWith
-	// is not provided.
-	ReplaceKeyPrefixWith *string `type:"string"`
-
-	// The specific object key to use in the redirect request. For example, redirect
-	// request to error.html. Not required if one of the sibling is present. Can
-	// be present only if ReplaceKeyPrefixWith is not provided.
-	ReplaceKeyWith *string `type:"string"`
-
-	metadataRedirect `json:"-" xml:"-"`
-}
-
-type metadataRedirect struct {
-	SDKShapeTraits bool `type:"structure"`
-}
-
-type RedirectAllRequestsTo struct {
-	// Name of the host where requests will be redirected.
-	HostName *string `type:"string" required:"true"`
-
-	// Protocol to use (http, https) when redirecting requests. The default is the
-	// protocol that is used in the original request.
-	Protocol *string `type:"string"`
-
-	metadataRedirectAllRequestsTo `json:"-" xml:"-"`
-}
-
-type metadataRedirectAllRequestsTo struct {
-	SDKShapeTraits bool `type:"structure"`
-}
-
 type RequestPaymentConfiguration struct {
 	// Specifies who pays for the download and request fees.
 	Payer *string `type:"string" required:"true"`
@@ -4773,25 +4481,6 @@ type JobParameters struct {
 	// 标准（Standard）：表示2~5小时内完成解冻。
 	// 批量（Bulk）：表示5~12小时内完成解冻。
 	Tier *string `type:"string"`
-}
-
-type RoutingRule struct {
-	// A container for describing a condition that must be met for the specified
-	// redirect to apply. For example, 1. If request is for pages in the /docs folder,
-	// redirect to the /documents folder. 2. If request results in HTTP error 4xx,
-	// redirect request to another host where you might process the error.
-	Condition *Condition `type:"structure"`
-
-	// Container for redirect information. You can redirect requests to another
-	// host, to another page, or with another protocol. In the event of an error,
-	// you can can specify a different error code to return.
-	Redirect *Redirect `type:"structure" required:"true"`
-
-	metadataRoutingRule `json:"-" xml:"-"`
-}
-
-type metadataRoutingRule struct {
-	SDKShapeTraits bool `type:"structure"`
 }
 
 type Tag struct {
@@ -5097,22 +4786,6 @@ type VersioningConfiguration struct {
 }
 
 type metadataVersioningConfiguration struct {
-	SDKShapeTraits bool `type:"structure"`
-}
-
-type WebsiteConfiguration struct {
-	ErrorDocument *ErrorDocument `type:"structure"`
-
-	IndexDocument *IndexDocument `type:"structure"`
-
-	RedirectAllRequestsTo *RedirectAllRequestsTo `type:"structure"`
-
-	RoutingRules []*RoutingRule `locationNameList:"RoutingRule" type:"list"`
-
-	metadataWebsiteConfiguration `json:"-" xml:"-"`
-}
-
-type metadataWebsiteConfiguration struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
