@@ -907,6 +907,8 @@ func (s *Ks3utilCommandSuite) TestBucketQos(c *C) {
 					IntranetUploadBandwidth:         aws.Long(10),
 					ExtranetDownloadBandwidth:       aws.Long(10),
 					IntranetDownloadBandwidth:       aws.Long(10),
+					IntranetTotalBandwidth:          aws.Long(10),
+					ExtranetTotalBandwidth:          aws.Long(10),
 					OccupyExtranetUploadBandwidth:   aws.Long(10),
 					OccupyIntranetUploadBandwidth:   aws.Long(10),
 					OccupyExtranetDownloadBandwidth: aws.Long(10),
@@ -928,6 +930,8 @@ func (s *Ks3utilCommandSuite) TestBucketQos(c *C) {
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].IntranetUploadBandwidth, Equals, int64(10))
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].ExtranetDownloadBandwidth, Equals, int64(10))
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].IntranetDownloadBandwidth, Equals, int64(10))
+	c.Assert(*resp.BucketQosConfiguration.Quotas[0].IntranetTotalBandwidth, Equals, int64(10))
+	c.Assert(*resp.BucketQosConfiguration.Quotas[0].ExtranetTotalBandwidth, Equals, int64(10))
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].OccupyExtranetUploadBandwidth, Equals, int64(10))
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].OccupyIntranetUploadBandwidth, Equals, int64(10))
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].OccupyExtranetDownloadBandwidth, Equals, int64(10))
