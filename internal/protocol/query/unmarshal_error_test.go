@@ -104,9 +104,9 @@ func TestUnmarshalError_HEADRequest_HeaderEC(t *testing.T) {
 	assert.Contains(t, err.Error(), "ec: 0026-00003")
 }
 
-// ks3bill JSON 路径 EC 解析。
-func TestUnmarshalError_Ks3BillJsonEC(t *testing.T) {
-	body := `{"Code":"AccessDenied","Message":"denied","RequestId":"req-bill-1","EC":"bill-ec-001"}`
+// ks3bill JSON 路径解析 code/message/requestId。
+func TestUnmarshalError_Ks3BillJson(t *testing.T) {
+	body := `{"Code":"AccessDenied","Message":"denied","RequestId":"req-bill-1"}`
 	r := &aws.Request{
 		RequestType: "ks3bill",
 		HTTPRequest: &http.Request{Method: "GET"},
@@ -120,5 +120,67 @@ func TestUnmarshalError_Ks3BillJsonEC(t *testing.T) {
 
 	err, ok := r.Error.(*apierr.RequestError)
 	assert.True(t, ok)
-	assert.Contains(t, err.Error(), "ec: bill-ec-001")
+	assert.Equal(t, "AccessDenied", err.Code())
+	assert.Equal(t, "denied", err.Message())
+	assert.Equal(t, "req-bill-1", err.RequestID())
+	assert.NotContains(t, err.Error(), "ec:")
+}
+
+// 媒体处理返回 JSON 错误（code 为字符串、errorCode 为数字）时解析出 code/message/requestId。
+func TestUnmarshalError_JsonBody(t *testing.T) {
+	body := `{"requestId":"fcmea020kcmoal7s7dib5h6llme0kqn4","errorCode":400,"code":"BadRequest","message":"Cannot get image format and/or dimensions"}`
+	r := &aws.Request{
+		HTTPRequest: &http.Request{Method: "GET"},
+		HTTPResponse: &http.Response{
+			StatusCode: 400,
+			Header:     http.Header{"Content-Type": []string{"application/json"}},
+			Body:       ioutil.NopCloser(bytes.NewReader([]byte(body))),
+		},
+	}
+	query.UnmarshalError(r)
+
+	err, ok := r.Error.(*apierr.RequestError)
+	assert.True(t, ok)
+	assert.Equal(t, "BadRequest", err.Code())
+	assert.Equal(t, "Cannot get image format and/or dimensions", err.Message())
+	assert.Equal(t, "fcmea020kcmoal7s7dib5h6llme0kqn4", err.RequestID())
+	assert.Equal(t, 400, err.StatusCode())
+}
+
+// JSON 错误体无 requestId 时从响应头 X-Kss-Request-Id 获取。
+func TestUnmarshalError_JsonBody_HeaderRequestIdFallback(t *testing.T) {
+	body := `{"code":"BadRequest","message":"error"}`
+	r := &aws.Request{
+		HTTPRequest: &http.Request{Method: "GET"},
+		HTTPResponse: &http.Response{
+			StatusCode: 400,
+			Header:     http.Header{"Content-Type": []string{"application/json"}, "X-Kss-Request-Id": []string{"req-json-789"}},
+			Body:       ioutil.NopCloser(bytes.NewReader([]byte(body))),
+		},
+	}
+	query.UnmarshalError(r)
+
+	err, ok := r.Error.(*apierr.RequestError)
+	assert.True(t, ok)
+	assert.Equal(t, "req-json-789", err.RequestID())
+}
+
+// Content-Type 为空但 body 以 { 开头时，按内容识别为 JSON 解析。
+func TestUnmarshalError_JsonBody_EmptyContentType(t *testing.T) {
+	body := `{"requestId":"req-empty-ct","code":"BadRequest","message":"Cannot get image format and/or dimensions"}`
+	r := &aws.Request{
+		HTTPRequest: &http.Request{Method: "GET"},
+		HTTPResponse: &http.Response{
+			StatusCode: 400,
+			Header:     http.Header{},
+			Body:       ioutil.NopCloser(bytes.NewReader([]byte(body))),
+		},
+	}
+	query.UnmarshalError(r)
+
+	err, ok := r.Error.(*apierr.RequestError)
+	assert.True(t, ok)
+	assert.Equal(t, "BadRequest", err.Code())
+	assert.Equal(t, "Cannot get image format and/or dimensions", err.Message())
+	assert.Equal(t, "req-empty-ct", err.RequestID())
 }

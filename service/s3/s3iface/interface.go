@@ -236,4 +236,12 @@ type S3API interface {
 	UploadPartCopy(*s3.UploadPartCopyInput) (*s3.UploadPartCopyOutput, error)
 
 	UpdateJobPriority(*s3.UpdateJobPriorityInput) (*s3.UpdateJobPriorityOutput, error)
+
+	ProcessObject(*s3.ProcessObjectInput) (*s3.ProcessObjectOutput, error)
+
+	AsyncProcessObject(*s3.AsyncProcessObjectInput) (*s3.AsyncProcessObjectOutput, error)
+
+	GetAsyncProcess(*s3.GetAsyncProcessInput) (*s3.GetAsyncProcessOutput, error)
+
+	ListAsyncProcess(*s3.ListAsyncProcessInput) (*s3.ListAsyncProcessOutput, error)
 }

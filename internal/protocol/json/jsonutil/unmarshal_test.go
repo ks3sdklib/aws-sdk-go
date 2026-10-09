@@ -1,0 +1,146 @@
+package jsonutil
+
+import (
+	"bytes"
+	"encoding/json"
+	"reflect"
+	"testing"
+)
+
+// TestUnmarshalMapInterface 验证 map[string]interface{} 的 value 能按 JSON 原始类型解析，
+// 支持字符串与数字混合（如视频处理 params：f/vcodec 为字符串、w/h 为数字）。
+func TestUnmarshalMapInterface(t *testing.T) {
+	// 模拟视频处理参数的混型结构：字符串 + 数字
+	src := `{
+		"f": "mp4",
+		"vcodec": "h264",
+		"acodec": "aac",
+		"w": 1280,
+		"h": 720
+	}`
+
+	var data interface{}
+	if err := json.Unmarshal([]byte(src), &data); err != nil {
+		t.Fatalf("json.Unmarshal failed: %v", err)
+	}
+
+	var out map[string]interface{}
+	rv := reflect.ValueOf(&out).Elem()
+	if err := unmarshalAny(rv, data, ""); err != nil {
+		t.Fatalf("unmarshalAny failed: %v", err)
+	}
+
+	cases := []struct {
+		key  string
+		want interface{}
+	}{
+		{"f", "mp4"},
+		{"vcodec", "h264"},
+		{"acodec", "aac"},
+		{"w", float64(1280)},
+		{"h", float64(720)},
+	}
+	for _, c := range cases {
+		got, ok := out[c.key]
+		if !ok {
+			t.Errorf("key %q missing", c.key)
+			continue
+		}
+		if !reflect.DeepEqual(got, c.want) {
+			t.Errorf("key %q = %#v (%T), want %#v (%T)", c.key, got, got, c.want, c.want)
+		}
+	}
+}
+
+// payloadResult 模拟 SDK Output 的真实形态：嵌入的 metadata 结构体携带 SDKShapeTraits
+// 字段（含 payload trait），unmarshalAny 自动读取该 tag，把整个 JSON body 反序列化到
+// payload 字段。Params 是 map[string]interface{}，value 含字符串和数字。
+type payloadResult struct {
+	AsyncProcessResult  *asyncResultNested `locationName:"AsyncProcessResult" type:"structure"`
+	payloadResultTraits `json:"-" xml:"-"`
+}
+
+type payloadResultTraits struct {
+	SDKShapeTraits bool `type:"structure" payload:"AsyncProcessResult"`
+}
+
+type asyncResultNested struct {
+	Params map[string]interface{} `locationName:"params" type:"map"`
+}
+
+// TestUnmarshalJSONPayloadInterfaceMap 验证经 UnmarshalJSON 入口 + payload trait
+// 的完整链路：JSON body → payload 字段 → Params(map[string]interface{})，字符串与
+// 数字 value 均正确解析（对应视频处理 GetAsyncProcess 响应）。
+func TestUnmarshalJSONPayloadInterfaceMap(t *testing.T) {
+	src := `{
+		"requestId": "abc123",
+		"params": {
+			"f": "mp4",
+			"w": 1280
+		}
+	}`
+
+	var out payloadResult
+	if err := UnmarshalJSON(&out, bytes.NewReader([]byte(src))); err != nil {
+		t.Fatalf("UnmarshalJSON failed: %v", err)
+	}
+
+	if out.AsyncProcessResult == nil {
+		t.Fatal("AsyncProcessResult is nil")
+	}
+	params := out.AsyncProcessResult.Params
+	if params == nil {
+		t.Fatal("Params is nil")
+	}
+	if v, ok := params["f"]; !ok || v != "mp4" {
+		t.Errorf("params[f] = %#v, want mp4", v)
+	}
+	if v, ok := params["w"]; !ok || v != float64(1280) {
+		t.Errorf("params[w] = %#v, want 1280", v)
+	}
+}
+
+// numStrResult 模拟 ListAsyncProcess 响应：服务端返回的 maxResults 是 JSON 数字，
+// 但字段声明为 *string（KS3 常见：XML Schema 标 String，实际传数字）。
+type numStrResult struct {
+	MaxResults *string `locationName:"maxResults" type:"string"`
+	RequestId  *string `locationName:"requestId" type:"string"`
+}
+
+// payloadNumStr 包裹 numStrResult，带 payload trait。
+type payloadNumStr struct {
+	Result              *numStrResult `locationName:"Result" type:"structure"`
+	payloadNumStrTraits `json:"-" xml:"-"`
+}
+type payloadNumStrTraits struct {
+	SDKShapeTraits bool `type:"structure" payload:"Result"`
+}
+
+// TestUnmarshalJSONNumberToString 验证 JSON 数字能反序列化到 *string 字段，
+// 整数不输出多余小数点（10 而非 10.0）。
+// 对应 ListAsyncProcess 响应 {"maxResults":10} 导致的 Unmarshal 报错修复。
+func TestUnmarshalJSONNumberToString(t *testing.T) {
+	cases := []struct {
+		name string
+		src  string
+		want string
+	}{
+		{"整数", `{"maxResults":10}`, "10"},
+		{"大整数", `{"maxResults":1000}`, "1000"},
+		{"小数", `{"maxResults":10.5}`, "10.5"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			var out payloadNumStr
+			if err := UnmarshalJSON(&out, bytes.NewReader([]byte(c.src))); err != nil {
+				t.Fatalf("UnmarshalJSON failed: %v", err)
+			}
+			if out.Result == nil || out.Result.MaxResults == nil {
+				t.Fatal("MaxResults is nil")
+			}
+			if *out.Result.MaxResults != c.want {
+				t.Errorf("MaxResults = %q, want %q", *out.Result.MaxResults, c.want)
+			}
+		})
+	}
+}

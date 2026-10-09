@@ -89,6 +89,11 @@ var signQuerys = map[string]bool{
 	"dataAccelerator":              true,
 	"archiveDirectRead":            true,
 	"http2":                        true,
+	"x-kss-process":                true,
+	"x-kss-async-process":          true,
+	"asyncProcess":                 true,
+	"processId":                    true,
+	"status":                       true,
 }
 
 type signer struct {

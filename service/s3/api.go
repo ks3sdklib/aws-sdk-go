@@ -2865,6 +2865,10 @@ type GetObjectInput struct {
 	// VersionId used to reference a specific version of the object.
 	VersionID *string `location:"querystring" locationName:"versionId" type:"string"`
 
+	// 数据处理参数，通过 x-kss-process 指定，可用于图片处理或视频处理。
+	// 图片处理如 image/resize,w_200,h_200；视频处理如 video/snapshot,t_7000,w_800 或 video/info。
+	Process *string `location:"querystring" locationName:"x-kss-process" type:"string"`
+
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
 	TrafficLimit *int64 `location:"header" locationName:"x-kss-traffic-limit" type:"string"`

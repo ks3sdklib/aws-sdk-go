@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/ioutil"
 	"reflect"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -187,6 +188,11 @@ func unmarshalScalar(value reflect.Value, data interface{}, tag reflect.StructTa
 			}
 			value.Set(reflect.ValueOf(b))
 		default:
+			// interface{} 目标（如 map[string]interface{} 的 value）：存原始值
+			if value.Kind() == reflect.Interface {
+				value.Set(reflect.ValueOf(d))
+				return nil
+			}
 			return errf()
 		}
 	case float64:
@@ -199,7 +205,15 @@ func unmarshalScalar(value reflect.Value, data interface{}, tag reflect.StructTa
 		case *time.Time:
 			t := time.Unix(int64(d), 0).UTC()
 			value.Set(reflect.ValueOf(&t))
+		case *string:
+			// 服务端返回数字但字段声明为 *string，转成字符串。
+			s := strconv.FormatFloat(d, 'f', -1, 64)
+			value.Set(reflect.ValueOf(&s))
 		default:
+			if value.Kind() == reflect.Interface {
+				value.Set(reflect.ValueOf(d))
+				return nil
+			}
 			return errf()
 		}
 	case bool:
@@ -207,6 +221,10 @@ func unmarshalScalar(value reflect.Value, data interface{}, tag reflect.StructTa
 		case *bool:
 			value.Set(reflect.ValueOf(&d))
 		default:
+			if value.Kind() == reflect.Interface {
+				value.Set(reflect.ValueOf(d))
+				return nil
+			}
 			return errf()
 		}
 	default:

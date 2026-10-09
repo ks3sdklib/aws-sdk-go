@@ -3150,7 +3150,7 @@ func (s *Ks3utilCommandSuite) TestUploadDir(c *C) {
 		SkipRule: aws.String(s3.SkipIfNewer),
 	})
 	c.Assert(err, IsNil)
-	c.Assert(output5.SkipNum, Equals, int64(2)) // b.txt/c.bin远程更新，跳过
+	c.Assert(output5.SkipNum, Equals, int64(2))    // b.txt/c.bin远程更新，跳过
 	c.Assert(output5.SuccessNum, Equals, int64(1)) // a.txt本地更新，重新上传
 
 	// 5. SkipRule=IfNewerAndSizeEquals：b.txt恢复原内容+设为未来时间 → 本地更新且大小相等 → 跳过
@@ -3410,7 +3410,7 @@ func (s *Ks3utilCommandSuite) TestDownloadDir(c *C) {
 		SkipRule:    aws.String(s3.SkipIfSizeEquals),
 	})
 	c.Assert(err, IsNil)
-	c.Assert(output3.SkipNum, Equals, int64(1))  // key2大小相等，跳过
+	c.Assert(output3.SkipNum, Equals, int64(1))    // key2大小相等，跳过
 	c.Assert(output3.SuccessNum, Equals, int64(1)) // key1大小不等，重新下载
 	// 验证key1内容已被覆盖
 	data3, _ := os.ReadFile(filepath.Join(localDir, key1[len(prefix):]))
@@ -3427,7 +3427,7 @@ func (s *Ks3utilCommandSuite) TestDownloadDir(c *C) {
 		SkipRule:    aws.String(s3.SkipIfNewer),
 	})
 	c.Assert(err, IsNil)
-	c.Assert(output4.SkipNum, Equals, int64(0))  // 两个本地都更旧，都不跳过
+	c.Assert(output4.SkipNum, Equals, int64(0)) // 两个本地都更旧，都不跳过
 	c.Assert(output4.SuccessNum, Equals, int64(2))
 
 	// 把本地时间改为未来 → 本地比远程新 → 全部跳过
@@ -3467,7 +3467,7 @@ func (s *Ks3utilCommandSuite) TestDownloadDir(c *C) {
 		SkipRule:    aws.String(s3.SkipIfCrc64Equals),
 	})
 	c.Assert(err, IsNil)
-	c.Assert(output7.SkipNum, Equals, int64(1))  // key2 CRC相等，跳过
+	c.Assert(output7.SkipNum, Equals, int64(1))    // key2 CRC相等，跳过
 	c.Assert(output7.SuccessNum, Equals, int64(1)) // key1 CRC不等，重新下载
 	// 再下载同内容 → CRC匹配 → 全部跳过
 	output7b, err := client.DownloadDir(&s3.DownloadDirInput{
@@ -3611,7 +3611,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 	})
 	c.Assert(err, IsNil, Commentf("CopyDir basic failed: %v", err))
 	c.Assert(output.TotalNum, Equals, int64(2))
@@ -3632,7 +3632,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfExists),
 	})
 	c.Assert(err, IsNil)
@@ -3649,7 +3649,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfSizeEquals),
 	})
 	c.Assert(err, IsNil)
@@ -3661,7 +3661,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfNewer),
 	})
 	c.Assert(err, IsNil)
@@ -3678,7 +3678,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfNewer),
 	})
 	c.Assert(err, IsNil)
@@ -3690,7 +3690,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfNewerAndSizeEquals),
 	})
 	c.Assert(err, IsNil)
@@ -3706,7 +3706,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfNewerAndSizeEquals),
 	})
 	c.Assert(err, IsNil)
@@ -3723,7 +3723,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfCrc64Equals),
 	})
 	c.Assert(err, IsNil)
@@ -3734,7 +3734,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfCrc64Equals),
 	})
 	c.Assert(err, IsNil)
@@ -3750,7 +3750,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipNever),
 	})
 	c.Assert(err, IsNil)
@@ -3763,7 +3763,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(storagePrefix),
+		Prefix:       aws.String(storagePrefix),
 		StorageClass: aws.String("ARCHIVE"),
 	})
 	c.Assert(err, IsNil)
@@ -3787,7 +3787,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket:      aws.String(bucket),
 		SourcePrefix:      aws.String(srcPrefix),
 		Bucket:            aws.String(dstBucket),
-		Prefix:         aws.String(metaPrefix),
+		Prefix:            aws.String(metaPrefix),
 		ACL:               aws.String("private"),
 		StorageClass:      aws.String("STANDARD"),
 		Metadata:          map[string]*string{"x-amz-meta-foo": aws.String("bar")},
@@ -3823,7 +3823,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(overwritePrefix),
+		Prefix:       aws.String(overwritePrefix),
 	})
 	c.Assert(err, IsNil)
 	c.Assert(output11.SuccessNum, Equals, int64(2))
@@ -3832,7 +3832,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(overwritePrefix),
+		Prefix:       aws.String(overwritePrefix),
 	})
 	c.Assert(err, IsNil)
 	c.Assert(output12.SuccessNum, Equals, int64(2))
@@ -3843,9 +3843,9 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(serialPrefix),
-		Jobs:     aws.Long(1),
-		Parallel: aws.Long(1),
+		Prefix:       aws.String(serialPrefix),
+		Jobs:         aws.Long(1),
+		Parallel:     aws.Long(1),
 	})
 	c.Assert(err, IsNil)
 	c.Assert(output13.SuccessNum, Equals, int64(2))
@@ -3856,7 +3856,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(partSizePrefix),
+		Prefix:       aws.String(partSizePrefix),
 		PartSize:     aws.Long(1024 * 1024),
 	})
 	c.Assert(err, IsNil)
@@ -3869,7 +3869,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(progressPrefix),
+		Prefix:       aws.String(progressPrefix),
 		ProgressFn: func(stat s3.DirResult) {
 			atomic.AddInt64(&progressCalls, 1)
 		},
@@ -3886,7 +3886,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket:     aws.String(bucket),
 		SourcePrefix:     aws.String(srcPrefix),
 		Bucket:           aws.String(dstBucket),
-		Prefix:        aws.String(cpPrefix),
+		Prefix:           aws.String(cpPrefix),
 		EnableCheckpoint: aws.Boolean(true),
 		CheckpointDir:    aws.String(cpDir),
 	})
@@ -3899,7 +3899,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket:       aws.String(bucket),
 		SourcePrefix:       aws.String(srcPrefix),
 		Bucket:             aws.String(dstBucket),
-		Prefix:          aws.String(ignorePrefix),
+		Prefix:             aws.String(ignorePrefix),
 		IgnoreSuccessFiles: aws.Boolean(true),
 	})
 	c.Assert(err, IsNil)
@@ -3912,7 +3912,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix + "nonexistent/"),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(emptyPrefix),
+		Prefix:       aws.String(emptyPrefix),
 	})
 	c.Assert(err, IsNil)
 	c.Assert(output17.TotalNum, Equals, int64(0))
@@ -3922,7 +3922,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(""),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 	})
 	c.Assert(err, NotNil)
 
@@ -3931,7 +3931,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(""),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 	})
 	c.Assert(err, NotNil)
 
@@ -3991,7 +3991,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 	}, dstClient)
 	c.Assert(err, IsNil)
 	c.Assert(output.TotalNum, Equals, int64(2))
@@ -4012,7 +4012,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfExists),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4029,7 +4029,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfSizeEquals),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4058,7 +4058,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfNewer),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4113,7 +4113,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfCrc64Equals),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4129,7 +4129,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipNever),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4142,7 +4142,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(storageDstPrefix),
+		Prefix:       aws.String(storageDstPrefix),
 		StorageClass: aws.String("ARCHIVE"),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4165,7 +4165,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket:      aws.String(bucket),
 		SourcePrefix:      aws.String(srcPrefix),
 		Bucket:            aws.String(dstBucket),
-		Prefix:         aws.String(metaDstPrefix),
+		Prefix:            aws.String(metaDstPrefix),
 		ACL:               aws.String("private"),
 		StorageClass:      aws.String("STANDARD"),
 		Metadata:          map[string]*string{"x-amz-meta-foo": aws.String("bar")},
@@ -4201,7 +4201,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(overwriteDstPrefix),
+		Prefix:       aws.String(overwriteDstPrefix),
 	}, dstClient)
 	c.Assert(err, IsNil)
 	c.Assert(output10.SuccessNum, Equals, int64(2))
@@ -4209,7 +4209,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(overwriteDstPrefix),
+		Prefix:       aws.String(overwriteDstPrefix),
 	}, dstClient)
 	c.Assert(err, IsNil)
 	c.Assert(output10b.SuccessNum, Equals, int64(2))
@@ -4220,7 +4220,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(serialDstPrefix),
+		Prefix:       aws.String(serialDstPrefix),
 		Jobs:         aws.Long(1),
 		Parallel:     aws.Long(1),
 	}, dstClient)
@@ -4233,7 +4233,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(partSizeDstPrefix),
+		Prefix:       aws.String(partSizeDstPrefix),
 		PartSize:     aws.Long(1024 * 1024),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4246,7 +4246,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(progressDstPrefix),
+		Prefix:       aws.String(progressDstPrefix),
 		ProgressFn: func(stat s3.DirResult) {
 			atomic.AddInt64(&progressCalls, 1)
 		},
@@ -4263,7 +4263,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket:     aws.String(bucket),
 		SourcePrefix:     aws.String(srcPrefix),
 		Bucket:           aws.String(dstBucket),
-		Prefix:        aws.String(cpDstPrefix),
+		Prefix:           aws.String(cpDstPrefix),
 		EnableCheckpoint: aws.Boolean(true),
 		CheckpointDir:    aws.String(cpDir),
 	}, dstClient)
@@ -4276,7 +4276,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket:       aws.String(bucket),
 		SourcePrefix:       aws.String(srcPrefix),
 		Bucket:             aws.String(dstBucket),
-		Prefix:          aws.String(ignoreDstPrefix),
+		Prefix:             aws.String(ignoreDstPrefix),
 		IgnoreSuccessFiles: aws.Boolean(true),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4289,7 +4289,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix + "nonexistent/"),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(emptyDstPrefix),
+		Prefix:       aws.String(emptyDstPrefix),
 	}, dstClient)
 	c.Assert(err, IsNil)
 	c.Assert(output15.TotalNum, Equals, int64(0))
@@ -4299,7 +4299,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(""),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 	}, dstClient)
 	c.Assert(err, NotNil)
 
@@ -4308,7 +4308,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(""),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 	}, dstClient)
 	c.Assert(err, NotNil)
 
@@ -4327,4 +4327,129 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 	}
 	dstClient.DeleteBucket(&s3.DeleteBucketInput{Bucket: aws.String(dstBucket)})
 	os.RemoveAll(cpDir)
+}
+
+// TestMediaProcess 视频处理，覆盖图片处理、视频截帧、获取元信息、同步持久化、异步转码。
+func (s *Ks3utilCommandSuite) TestMediaProcess(c *C) {
+	c.Skip("Skip TestMediaProcess")
+
+	// 源文件本地路径
+	imageFile := "/home/user/image.jpg"
+	videoFile := "/home/user/video.mp4"
+	imageKey := "image/source.jpg"
+	videoKey := "video/source.mp4"
+
+	// 目标桶，用于存放处理后的产物，测试结束前清理
+	dstBucket := commonNamePrefix + randLowStr(10)
+	_, err := client.CreateBucket(&s3.CreateBucketInput{
+		Bucket: aws.String(dstBucket),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		RemoveObjects(dstBucket, c)
+		RemoveBucket(dstBucket, c)
+	}()
+
+	// 上传源文件到源桶
+	uploadFile := func(key, path string) {
+		fd, err := os.Open(path)
+		c.Assert(err, IsNil)
+		defer fd.Close()
+		_, err = client.PutObject(&s3.PutObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(key),
+			Body:   fd,
+		})
+		c.Assert(err, IsNil)
+	}
+	uploadFile(imageKey, imageFile)
+	uploadFile(videoKey, videoFile)
+
+	// 图片处理：实时缩放，处理结果直接作为响应体返回
+	imgResp, err := client.GetObject(&s3.GetObjectInput{
+		Bucket:  aws.String(bucket),
+		Key:     aws.String(imageKey),
+		Process: aws.String("image/resize,w_300"),
+	})
+
+	c.Assert(err, IsNil)
+	imgBody, err := io.ReadAll(imgResp.Body)
+	imgResp.Body.Close()
+	c.Assert(err, IsNil)
+	c.Assert(len(imgBody) > 0, Equals, true)
+
+	// 同步实时处理：视频截帧，处理结果（图片）直接作为响应体返回
+	resp, err := client.GetObject(&s3.GetObjectInput{
+		Bucket:  aws.String(bucket),
+		Key:     aws.String(videoKey),
+		Process: aws.String("video/snapshot,t_7000,w_800"),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(resp, NotNil)
+	snapshotBody, err := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	c.Assert(err, IsNil)
+	c.Assert(len(snapshotBody) > 0, Equals, true)
+
+	// 同步实时处理：获取视频元信息，处理结果为 JSON 直接作为响应体返回
+	infoResp, err := client.GetObject(&s3.GetObjectInput{
+		Bucket:  aws.String(bucket),
+		Key:     aws.String(videoKey),
+		Process: aws.String("video/info"),
+	})
+	c.Assert(err, IsNil)
+	infoBody, err := io.ReadAll(infoResp.Body)
+	infoResp.Body.Close()
+	c.Assert(err, IsNil)
+	// 元信息响应为 JSON，应包含视频基本信息字段
+	c.Assert(strings.Contains(string(infoBody), "duration"), Equals, true)
+
+	// 同步持久化处理：视频截帧并配合 sys/saveas 将结果另存到目标桶
+	// sys/saveas 的 b_(桶名) 与 o_(对象Key) 需经 URL 安全 Base64 编码后拼接
+	saveAsKey := "output/snapshot.png"
+	_, err = client.ProcessObject(&s3.ProcessObjectInput{
+		Bucket:  aws.String(bucket),
+		Key:     aws.String(videoKey),
+		Process: aws.String("video/snapshot,t_10000,f_png,w_800,h_600|sys/saveas,b_" + s3.GetURLSafeBase64Str(dstBucket) + ",o_" + s3.GetURLSafeBase64Str(saveAsKey)),
+	})
+	c.Assert(err, IsNil)
+	// 校验产物已生成
+	headResp, err := client.HeadObject(&s3.HeadObjectInput{
+		Bucket: aws.String(dstBucket),
+		Key:    aws.String(saveAsKey),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(headResp.ContentLength, NotNil)
+	c.Assert(*headResp.ContentLength > 0, Equals, true)
+
+	// 异步处理：视频转码
+	// sys/saveas 的 b_(桶名) 与 o_(对象Key) 需经 URL 安全 Base64 编码后拼接
+	asyncSaveAsKey := "output/sample.mp4"
+	asyncResp, err := client.AsyncProcessObject(&s3.AsyncProcessObjectInput{
+		Bucket:  aws.String(bucket),
+		Key:     aws.String(videoKey),
+		Process: aws.String("video/convert,f_mp4,vcodec_h265,s_1920x1080,vb_2000000,fps_30,acodec_aac,ab_100000,sn_1|sys/saveas,b_" + s3.GetURLSafeBase64Str(dstBucket) + ",o_" + s3.GetURLSafeBase64Str(asyncSaveAsKey)),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(asyncResp.AsyncProcessObjectResult, NotNil)
+	c.Assert(asyncResp.AsyncProcessObjectResult.ProcessId, NotNil)
+
+	// 查看异步任务
+	getResp, err := client.GetAsyncProcess(&s3.GetAsyncProcessInput{
+		Bucket:    aws.String(bucket),
+		ProcessId: asyncResp.AsyncProcessObjectResult.ProcessId,
+	})
+	c.Assert(err, IsNil)
+	c.Assert(getResp.AsyncProcessResult, NotNil)
+	c.Assert(*getResp.AsyncProcessResult.ProcessId, Equals, *asyncResp.AsyncProcessObjectResult.ProcessId)
+
+	// 列举异步任务
+	listResp, err := client.ListAsyncProcess(&s3.ListAsyncProcessInput{
+		Bucket:      aws.String(bucket),
+		ProcessType: aws.String("mediaConvert"),
+		MaxResults:  aws.String("10"),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(listResp.ListAsyncProcessResult, NotNil)
+	c.Assert(listResp.ListAsyncProcessResult.AsyncProcesses, NotNil)
 }
