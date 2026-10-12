@@ -2,6 +2,7 @@ package aws
 
 import (
 	"bytes"
+	"hash"
 	"io"
 	"os"
 	"strings"
@@ -70,6 +71,14 @@ func (t *teeReader) Close() error {
 		return rc.Close()
 	}
 	return nil
+}
+
+// Reset 重置进度追踪器和CRC写入器，用于请求重试时避免累计上次未传完的字节。
+func (t *teeReader) Reset() {
+	t.tracker.completedBytes = 0
+	if h, ok := t.writer.(hash.Hash64); ok {
+		h.Reset()
+	}
 }
 
 // GetReaderLen returns the length of the reader
