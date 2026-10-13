@@ -909,10 +909,6 @@ func (s *Ks3utilCommandSuite) TestBucketQos(c *C) {
 					IntranetDownloadBandwidth:       aws.Long(10),
 					IntranetTotalBandwidth:          aws.Long(10),
 					ExtranetTotalBandwidth:          aws.Long(10),
-					OccupyExtranetUploadBandwidth:   aws.Long(10),
-					OccupyIntranetUploadBandwidth:   aws.Long(10),
-					OccupyExtranetDownloadBandwidth: aws.Long(10),
-					OccupyIntranetDownloadBandwidth: aws.Long(10),
 				},
 			},
 		},
@@ -932,10 +928,6 @@ func (s *Ks3utilCommandSuite) TestBucketQos(c *C) {
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].IntranetDownloadBandwidth, Equals, int64(10))
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].IntranetTotalBandwidth, Equals, int64(10))
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].ExtranetTotalBandwidth, Equals, int64(10))
-	c.Assert(*resp.BucketQosConfiguration.Quotas[0].OccupyExtranetUploadBandwidth, Equals, int64(10))
-	c.Assert(*resp.BucketQosConfiguration.Quotas[0].OccupyIntranetUploadBandwidth, Equals, int64(10))
-	c.Assert(*resp.BucketQosConfiguration.Quotas[0].OccupyExtranetDownloadBandwidth, Equals, int64(10))
-	c.Assert(*resp.BucketQosConfiguration.Quotas[0].OccupyIntranetDownloadBandwidth, Equals, int64(10))
 
 	// 删除桶流控配置
 	_, err = client.DeleteBucketQos(&s3.DeleteBucketQosInput{

@@ -46,23 +46,23 @@ type BucketQosQuota struct {
 	// 内网下载带宽，单位 Gbps，值必须是正整数。
 	IntranetDownloadBandwidth *int64 `locationName:"IntranetDownloadBandwidth" type:"integer"`
 
-	// 内网上行+下行总带宽，单位 Gbps，值必须是正整数。
-	IntranetTotalBandwidth *int64 `locationName:"IntranetTotalBandwidth" type:"integer"`
+	// 预留的外网上传带宽，单位 Gbps，值必须是正整数。
+	OccupyExtranetUploadBandwidth *int64 `locationName:"OccupyExtranetUploadBandwidth" type:"integer"`
+
+	// 预留的内网上传带宽，单位 Gbps，值必须是正整数。
+	OccupyIntranetUploadBandwidth *int64 `locationName:"OccupyIntranetUploadBandwidth" type:"integer"`
+
+	// 预留的外网下载带宽，单位 Gbps，值必须是正整数。
+	OccupyExtranetDownloadBandwidth *int64 `locationName:"OccupyExtranetDownloadBandwidth" type:"integer"`
+
+	// 预留的内网下载带宽，单位 Gbps，值必须是正整数。
+	OccupyIntranetDownloadBandwidth *int64 `locationName:"OccupyIntranetDownloadBandwidth" type:"integer"`
 
 	// 外网上行+下行总带宽，单位 Gbps，值必须是正整数。
 	ExtranetTotalBandwidth *int64 `locationName:"ExtranetTotalBandwidth" type:"integer"`
 
-	// 占用的外网上传带宽，单位 Gbps，值必须是正整数。
-	OccupyExtranetUploadBandwidth *int64 `locationName:"OccupyExtranetUploadBandwidth" type:"integer"`
-
-	// 占用的内网上传带宽，单位 Gbps，值必须是正整数。
-	OccupyIntranetUploadBandwidth *int64 `locationName:"OccupyIntranetUploadBandwidth" type:"integer"`
-
-	// 占用的外网下载带宽，单位 Gbps，值必须是正整数。
-	OccupyExtranetDownloadBandwidth *int64 `locationName:"OccupyExtranetDownloadBandwidth" type:"integer"`
-
-	// 占用的内网下载带宽，单位 Gbps，值必须是正整数。
-	OccupyIntranetDownloadBandwidth *int64 `locationName:"OccupyIntranetDownloadBandwidth" type:"integer"`
+	// 内网上行+下行总带宽，单位 Gbps，值必须是正整数。
+	IntranetTotalBandwidth *int64 `locationName:"IntranetTotalBandwidth" type:"integer"`
 }
 
 type PutBucketQosOutput struct {

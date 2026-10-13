@@ -107,6 +107,7 @@ func (c *S3) ProcessObjectRequest(input *ProcessObjectInput) (req *aws.Request, 
 
 	req = c.newRequest(op, input, output)
 	req.Handlers.Build.PushBack(buildProcessObjectBody)
+	req.ContentType = "application/json"
 	output = &ProcessObjectOutput{
 		ProcessObjectResult: &ProcessObjectResult{},
 	}
@@ -205,6 +206,7 @@ func (c *S3) AsyncProcessObjectRequest(input *AsyncProcessObjectInput) (req *aws
 
 	req = c.newRequest(op, input, output)
 	req.Handlers.Build.PushBack(buildAsyncProcessObjectBody)
+	req.ContentType = "application/json"
 	output = &AsyncProcessObjectOutput{
 		AsyncProcessObjectResult: &AsyncProcessObjectResult{},
 	}
