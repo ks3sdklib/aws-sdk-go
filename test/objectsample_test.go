@@ -207,6 +207,52 @@ func (s *Ks3utilCommandSuite) TestPutObject(c *C) {
 	os.Remove(object)
 }
 
+// TestPutObjectWithContext 通过 context 超时取消对象上传（WithContext 版，对照 TestPutObject）
+func (s *Ks3utilCommandSuite) TestPutObjectWithContext(c *C) {
+	object := randLowStr(10)
+	createFile(object, 1024*1024*10)
+	fd, _ := os.Open(object)
+	// 正常上传对象（不设置超时）
+	_, err := client.PutObjectWithContext(context.Background(), &s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   fd,
+	})
+	c.Assert(err, IsNil)
+	// head确认上传成功
+	resp, err := client.HeadObjectWithContext(context.Background(), &s3.HeadObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(*resp.StatusCode, Equals, int64(200))
+	// 删除对象
+	_, err = client.DeleteObjectWithContext(context.Background(), &s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	os.Remove(object)
+	object = randLowStr(10)
+	createFile(object, 1024*1024*10)
+	fd, _ = os.Open(object)
+	// 设置极短超时触发context取消，期望上传失败
+	ctx, cancelFunc := context.WithTimeout(context.Background(), timeout)
+	defer cancelFunc()
+	_, err = client.PutObjectWithContext(ctx, &s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   fd,
+	})
+	c.Assert(err, NotNil)
+	// head确认对象未上传成功
+	resp, err = client.HeadObjectWithContext(context.Background(), &s3.HeadObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(*resp.StatusCode, Equals, int64(404))
+	os.Remove(object)
+}
+
 // TestPutObjectByLimit 上传示例 -限速
 func (s *Ks3utilCommandSuite) TestPutObjectByLimit(c *C) {
 	minBandwidth := 1024 * 100 * 8 // 100KB/s

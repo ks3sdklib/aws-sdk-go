@@ -123,7 +123,8 @@ func (r *RequestError) Error() string {
 	extra := fmt.Sprintf("status code: %d, request id: [%s]",
 		r.statusCode, r.requestID)
 	if r.ec != "" {
-		extra += fmt.Sprintf(", ec: %s", r.ec)
+		extra = fmt.Sprintf("status code: %d, ec: %s, request id: [%s]",
+			r.statusCode, r.ec, r.requestID)
 	}
 	return r.ErrorWithExtra(extra)
 }

@@ -1,6 +1,7 @@
 package lib
 
 import (
+	"context"
 	"github.com/ks3sdklib/aws-sdk-go/aws"
 	"github.com/ks3sdklib/aws-sdk-go/service/s3"
 	. "gopkg.in/check.v1"
@@ -589,6 +590,44 @@ func (s *Ks3utilCommandSuite) TestBucketPolicy(c *C) {
 		Bucket: aws.String(bucket),
 	})
 	c.Assert(err, IsNil)
+}
+
+var bucketTimeout = time.Microsecond * 10
+
+// TestPutBucketPolicyWithContext 通过 context 超时取消桶策略写入（WithContext 版，对照 TestBucketPolicy）
+func (s *Ks3utilCommandSuite) TestPutBucketPolicyWithContext(c *C) {
+	// 配置Policy规则
+	policy := "{\"Statement\":[{\"Resource\":[\"krn:ksc:ks3:::" + bucket + "/中文22prefix\"],\"Action\":[\"ks3:AbortMultipartUpload\",\"ks3:DeleteObject\"],\"Principal\":{\"KSC\":[\"*\"]},\"Effect\":\"Allow\"}]}"
+	// 正常写入Policy（不设置超时）
+	_, err := client.PutBucketPolicyWithContext(context.Background(), &s3.PutBucketPolicyInput{
+		Bucket: aws.String(bucket),
+		Policy: aws.String(policy),
+	})
+	c.Assert(err, IsNil)
+	// 读取并校验
+	resp, err := client.GetBucketPolicyWithContext(context.Background(), &s3.GetBucketPolicyInput{
+		Bucket: aws.String(bucket),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*resp.Policy, Equals, policy)
+	// 删除Policy，为取消测试准备干净环境
+	_, err = client.DeleteBucketPolicyWithContext(context.Background(), &s3.DeleteBucketPolicyInput{
+		Bucket: aws.String(bucket),
+	})
+	c.Assert(err, IsNil)
+	// 设置极短超时触发context取消，期望写入失败
+	ctx, cancelFunc := context.WithTimeout(context.Background(), bucketTimeout)
+	defer cancelFunc()
+	_, err = client.PutBucketPolicyWithContext(ctx, &s3.PutBucketPolicyInput{
+		Bucket: aws.String(bucket),
+		Policy: aws.String(policy),
+	})
+	c.Assert(err, NotNil)
+	// 验证取消后Policy未被写入，期望读取失败
+	resp, err = client.GetBucketPolicyWithContext(context.Background(), &s3.GetBucketPolicyInput{
+		Bucket: aws.String(bucket),
+	})
+	c.Assert(err, NotNil)
 }
 
 // TestBucketDecompressPolicy bucket decompress policy
