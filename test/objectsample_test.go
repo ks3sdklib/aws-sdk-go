@@ -4499,3 +4499,402 @@ func (s *Ks3utilCommandSuite) TestMediaProcess(c *C) {
 	c.Assert(listResp.ListAsyncProcessResult, NotNil)
 	c.Assert(listResp.ListAsyncProcessResult.AsyncProcesses, NotNil)
 }
+
+// TestSelectObjectContent 对象内容查询（CSV 输入 → CSV 输出）
+func (s *Ks3utilCommandSuite) TestSelectObjectContent(c *C) {
+	c.Skip("Skip TestSelectObjectContent")
+	object := randLowStr(10)
+	// 上传带表头的 CSV 源对象
+	csvContent := "name,age,score\n" +
+		"alice,20,150\n" +
+		"bob,18,80\n" +
+		"carol,25,200\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(csvContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		// 删除源对象
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 执行 SQL 查询，筛选 score > 100 的行
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name, age FROM KS3Object WHERE score > 100"),
+			InputSerialization: &s3.InputSerialization{
+				CSV: &s3.CSVInputOptions{
+					FileHeaderInfo: aws.String("USE"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				CSV: &s3.CSVOutputOptions{},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, "alice,20\ncarol,25")
+}
+
+// TestSelectObjectContentJson 对象内容查询（JSON LINES 输入 → JSON 输出）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentJson(c *C) {
+	c.Skip("Skip TestSelectObjectContentJson")
+	object := randLowStr(10)
+	// 上传 JSON Lines 源对象，每行一个独立 JSON 对象
+	jsonContent := "{\"name\":\"alice\",\"age\":20,\"score\":150}\n" +
+		"{\"name\":\"bob\",\"age\":18,\"score\":80}\n" +
+		"{\"name\":\"carol\",\"age\":25,\"score\":200}\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(jsonContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 查询 age > 18 的记录
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name, age FROM KS3Object s WHERE s.\"age\" > 18"),
+			InputSerialization: &s3.InputSerialization{
+				JSON: &s3.JSONInputOptions{
+					Type: aws.String("LINES"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				JSON: &s3.JSONOutputOptions{},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, `{"name":"alice","age":"20"}`+"\n"+`{"name":"carol","age":"25"}`)
+}
+
+// TestSelectObjectContentCsvToJson 对象内容查询（CSV 输入 → JSON 输出，跨格式）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvToJson(c *C) {
+	c.Skip("Skip TestSelectObjectContentCsvToJson")
+	object := randLowStr(10)
+	// 上传带表头的 CSV 源对象
+	csvContent := "name,age,score\n" +
+		"alice,20,150\n" +
+		"bob,18,80\n" +
+		"carol,25,200\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(csvContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// CSV 输入，输出为 JSON 格式
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name, age FROM KS3Object WHERE score > 100"),
+			InputSerialization: &s3.InputSerialization{
+				CSV: &s3.CSVInputOptions{
+					FileHeaderInfo: aws.String("USE"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				JSON: &s3.JSONOutputOptions{},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, `{"name":"alice","age":"20"}`+"\n"+`{"name":"carol","age":"25"}`)
+}
+
+// TestSelectObjectContentCsvInputDelimiters 对象内容查询（CSV 输入自定义分隔符 + 注释行）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvInputDelimiters(c *C) {
+	c.Skip("Skip TestSelectObjectContentCsvInputDelimiters")
+	object := randLowStr(10)
+	// 源 CSV：字段用 | 分隔，含 # 开头的注释行
+	csvContent := "# this is a comment\n" +
+		"alice|20|150\n" +
+		"bob|18|80\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(csvContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 输入用 | 作字段分隔符、# 作注释行字符
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT _1, _3 FROM KS3Object WHERE _3 > 100"),
+			InputSerialization: &s3.InputSerialization{
+				CSV: &s3.CSVInputOptions{
+					FileHeaderInfo:       aws.String("NONE"),
+					RecordDelimiter:      aws.String("\n"),
+					FieldDelimiter:       aws.String("|"),
+					QuoteCharacter:       aws.String("\""),
+					QuoteEscapeCharacter: aws.String("\""),
+					Comments:             aws.String("#"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				CSV: &s3.CSVOutputOptions{},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, "alice,150")
+}
+
+// TestSelectObjectContentCsvOutputFormat 对象内容查询（CSV 输出引用符 + 自定义分隔符）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvOutputFormat(c *C) {
+	c.Skip("Skip TestSelectObjectContentCsvOutputFormat")
+	object := randLowStr(10)
+	// 源 CSV：标准逗号分隔，带表头
+	csvContent := "name,age,score\n" +
+		"alice,20,150\n" +
+		"carol,25,200\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(csvContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 输出用 | 作字段分隔符，QuoteFields=ALWAYS
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name, age FROM KS3Object WHERE score > 100"),
+			InputSerialization: &s3.InputSerialization{
+				CSV: &s3.CSVInputOptions{
+					FileHeaderInfo: aws.String("USE"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				CSV: &s3.CSVOutputOptions{
+					QuoteFields:          aws.String("ALWAYS"),
+					RecordDelimiter:      aws.String(";"),
+					FieldDelimiter:       aws.String("|"),
+					QuoteCharacter:       aws.String("\""),
+					QuoteEscapeCharacter: aws.String("\""),
+				},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, "\"alice\"|\"20\";\"carol\"|\"25\";")
+}
+
+// TestSelectObjectContentJsonOutputDelimiter 对象内容查询（JSON 输出自定义分隔符）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentJsonOutputDelimiter(c *C) {
+	c.Skip("Skip TestSelectObjectContentJsonOutputDelimiter")
+	object := randLowStr(10)
+	// 源 JSON Lines，每行一个独立 JSON 对象
+	jsonContent := "{\"name\":\"alice\",\"age\":20,\"score\":150}\n" +
+		"{\"name\":\"bob\",\"age\":18,\"score\":80}\n" +
+		"{\"name\":\"carol\",\"age\":25,\"score\":200}\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(jsonContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 输出 JSON 用 ; 作记录分隔符
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name, age FROM KS3Object s WHERE s.\"age\" > 18"),
+			InputSerialization: &s3.InputSerialization{
+				JSON: &s3.JSONInputOptions{
+					Type: aws.String("LINES"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				JSON: &s3.JSONOutputOptions{
+					RecordDelimiter: aws.String(";"),
+				},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(string(result), Equals, `{"name":"alice","age":"20"};{"name":"carol","age":"25"};`)
+}
+
+// TestSelectObjectContentCsvRecordDelimiter 对象内容查询（CSV 输入自定义记录分隔符 \r\n）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvRecordDelimiter(c *C) {
+	c.Skip("Skip TestSelectObjectContentCsvRecordDelimiter")
+	object := randLowStr(10)
+	// 源 CSV：记录间用 \r\n 分隔
+	csvContent := "name,age,score\r\n" +
+		"alice,20,150\r\n" +
+		"bob,18,80\r\n" +
+		"carol,25,200\r\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(csvContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 输入用 \r\n 作记录分隔符
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name, age FROM KS3Object WHERE score > 100"),
+			InputSerialization: &s3.InputSerialization{
+				CSV: &s3.CSVInputOptions{
+					FileHeaderInfo:  aws.String("USE"),
+					RecordDelimiter: aws.String("\r\n"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				CSV: &s3.CSVOutputOptions{},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, "alice,20\ncarol,25")
+}
+
+// TestSelectObjectContentCsvQuoteCharacter 对象内容查询（CSV 输入输出自定义引用符 '）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvQuoteCharacter(c *C) {
+	c.Skip("Skip TestSelectObjectContentCsvQuoteCharacter")
+	object := randLowStr(10)
+	// 源 CSV：name 字段值 "a,b" 含分隔符逗号，用 ' 作引用符包裹
+	csvContent := "name,age,score\n" +
+		"'a,b',20,150\n" +
+		"carol,25,200\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(csvContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 输入输出均用 ' 作引用符
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name FROM KS3Object WHERE score > 100"),
+			InputSerialization: &s3.InputSerialization{
+				CSV: &s3.CSVInputOptions{
+					FileHeaderInfo:       aws.String("USE"),
+					QuoteCharacter:       aws.String("'"),
+					QuoteEscapeCharacter: aws.String("'"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				CSV: &s3.CSVOutputOptions{
+					QuoteCharacter:       aws.String("'"),
+					QuoteEscapeCharacter: aws.String("'"),
+				},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, "'a,b'\ncarol")
+}

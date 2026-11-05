@@ -94,6 +94,8 @@ var signQuerys = map[string]bool{
 	"asyncProcess":                 true,
 	"processId":                    true,
 	"status":                       true,
+	"select":                       true,
+	"select-type":                  true,
 }
 
 type signer struct {

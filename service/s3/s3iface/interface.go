@@ -242,4 +242,6 @@ type S3API interface {
 	GetAsyncProcess(*s3.GetAsyncProcessInput) (*s3.GetAsyncProcessOutput, error)
 
 	ListAsyncProcess(*s3.ListAsyncProcessInput) (*s3.ListAsyncProcessOutput, error)
+
+	SelectObjectContent(*s3.SelectObjectContentInput) (*s3.SelectObjectContentOutput, error)
 }

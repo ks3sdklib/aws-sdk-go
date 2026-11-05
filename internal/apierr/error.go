@@ -71,14 +71,14 @@ func (b *BaseError) OrigErr() error {
 // error message. The extra message will be added on the next line below the
 // error message like the following:
 //
-//     <error code>: <error message>
-//         <extra message>
+//	<error code>: <error message>
+//	    <extra message>
 //
 // If there is a original error the error will be included on a new line.
 //
-//     <error code>: <error message>
-//         <extra message>
-//     caused by: <original error>
+//	<error code>: <error message>
+//	    <extra message>
+//	caused by: <original error>
 func (b *BaseError) ErrorWithExtra(extra string) string {
 	msg := fmt.Sprintf("%s: %s", b.code, b.message)
 	if extra != "" {
