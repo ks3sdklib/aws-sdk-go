@@ -84,7 +84,7 @@ type GetVectorBucketPolicyInput struct {
 
 // GetVectorBucketPolicyOutput 获取向量桶策略的输出参数。
 type GetVectorBucketPolicyOutput struct {
-	// 原始 Policy JSON 文本，可直接回写给 PutVectorBucketPolicy。
+	// Policy JSON 文本，可直接回写给 PutVectorBucketPolicy。
 	Policy string
 
 	// http响应头。
@@ -94,7 +94,7 @@ type GetVectorBucketPolicyOutput struct {
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// unmarshalVectorBucketPolicyBody 解析 GetVectorBucketPolicy 响应，policy 作为原始 JSON 文本透传。
+// unmarshalVectorBucketPolicyBody 解析 GetVectorBucketPolicy 响应，policy 统一为 JSON 文本。
 func unmarshalVectorBucketPolicyBody(r *aws.Request) {
 	if r.HTTPResponse == nil || r.HTTPResponse.Body == nil {
 		return
@@ -107,8 +107,14 @@ func unmarshalVectorBucketPolicyBody(r *aws.Request) {
 		r.Error = apierr.New("Unmarshal", "failed decoding vectors policy response", err)
 		return
 	}
-	if out, ok := r.Data.(*GetVectorBucketPolicyOutput); ok {
-		out.Policy = string(resp.Policy)
+	if out, ok := r.Data.(*GetVectorBucketPolicyOutput); ok && len(resp.Policy) > 0 {
+		// policy 可能为 JSON 字符串或对象，统一返回未转义的 JSON 文本。
+		var s string
+		if err := json.Unmarshal(resp.Policy, &s); err == nil {
+			out.Policy = s
+		} else {
+			out.Policy = string(resp.Policy)
+		}
 	}
 }
 

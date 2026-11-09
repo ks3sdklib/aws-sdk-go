@@ -329,7 +329,7 @@ func (s *Ks3VectorsSuite) TestVectors(c *C) {
 	_, err = s.vc.PutVectors(&vectors.PutVectorsInput{
 		VectorBucketName: aws.String(s.bucket),
 		IndexName:        aws.String(index),
-		Vectors: []*vectors.InputVector{
+		Vectors: []*vectors.Vector{
 			{
 				Key:      aws.String("k1"),
 				Data:     &vectors.VectorData{Float32: []float32{1, 2, 3, 4}},
@@ -357,7 +357,7 @@ func (s *Ks3VectorsSuite) TestVectors(c *C) {
 	})
 	c.Assert(err, IsNil)
 	c.Assert(len(getRes.Vectors), Equals, 2)
-	getByKey := func(key string) *vectors.OutputVector {
+	getByKey := func(key string) *vectors.Vector {
 		for i := range getRes.Vectors {
 			if getRes.Vectors[i].Key != nil && *getRes.Vectors[i].Key == key {
 				return getRes.Vectors[i]
@@ -396,7 +396,7 @@ func (s *Ks3VectorsSuite) TestVectors(c *C) {
 	c.Assert(err, IsNil)
 	c.Assert(len(listRes.Vectors), Equals, 2)
 	// 校验列举出的向量内容
-	listByKey := func(key string) *vectors.OutputVector {
+	listByKey := func(key string) *vectors.Vector {
 		for i := range listRes.Vectors {
 			if listRes.Vectors[i].Key != nil && *listRes.Vectors[i].Key == key {
 				return listRes.Vectors[i]

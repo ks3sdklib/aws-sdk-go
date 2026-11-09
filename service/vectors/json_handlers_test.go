@@ -102,3 +102,31 @@ func TestUnmarshalJSONError(t *testing.T) {
 		})
 	}
 }
+
+// TestUnmarshalVectorBucketPolicyBody 验证 GetVectorBucketPolicy 对对象/字符串两种 policy 形态都返回纯 JSON 文本。
+func TestUnmarshalVectorBucketPolicyBody(t *testing.T) {
+	cases := []struct {
+		name string
+		body string
+		want string
+	}{
+		{"对象", `{"policy":{"Version":"2008-10-17"}}`, `{"Version":"2008-10-17"}`},
+		{"字符串", `{"policy":"{\"Version\":\"2008-10-17\"}"}`, `{"Version":"2008-10-17"}`},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			out := &GetVectorBucketPolicyOutput{}
+			req := &aws.Request{
+				HTTPResponse: &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(c.body))},
+				Data:         out,
+			}
+			unmarshalVectorBucketPolicyBody(req)
+			if req.Error != nil {
+				t.Fatalf("unexpected error: %v", req.Error)
+			}
+			if out.Policy != c.want {
+				t.Errorf("Policy = %q, want %q", out.Policy, c.want)
+			}
+		})
+	}
+}

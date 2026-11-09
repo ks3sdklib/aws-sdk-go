@@ -184,3 +184,34 @@ func TestUnmarshalError_JsonBody_EmptyContentType(t *testing.T) {
 	assert.Equal(t, "Cannot get image format and/or dimensions", err.Message())
 	assert.Equal(t, "req-empty-ct", err.RequestID())
 }
+
+// JSON Content-Type 且 body 为空/非法时，仍返回 RequestError 并保留状态码与 request id。
+func TestUnmarshalError_EmptyOrInvalidJSONBody(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		body string
+	}{
+		{"empty", ""},
+		{"invalid", "{invalid"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			r := &aws.Request{
+				HTTPRequest: &http.Request{Method: "GET"},
+				HTTPResponse: &http.Response{
+					StatusCode: 502,
+					Header: http.Header{
+						"Content-Type":     {"application/json"},
+						"X-Kss-Request-Id": {"req-502"},
+					},
+					Body: ioutil.NopCloser(bytes.NewReader([]byte(c.body))),
+				},
+			}
+			query.UnmarshalError(r)
+
+			err, ok := r.Error.(*apierr.RequestError)
+			assert.True(t, ok, "error type = %T, want *apierr.RequestError", r.Error)
+			assert.Equal(t, 502, err.StatusCode())
+			assert.Equal(t, "req-502", err.RequestID())
+		})
+	}
+}

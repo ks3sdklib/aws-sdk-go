@@ -14,7 +14,7 @@ type PutVectorsInput struct {
 	IndexArn *string `json:"indexArn,omitempty" type:"string" locationName:"indexArn"`
 
 	// 写入的向量列表，单批最多 500 条。
-	Vectors []*InputVector `json:"vectors,omitempty" type:"list" locationName:"vectors" required:"true"`
+	Vectors []*Vector `json:"vectors,omitempty" type:"list" locationName:"vectors" required:"true"`
 
 	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
@@ -23,15 +23,15 @@ type PutVectorsInput struct {
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
-// InputVector 写入向量数据的单条向量。
-type InputVector struct {
+// Vector 单条向量数据，用于写入与读取。
+type Vector struct {
 	// 向量主键，索引内唯一，1-1024 字符（UTF-8），同 key 写入覆盖原值。
-	Key *string `json:"key,omitempty" type:"string" locationName:"key" required:"true"`
+	Key *string `json:"key,omitempty" type:"string" locationName:"key"`
 
-	// 向量数据，维度与数据类型须与索引匹配。
-	Data *VectorData `json:"data,omitempty" type:"structure" locationName:"data" required:"true"`
+	// 向量数据，维度与数据类型须与索引匹配；读取时仅在 returnData=true 时返回。
+	Data *VectorData `json:"data,omitempty" type:"structure" locationName:"data"`
 
-	// 向量关联的元数据，可选，支持整数/浮点/字符串/布尔/数组/对象，总大小上限 2KB。
+	// 向量关联的元数据，可选，支持整数/浮点/字符串/数组，总大小上限 2KB；读取时仅在 returnMetadata=true 时返回。
 	Metadata map[string]interface{} `json:"metadata,omitempty" type:"map" locationName:"metadata"`
 }
 
@@ -110,22 +110,10 @@ type GetVectorsInput struct {
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
-// OutputVector 读取出的单条向量。
-type OutputVector struct {
-	// 向量主键。
-	Key *string `json:"key,omitempty" type:"string" locationName:"key" required:"true"`
-
-	// 向量数据，仅在请求 returnData=true 时返回。
-	Data *VectorData `json:"data,omitempty" type:"structure" locationName:"data"`
-
-	// 向量元数据，仅在请求 returnMetadata=true 时返回。
-	Metadata map[string]interface{} `json:"metadata,omitempty" type:"map" locationName:"metadata"`
-}
-
 // GetVectorsOutput 根据 key 获取向量数据的输出参数。
 type GetVectorsOutput struct {
 	// 获取到的向量列表，响应不含 distance。
-	Vectors []*OutputVector `json:"vectors,omitempty" type:"list" locationName:"vectors"`
+	Vectors []*Vector `json:"vectors,omitempty" type:"list" locationName:"vectors"`
 
 	// http响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
@@ -196,9 +184,6 @@ type ListVectorsInput struct {
 	// 当前列举的段索引，取值范围 1 到 SegmentCount（闭区间），需与 SegmentCount 同时指定。
 	SegmentIndex *int64 `json:"segmentIndex,omitempty" type:"integer" locationName:"segmentIndex"`
 
-	// 元数据过滤器，任意 JSON 值，操作符需带 $ 前缀（如 $eq/$gt/$lt），嵌套 ≤8 层、累计 ≤64KB、项数 ≤1024。
-	Filter map[string]interface{} `json:"filter,omitempty" type:"map" locationName:"filter"`
-
 	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
@@ -212,7 +197,7 @@ type ListVectorsOutput struct {
 	NextToken *string `json:"nextToken,omitempty" type:"string" locationName:"nextToken"`
 
 	// 列举出的向量列表，响应不含 distance。
-	Vectors []*OutputVector `json:"vectors,omitempty" type:"list" locationName:"vectors"`
+	Vectors []*Vector `json:"vectors,omitempty" type:"list" locationName:"vectors"`
 
 	// http响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
@@ -356,7 +341,7 @@ type QueryVectorsInput struct {
 // QueryOutputVector 相似性检索结果中的单条向量。
 type QueryOutputVector struct {
 	// 向量主键。
-	Key *string `json:"key,omitempty" type:"string" locationName:"key" required:"true"`
+	Key *string `json:"key,omitempty" type:"string" locationName:"key"`
 
 	// 向量数据，仅在请求 returnData=true 时返回。
 	Data *VectorData `json:"data,omitempty" type:"structure" locationName:"data"`

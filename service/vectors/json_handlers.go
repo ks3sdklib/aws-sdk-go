@@ -40,7 +40,12 @@ func unmarshalJSONBody(r *aws.Request) {
 	}
 	defer r.HTTPResponse.Body.Close()
 	if err := jsonutil.UnmarshalJSON(r.Data, r.HTTPResponse.Body); err != nil {
-		r.Error = apierr.New("Unmarshal", "failed decoding vectors response", err)
+		r.Error = apierr.NewRequestError(
+			apierr.New("Unmarshal", "failed decoding vectors response", err),
+			r.HTTPResponse.StatusCode,
+			r.HTTPResponse.Header.Get("X-Amz-Request-Id"),
+			"",
+		)
 	}
 }
 
@@ -55,7 +60,12 @@ func unmarshalJSONError(r *aws.Request) {
 	defer r.HTTPResponse.Body.Close()
 	bodyBytes, err := io.ReadAll(r.HTTPResponse.Body)
 	if err != nil {
-		r.Error = apierr.New("Unmarshal", "failed reading vectors error response", err)
+		r.Error = apierr.NewRequestError(
+			apierr.New("Unmarshal", "failed reading vectors error response", err),
+			r.HTTPResponse.StatusCode,
+			r.HTTPResponse.Header.Get("X-Amz-Request-Id"),
+			"",
+		)
 		return
 	}
 

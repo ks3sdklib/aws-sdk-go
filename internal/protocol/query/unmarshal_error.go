@@ -115,10 +115,24 @@ func parseKs3BillError(body []byte, r *aws.Request, contentType string) error {
 
 // parseJSONError 解析 JSON 格式的错误响应。
 func parseJSONError(body []byte, r *aws.Request) error {
+	requestID := r.HTTPResponse.Header.Get("X-Kss-Request-Id")
+	ec := r.HTTPResponse.Header.Get("x-kss-ec")
+
+	// 空 body：以状态码文本作为错误码，保留 5xx 重试行为。
+	if len(bytes.TrimSpace(body)) == 0 {
+		return apierr.NewRequestError(
+			apierr.New(r.HTTPResponse.Status, "", nil),
+			r.HTTPResponse.StatusCode, requestID, ec,
+		)
+	}
+
 	resp := &jsonErrorResponse{}
-	err := json.Unmarshal(body, &resp)
-	if err != nil && err != io.EOF {
-		return apierr.New("Unmarshal", "failed to decode query JSON error response", err)
+	// 非法 JSON：返回 RequestError，保留状态码与 RequestID。
+	if err := json.Unmarshal(body, &resp); err != nil {
+		return apierr.NewRequestError(
+			apierr.New("Unmarshal", "failed to decode query JSON error response", err),
+			r.HTTPResponse.StatusCode, requestID, ec,
+		)
 	}
 
 	// code 优先取 code，其次 errorCode
@@ -130,14 +144,12 @@ func parseJSONError(body []byte, r *aws.Request) error {
 			code = strconv.FormatFloat(f, 'f', -1, 64)
 		}
 	}
-	// body 中无 request id 时，从 header 中获取
-	requestID := resp.RequestID
-	if requestID == "" {
-		requestID = r.HTTPResponse.Header.Get("X-Kss-Request-Id")
+	// body 中的 request id 优先，缺失时使用 header。
+	if resp.RequestID != "" {
+		requestID = resp.RequestID
 	}
-	ec := resp.EC
-	if ec == "" {
-		ec = r.HTTPResponse.Header.Get("x-kss-ec")
+	if resp.EC != "" {
+		ec = resp.EC
 	}
 	return apierr.NewRequestError(apierr.New(code, resp.Message, nil), r.HTTPResponse.StatusCode, requestID, ec)
 }

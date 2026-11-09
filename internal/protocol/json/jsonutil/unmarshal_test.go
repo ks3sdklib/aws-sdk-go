@@ -163,3 +163,31 @@ func TestUnmarshalFloat32(t *testing.T) {
 		t.Errorf("Single = %v, want 4.5", out.Single)
 	}
 }
+
+// TestUnmarshalNestedMapAndList 验证 map[string]interface{} 的 value 为嵌套对象/数组时保留原始值。
+func TestUnmarshalNestedMapAndList(t *testing.T) {
+	var out struct {
+		M map[string]interface{} `locationName:"m" type:"map"`
+	}
+	src := `{"m":{"s":"x","n":1,"b":true,"obj":{"k":"v"},"arr":[1,"two"]}}`
+	if err := UnmarshalJSON(&out, bytes.NewReader([]byte(src))); err != nil {
+		t.Fatalf("UnmarshalJSON failed: %v", err)
+	}
+	if out.M["s"] != "x" {
+		t.Errorf("M[s] = %#v, want x", out.M["s"])
+	}
+	if out.M["n"] != float64(1) {
+		t.Errorf("M[n] = %#v, want 1", out.M["n"])
+	}
+	if out.M["b"] != true {
+		t.Errorf("M[b] = %#v, want true", out.M["b"])
+	}
+	obj, ok := out.M["obj"].(map[string]interface{})
+	if !ok || obj["k"] != "v" {
+		t.Errorf("M[obj] = %#v, want map[k:v]", out.M["obj"])
+	}
+	arr, ok := out.M["arr"].([]interface{})
+	if !ok || len(arr) != 2 || arr[0] != float64(1) || arr[1] != "two" {
+		t.Errorf("M[arr] = %#v, want [1 two]", out.M["arr"])
+	}
+}

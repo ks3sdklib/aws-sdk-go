@@ -233,6 +233,11 @@ func unmarshalScalar(value reflect.Value, data interface{}, tag reflect.StructTa
 			return errf()
 		}
 	default:
+		// interface{} 目标：保留原始值，支持嵌套对象/数组。
+		if value.Kind() == reflect.Interface {
+			value.Set(reflect.ValueOf(data))
+			return nil
+		}
 		return fmt.Errorf("unsupported JSON value (%v)", data)
 	}
 	return nil
