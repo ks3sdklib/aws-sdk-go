@@ -207,7 +207,7 @@ func (s *Ks3utilCommandSuite) TestPutObject(c *C) {
 	os.Remove(object)
 }
 
-// TestPutObjectWithContext 通过 context 超时取消对象上传（WithContext 版，对照 TestPutObject）
+// TestPutObjectWithContext 通过 context 超时取消对象上传（WithContext 版）。
 func (s *Ks3utilCommandSuite) TestPutObjectWithContext(c *C) {
 	object := randLowStr(10)
 	createFile(object, 1024*1024*10)

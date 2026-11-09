@@ -43,12 +43,15 @@ var (
 // SetUpSuite 在测试套件启动前执行一次
 func (s *Ks3utilCommandSuite) SetUpSuite(c *C) {
 	fmt.Printf("set up Ks3utilCommandSuite\n")
+	// 清理上次异常退出残留的测试目录
+	os.RemoveAll(testFileDir)
 	var cre = credentials.NewStaticCredentials(accessKeyID, accessKeySecret, "")
 	client = s3.New(&aws.Config{
-		Credentials: cre,
-		Region:      region,
-		Endpoint:    endpoint,
-		DisableSSL:  true,
+		Credentials:     cre,
+		Region:          region,
+		Endpoint:        endpoint,
+		DisableSSL:      true,
+		CrcCheckEnabled: true,
 	})
 
 	s.SetUpBucketEnv(c)
@@ -69,10 +72,14 @@ func (s *Ks3utilCommandSuite) SetUpBucketEnv(c *C) {
 // TearDownSuite 在测试套件用例都执行完成后执行一次
 func (s *Ks3utilCommandSuite) TearDownSuite(c *C) {
 	fmt.Printf("tear down Ks3utilCommandSuite\n")
+	// 无论桶清理是否成功都删除测试文件夹
+	defer func() {
+		if err := os.RemoveAll(testFileDir); err != nil {
+			fmt.Printf("remove %s failed: %v\n", testFileDir, err)
+		}
+	}()
 	// 删除测试bucket
 	RemoveBuckets(commonNamePrefix, c)
-	// 删除测试文件夹
-	os.RemoveAll(testFileDir)
 }
 
 // RemoveBuckets 删除以prefix开头且没有合规保留策略的bucket

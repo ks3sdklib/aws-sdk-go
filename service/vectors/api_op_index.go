@@ -4,19 +4,19 @@ import "github.com/ks3sdklib/aws-sdk-go/aws"
 
 // CreateIndexInput 创建向量索引的输入参数。VectorBucketName 或 VectorBucketArn 二选一。
 type CreateIndexInput struct {
-	// 向量桶名称（与 VectorBucketArn 二选一）。
+	// 向量桶名称（与 VectorBucketArn 二选一，二者互斥）。
 	VectorBucketName *string `json:"vectorBucketName,omitempty" type:"string" locationName:"vectorBucketName"`
 
-	// 向量桶 ARN（与 VectorBucketName 二选一）。
+	// 向量桶 ARN（与 VectorBucketName 二选一，二者互斥）。
 	VectorBucketArn *string `json:"vectorBucketArn,omitempty" type:"string" locationName:"vectorBucketArn"`
 
-	// 索引名称，桶内唯一。
+	// 索引名称，桶内唯一，3-63 字符，仅小写字母与数字，首字符须为字母。
 	IndexName *string `json:"indexName,omitempty" type:"string" locationName:"indexName" required:"true"`
 
-	// 向量数据类型，默认 float32。
+	// 向量数据类型，固定 float32，缺省时由 SDK 自动填充。
 	DataType *string `json:"dataType,omitempty" type:"string" locationName:"dataType"`
 
-	// 向量维度，取值范围 1-4096。
+	// 向量维度，取值范围 1-4096，须与嵌入模型输出维度一致，创建后不可修改。
 	Dimension *int64 `json:"dimension,omitempty" type:"integer" locationName:"dimension" required:"true"`
 
 	// 距离度量函数，euclidean（欧氏距离）/ cosine（余弦距离）。
@@ -34,13 +34,13 @@ type CreateIndexInput struct {
 
 // MetadataConfiguration 向量索引的元数据配置。
 type MetadataConfiguration struct {
-	// 不可用于筛选的元数据键列表。
+	// 不可用于筛选的元数据键列表，最多 10 个，每个键 1-63 字符。
 	NonFilterableMetadataKeys []*string `json:"nonFilterableMetadataKeys,omitempty" type:"list" locationName:"nonFilterableMetadataKeys"`
 }
 
 // CreateIndexOutput 创建向量索引的输出参数。
 type CreateIndexOutput struct {
-	// 创建后返回的索引 ARN。
+	// 创建后返回的索引 ARN，格式 krn:ksc:ks3vectors:<region>:<uid>:bucket/<bucket-name>/index/<index-name>。
 	IndexArn *string `json:"indexArn,omitempty" type:"string" locationName:"indexArn"`
 
 	// http响应头。
@@ -96,7 +96,7 @@ type GetIndexInput struct {
 	// 索引名称（与 IndexArn 二选一时必填）。
 	IndexName *string `json:"indexName,omitempty" type:"string" locationName:"indexName"`
 
-	// 索引 ARN（与 VectorBucketName+IndexName 二选一）。
+	// 索引 ARN（与 VectorBucketName + IndexName 二选一，二者互斥）。
 	IndexArn *string `json:"indexArn,omitempty" type:"string" locationName:"indexArn"`
 
 	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
@@ -108,25 +108,25 @@ type GetIndexInput struct {
 
 // VectorIndex 向量索引信息。
 type VectorIndex struct {
-	// 创建时间（Unix 毫秒时间戳）。
+	// 创建时间，epoch 毫秒时间戳。
 	CreationTime *int64 `json:"creationTime,omitempty" type:"long" locationName:"creationTime"`
 
-	// 向量数据类型。
+	// 向量数据类型，当前固定 float32。
 	DataType *string `json:"dataType,omitempty" type:"string" locationName:"dataType"`
 
-	// 向量维度。
+	// 向量维度，1-4096。
 	Dimension *int64 `json:"dimension,omitempty" type:"integer" locationName:"dimension"`
 
-	// 距离度量函数。
+	// 距离度量函数，euclidean（欧氏距离）/ cosine（余弦距离）。
 	DistanceMetric *string `json:"distanceMetric,omitempty" type:"string" locationName:"distanceMetric"`
 
-	// 索引 ARN。
+	// 索引 ARN，格式 krn:ksc:ks3vectors:<region>:<uid>:bucket/<bucket-name>/index/<index-name>。
 	IndexArn *string `json:"indexArn,omitempty" type:"string" locationName:"indexArn"`
 
 	// 索引名称。
 	IndexName *string `json:"indexName,omitempty" type:"string" locationName:"indexName"`
 
-	// 元数据配置。
+	// 元数据配置，可能缺省。
 	MetadataConfiguration *MetadataConfiguration `json:"metadataConfiguration,omitempty" type:"structure" locationName:"metadataConfiguration"`
 
 	// 所属向量桶名称。
@@ -182,7 +182,7 @@ func (c *VectorsClient) GetIndexWithContext(ctx aws.Context, input *GetIndexInpu
 
 // ListIndexesInput 列举向量索引的输入参数。VectorBucketName 或 VectorBucketArn 二选一。
 type ListIndexesInput struct {
-	// 单次返回的最大数量（分页大小）。
+	// 单次返回的最大数量，取值范围 1-500，不设时默认 100。
 	MaxResults *int64 `json:"maxResults,omitempty" type:"integer" locationName:"maxResults"`
 
 	// 分页令牌，首次请求不传，后续请求传入上次响应返回的 nextToken。
@@ -191,10 +191,10 @@ type ListIndexesInput struct {
 	// 按索引名称前缀过滤。
 	Prefix *string `json:"prefix,omitempty" type:"string" locationName:"prefix"`
 
-	// 向量桶名称（与 VectorBucketArn 二选一）。
+	// 向量桶名称（与 VectorBucketArn 二选一，二者互斥）。
 	VectorBucketName *string `json:"vectorBucketName,omitempty" type:"string" locationName:"vectorBucketName"`
 
-	// 向量桶 ARN（与 VectorBucketName 二选一）。
+	// 向量桶 ARN（与 VectorBucketName 二选一，二者互斥）。
 	VectorBucketArn *string `json:"vectorBucketArn,omitempty" type:"string" locationName:"vectorBucketArn"`
 
 	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
@@ -260,7 +260,7 @@ type DeleteIndexInput struct {
 	// 索引名称（与 IndexArn 二选一时必填）。
 	IndexName *string `json:"indexName,omitempty" type:"string" locationName:"indexName"`
 
-	// 索引 ARN（与 VectorBucketName+IndexName 二选一）。
+	// 索引 ARN（与 VectorBucketName + IndexName 二选一，二者互斥）。
 	IndexArn *string `json:"indexArn,omitempty" type:"string" locationName:"indexArn"`
 
 	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。

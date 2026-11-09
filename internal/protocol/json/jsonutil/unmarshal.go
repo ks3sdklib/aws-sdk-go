@@ -202,6 +202,11 @@ func unmarshalScalar(value reflect.Value, data interface{}, tag reflect.StructTa
 			value.Set(reflect.ValueOf(&di))
 		case *float64:
 			value.Set(reflect.ValueOf(&d))
+		case float32:
+			value.Set(reflect.ValueOf(float32(d)))
+		case *float32:
+			f := float32(d)
+			value.Set(reflect.ValueOf(&f))
 		case *time.Time:
 			t := time.Unix(int64(d), 0).UTC()
 			value.Set(reflect.ValueOf(&t))

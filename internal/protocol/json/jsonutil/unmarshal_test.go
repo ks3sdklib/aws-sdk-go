@@ -52,9 +52,9 @@ func TestUnmarshalMapInterface(t *testing.T) {
 	}
 }
 
-// payloadResult 模拟 SDK Output 的真实形态：嵌入的 metadata 结构体携带 SDKShapeTraits
-// 字段（含 payload trait），unmarshalAny 自动读取该 tag，把整个 JSON body 反序列化到
-// payload 字段。Params 是 map[string]interface{}，value 含字符串和数字。
+// payloadResult 是带 payload trait 的 SDK Output 形态：嵌入的 metadata 结构体
+// 携带 SDKShapeTraits 字段（含 payload trait），unmarshalAny 读取该 tag 后将整个
+// JSON body 反序列化到 payload 字段。Params 是 map[string]interface{}，value 含字符串和数字。
 type payloadResult struct {
 	AsyncProcessResult  *asyncResultNested `locationName:"AsyncProcessResult" type:"structure"`
 	payloadResultTraits `json:"-" xml:"-"`
@@ -100,8 +100,7 @@ func TestUnmarshalJSONPayloadInterfaceMap(t *testing.T) {
 	}
 }
 
-// numStrResult 模拟 ListAsyncProcess 响应：服务端返回的 maxResults 是 JSON 数字，
-// 但字段声明为 *string（KS3 常见：XML Schema 标 String，实际传数字）。
+// numStrResult 模拟 maxResults 为 JSON 数字、字段声明为 *string 的响应。
 type numStrResult struct {
 	MaxResults *string `locationName:"maxResults" type:"string"`
 	RequestId  *string `locationName:"requestId" type:"string"`
@@ -118,7 +117,6 @@ type payloadNumStrTraits struct {
 
 // TestUnmarshalJSONNumberToString 验证 JSON 数字能反序列化到 *string 字段，
 // 整数不输出多余小数点（10 而非 10.0）。
-// 对应 ListAsyncProcess 响应 {"maxResults":10} 导致的 Unmarshal 报错修复。
 func TestUnmarshalJSONNumberToString(t *testing.T) {
 	cases := []struct {
 		name string
@@ -142,5 +140,26 @@ func TestUnmarshalJSONNumberToString(t *testing.T) {
 				t.Errorf("MaxResults = %q, want %q", *out.Result.MaxResults, c.want)
 			}
 		})
+	}
+}
+
+// float32Holder 用于测试 float32 反序列化。
+type float32Holder struct {
+	Values []float32 `locationName:"values" type:"list"`
+	Single *float32  `locationName:"single" type:"float32"`
+}
+
+// TestUnmarshalFloat32 验证 JSON number 能反序列化到 float32 / *float32 字段。
+func TestUnmarshalFloat32(t *testing.T) {
+	var out float32Holder
+	if err := UnmarshalJSON(&out, bytes.NewReader([]byte(`{"values":[1.5,2.25,3],"single":4.5}`))); err != nil {
+		t.Fatalf("UnmarshalJSON failed: %v", err)
+	}
+	want := []float32{1.5, 2.25, 3}
+	if !reflect.DeepEqual(out.Values, want) {
+		t.Errorf("Values = %v, want %v", out.Values, want)
+	}
+	if out.Single == nil || *out.Single != 4.5 {
+		t.Errorf("Single = %v, want 4.5", out.Single)
 	}
 }

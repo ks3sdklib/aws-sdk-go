@@ -594,7 +594,7 @@ func (s *Ks3utilCommandSuite) TestBucketPolicy(c *C) {
 
 var bucketTimeout = time.Microsecond * 10
 
-// TestPutBucketPolicyWithContext 通过 context 超时取消桶策略写入（WithContext 版，对照 TestBucketPolicy）
+// TestPutBucketPolicyWithContext 通过 context 超时取消桶策略写入（WithContext 版）。
 func (s *Ks3utilCommandSuite) TestPutBucketPolicyWithContext(c *C) {
 	// 配置Policy规则
 	policy := "{\"Statement\":[{\"Resource\":[\"krn:ksc:ks3:::" + bucket + "/中文22prefix\"],\"Action\":[\"ks3:AbortMultipartUpload\",\"ks3:DeleteObject\"],\"Principal\":{\"KSC\":[\"*\"]},\"Effect\":\"Allow\"}]}"
@@ -941,13 +941,13 @@ func (s *Ks3utilCommandSuite) TestBucketQos(c *C) {
 		BucketQosConfiguration: &s3.BucketQosConfiguration{
 			Quotas: []*s3.BucketQosQuota{
 				{
-					StorageMedium:                   aws.String(s3.StorageMediumNormal),
-					ExtranetUploadBandwidth:         aws.Long(10),
-					IntranetUploadBandwidth:         aws.Long(10),
-					ExtranetDownloadBandwidth:       aws.Long(10),
-					IntranetDownloadBandwidth:       aws.Long(10),
-					IntranetTotalBandwidth:          aws.Long(10),
-					ExtranetTotalBandwidth:          aws.Long(10),
+					StorageMedium:             aws.String(s3.StorageMediumNormal),
+					ExtranetUploadBandwidth:   aws.Long(10),
+					IntranetUploadBandwidth:   aws.Long(10),
+					ExtranetDownloadBandwidth: aws.Long(10),
+					IntranetDownloadBandwidth: aws.Long(10),
+					IntranetTotalBandwidth:    aws.Long(10),
+					ExtranetTotalBandwidth:    aws.Long(10),
 				},
 			},
 		},

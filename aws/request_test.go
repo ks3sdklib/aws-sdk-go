@@ -234,15 +234,15 @@ func TestRequestRetryResetsCrcAndProgress(t *testing.T) {
 
 	reqNum := 0
 	s := NewService(&Config{
-		MaxRetries:       3,
-		CrcCheckEnabled:  true,
-		Credentials:      credentials.NewStaticCredentials("AKID", "SECRET", ""),
-		RetryRule:         retry.DefaultExponentialRetryRule,
+		MaxRetries:      3,
+		CrcCheckEnabled: true,
+		Credentials:     credentials.NewStaticCredentials("AKID", "SECRET", ""),
+		RetryRule:       retry.DefaultExponentialRetryRule,
 	})
 	s.Handlers.Validate.Clear()
 	s.Handlers.Send.Clear() // mock sending
 	s.Handlers.Send.PushBack(func(r *Request) {
-		// 真实读取请求body，模拟网络传输
+		// 读取请求 body，模拟网络传输
 		buf := make([]byte, 32*1024)
 		if reqNum == 0 {
 			// 第1次：读一半后返回网络错误

@@ -89,11 +89,11 @@ type DecompressPolicyRule struct {
 	// 1：覆盖，保留解压出的对象，删除桶内已有同名对象。
 	Overwrite *int64 `json:"overwrite,omitempty" type:"integer" locationName:"overwrite" required:"true"`
 
-	// 设置解压文件的ACL类型，不传该参数表示默认为私密，与现状一致。
+	// 设置解压文件的ACL类型，不传该参数时默认为私密。
 	// 取值：private、public-read
 	Acl *string `json:"acl,omitempty" type:"string" locationName:"acl"`
 
-	// 设置解压文件的存储类型，不传该参数时默认为标准存储类型，维持现状。
+	// 设置解压文件的存储类型，不传该参数时默认为标准存储类型。
 	// 取值：STANDARD、STANDARD_IA、ARCHIVE 等。
 	StorageClass *string `json:"storage_class,omitempty" type:"string" locationName:"storage_class"`
 

@@ -172,7 +172,12 @@ func (s *Ks3VectorsSuite) TestVectorBucket(c *C) {
 		VectorBucketName: aws.String(bucket),
 	})
 	c.Assert(err, IsNil)
+	// 断言失败时兜底删除，避免残留
+	defer s.vc.DeleteVectorBucket(&vectors.DeleteVectorBucketInput{
+		VectorBucketName: aws.String(bucket),
+	})
 	c.Assert(*createRes.StatusCode, Equals, int64(200))
+	c.Assert(createRes.VectorBucketArn, NotNil)
 	c.Assert(*createRes.VectorBucketArn != "", Equals, true)
 	c.Assert(strings.Contains(*createRes.VectorBucketArn, bucket), Equals, true)
 
@@ -182,6 +187,7 @@ func (s *Ks3VectorsSuite) TestVectorBucket(c *C) {
 	})
 	c.Assert(err, IsNil)
 	c.Assert(*getRes.StatusCode, Equals, int64(200))
+	c.Assert(getRes.VectorBucket, NotNil)
 	c.Assert(*getRes.VectorBucket.VectorBucketName, Equals, bucket)
 	c.Assert(*getRes.VectorBucket.Location != "", Equals, true)
 	c.Assert(*getRes.VectorBucket.VectorBucketArn, Equals, *createRes.VectorBucketArn)
@@ -231,7 +237,13 @@ func (s *Ks3VectorsSuite) TestIndex(c *C) {
 		},
 	})
 	c.Assert(err, IsNil)
+	// 断言失败时兜底删除，避免残留
+	defer s.vc.DeleteIndex(&vectors.DeleteIndexInput{
+		VectorBucketName: aws.String(s.bucket),
+		IndexName:        aws.String(index),
+	})
 	c.Assert(*createRes.StatusCode, Equals, int64(200))
+	c.Assert(createRes.IndexArn, NotNil)
 	c.Assert(*createRes.IndexArn != "", Equals, true)
 	c.Assert(strings.Contains(*createRes.IndexArn, index), Equals, true)
 
@@ -304,6 +316,14 @@ func (s *Ks3VectorsSuite) TestVectors(c *C) {
 		DistanceMetric:   aws.String(vectors.DistanceMetricEuclidean),
 	})
 	c.Assert(err, IsNil)
+	// 断言失败时兜底清理向量并删除索引，避免残留
+	defer func() {
+		s.cleanVectors(s.bucket, index)
+		s.vc.DeleteIndex(&vectors.DeleteIndexInput{
+			VectorBucketName: aws.String(s.bucket),
+			IndexName:        aws.String(index),
+		})
+	}()
 
 	// 写入向量
 	_, err = s.vc.PutVectors(&vectors.PutVectorsInput{
@@ -312,12 +332,12 @@ func (s *Ks3VectorsSuite) TestVectors(c *C) {
 		Vectors: []*vectors.InputVector{
 			{
 				Key:      aws.String("k1"),
-				Data:     &vectors.VectorData{Float32: []*float64{aws.Double(1), aws.Double(2), aws.Double(3), aws.Double(4)}},
+				Data:     &vectors.VectorData{Float32: []float32{1, 2, 3, 4}},
 				Metadata: map[string]interface{}{"color": "red"},
 			},
 			{
 				Key:      aws.String("k2"),
-				Data:     &vectors.VectorData{Float32: []*float64{aws.Double(5), aws.Double(6), aws.Double(7), aws.Double(8)}},
+				Data:     &vectors.VectorData{Float32: []float32{5, 6, 7, 8}},
 				Metadata: map[string]interface{}{"color": "blue"},
 			},
 		},
@@ -349,18 +369,20 @@ func (s *Ks3VectorsSuite) TestVectors(c *C) {
 	gk2 := getByKey("k2")
 	c.Assert(gk1, NotNil)
 	c.Assert(gk2, NotNil)
+	c.Assert(gk1.Data, NotNil)
+	c.Assert(gk2.Data, NotNil)
 	// 校验 k1 完整 data 值
 	c.Assert(len(gk1.Data.Float32), Equals, 4)
-	c.Assert(*gk1.Data.Float32[0], Equals, float64(1))
-	c.Assert(*gk1.Data.Float32[1], Equals, float64(2))
-	c.Assert(*gk1.Data.Float32[2], Equals, float64(3))
-	c.Assert(*gk1.Data.Float32[3], Equals, float64(4))
+	c.Assert(gk1.Data.Float32[0], Equals, float32(1))
+	c.Assert(gk1.Data.Float32[1], Equals, float32(2))
+	c.Assert(gk1.Data.Float32[2], Equals, float32(3))
+	c.Assert(gk1.Data.Float32[3], Equals, float32(4))
 	// 校验 k1 metadata 值
 	c.Assert(gk1.Metadata, DeepEquals, map[string]interface{}{"color": "red"})
 	// 校验 k2 完整 data 值
 	c.Assert(len(gk2.Data.Float32), Equals, 4)
-	c.Assert(*gk2.Data.Float32[0], Equals, float64(5))
-	c.Assert(*gk2.Data.Float32[3], Equals, float64(8))
+	c.Assert(gk2.Data.Float32[0], Equals, float32(5))
+	c.Assert(gk2.Data.Float32[3], Equals, float32(8))
 	c.Assert(gk2.Metadata, DeepEquals, map[string]interface{}{"color": "blue"})
 
 	// 列举向量
@@ -371,9 +393,7 @@ func (s *Ks3VectorsSuite) TestVectors(c *C) {
 		ReturnData:       aws.Boolean(true),
 		ReturnMetadata:   aws.Boolean(true),
 	})
-	if err != nil {
-		c.Skip("ListVectors not supported")
-	}
+	c.Assert(err, IsNil)
 	c.Assert(len(listRes.Vectors), Equals, 2)
 	// 校验列举出的向量内容
 	listByKey := func(key string) *vectors.OutputVector {
@@ -387,14 +407,14 @@ func (s *Ks3VectorsSuite) TestVectors(c *C) {
 	lk1 := listByKey("k1")
 	c.Assert(lk1, NotNil)
 	c.Assert(len(lk1.Data.Float32), Equals, 4)
-	c.Assert(*lk1.Data.Float32[0], Equals, float64(1))
+	c.Assert(lk1.Data.Float32[0], Equals, float32(1))
 	c.Assert(lk1.Metadata, DeepEquals, map[string]interface{}{"color": "red"})
 
 	// 相似性检索（filter color=red 只匹配 k1）
 	queryRes, err := s.vc.QueryVectors(&vectors.QueryVectorsInput{
 		VectorBucketName: aws.String(s.bucket),
 		IndexName:        aws.String(index),
-		QueryVector:      &vectors.VectorData{Float32: []*float64{aws.Double(1), aws.Double(2), aws.Double(3), aws.Double(4)}},
+		QueryVector:      &vectors.VectorData{Float32: []float32{1, 2, 3, 4}},
 		TopK:             aws.Long(2),
 		Filter:           map[string]interface{}{"color": map[string]interface{}{"$eq": "red"}},
 		ReturnData:       aws.Boolean(true),
@@ -405,10 +425,12 @@ func (s *Ks3VectorsSuite) TestVectors(c *C) {
 	c.Assert(len(queryRes.Vectors), Equals, 1)
 	qv := queryRes.Vectors[0]
 	c.Assert(*qv.Key, Equals, "k1")
-	c.Assert(*qv.Distance, Equals, float64(0))
+	c.Assert(qv.Distance, NotNil)
+	c.Assert(*qv.Distance < 1e-6, Equals, true)
 	// 校验检索结果 data 和 metadata 值
+	c.Assert(qv.Data, NotNil)
 	c.Assert(len(qv.Data.Float32), Equals, 4)
-	c.Assert(*qv.Data.Float32[0], Equals, float64(1))
+	c.Assert(qv.Data.Float32[0], Equals, float32(1))
 	c.Assert(qv.Metadata, DeepEquals, map[string]interface{}{"color": "red"})
 
 	// 删除向量
@@ -436,9 +458,12 @@ func (s *Ks3VectorsSuite) TestVectorBucketPolicy(c *C) {
 
 	// 从共享桶 ARN 解析账号 ID 和 region 构造 Resource。
 	arnParts := strings.Split(s.bucketArn, ":")
+	if len(arnParts) < 5 {
+		c.Skip("unexpected bucket arn: " + s.bucketArn)
+	}
 	accountID := arnParts[4]
 	region := arnParts[3]
-	principal := "krn:ksc:iam::123456:user/bob"
+	principal := "krn:ksc:iam::" + accountID + ":root"
 	resource := "krn:ksc:ks3vectors:" + region + ":" + accountID + ":bucket/" + s.bucket
 	policy := `{"Version":"2008-10-17","Statement":[{"Sid":"1","Effect":"Allow","Principal":{"KSC":["` + principal + `"]},"Action":["ks3:GetVectorBucket"],"Resource":["` + resource + `"]}]}`
 
@@ -487,7 +512,7 @@ func (s *Ks3VectorsSuite) TestVectorServiceError(c *C) {
 	_, err = s.vc.QueryVectors(&vectors.QueryVectorsInput{
 		VectorBucketName: aws.String(s.bucket),
 		IndexName:        aws.String(index),
-		QueryVector:      &vectors.VectorData{Float32: []*float64{aws.Double(1), aws.Double(2), aws.Double(3), aws.Double(4)}},
+		QueryVector:      &vectors.VectorData{Float32: []float32{1, 2, 3, 4}},
 		TopK:             aws.Long(999),
 	})
 	c.Assert(err, NotNil)

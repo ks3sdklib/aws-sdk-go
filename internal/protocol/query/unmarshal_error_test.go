@@ -67,8 +67,8 @@ func TestUnmarshalError_BodyECPriority(t *testing.T) {
 	assert.NotContains(t, err.Error(), "header-ec")
 }
 
-// 都没有时 Error() 与改动前逐字节一致，不含 ec。
-func TestUnmarshalError_NoEC_BackwardCompatible(t *testing.T) {
+// body 与 header 均无 EC 时，Error() 不包含 ec。
+func TestUnmarshalError_NoEC(t *testing.T) {
 	body := `<?xml version="1.0" encoding="UTF-8"?><Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message><RequestId>req-456</RequestId></Error>`
 	r := &aws.Request{
 		HTTPRequest: &http.Request{Method: "GET"},

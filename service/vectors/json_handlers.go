@@ -6,11 +6,16 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/http"
+	"regexp"
 
 	"github.com/ks3sdklib/aws-sdk-go/aws"
 	"github.com/ks3sdklib/aws-sdk-go/internal/apierr"
 	"github.com/ks3sdklib/aws-sdk-go/internal/protocol/json/jsonutil"
 )
+
+// htmlTitleRegexp 匹配 HTML 错误页的 <title>。
+var htmlTitleRegexp = regexp.MustCompile(`<title>(.*?)</title>`)
 
 // buildJSONBody 将 Input 序列化为 JSON 请求体并设 Content-Type 头。
 func buildJSONBody(r *aws.Request) {
@@ -70,7 +75,15 @@ func unmarshalJSONError(r *aws.Request) {
 
 	var jsonErr vectorsErrorResponse
 	if err := json.Unmarshal(bodyBytes, &jsonErr); err != nil {
-		r.Error = apierr.New("Unmarshal", "failed decoding vectors error response", err)
+		// 非 JSON 错误体（如网关 HTML 页）：从 <title> 提取错误信息，无 title 时回退状态码文本。
+		msg := http.StatusText(r.HTTPResponse.StatusCode)
+		if m := htmlTitleRegexp.FindSubmatch(bodyBytes); len(m) > 1 && len(m[1]) > 0 {
+			msg = string(m[1])
+		}
+		r.Error = apierr.NewRequestError(
+			apierr.New(code, msg, nil),
+			r.HTTPResponse.StatusCode, requestID, "",
+		)
 		return
 	}
 

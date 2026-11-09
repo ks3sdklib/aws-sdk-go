@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// EC 为空时 Error() 与改动前逐字节一致。
-func TestRequestError_ECEmpty_BackwardCompatible(t *testing.T) {
+// EC 为空时 Error() 不包含 EC 信息。
+func TestRequestError_ECEmpty(t *testing.T) {
 	err := apierr.NewRequestError(apierr.New("Code", "Msg", nil), 404, "req-id", "")
 	expected := "Code: Msg\n\tstatus code: 404, request id: [req-id]"
 	assert.Equal(t, expected, err.Error())

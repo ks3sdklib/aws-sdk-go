@@ -9,13 +9,13 @@ import (
 
 // PutVectorBucketPolicyInput 设置向量桶策略的输入参数。VectorBucketName 或 VectorBucketArn 二选一。
 type PutVectorBucketPolicyInput struct {
-	// 向量桶名称（与 VectorBucketArn 二选一）。
+	// 向量桶名称（与 VectorBucketArn 二选一，二者互斥）。
 	VectorBucketName *string `json:"vectorBucketName,omitempty" type:"string" locationName:"vectorBucketName"`
 
-	// 向量桶 ARN（与 VectorBucketName 二选一）。
+	// 向量桶 ARN（与 VectorBucketName 二选一，二者互斥）。
 	VectorBucketArn *string `json:"vectorBucketArn,omitempty" type:"string" locationName:"vectorBucketArn"`
 
-	// 策略字符串，JSON 格式的策略文档序列化后的字符串值。
+	// 完整 Policy JSON 文本，语法同 KS3 IAM（Action 前缀 ks3:，Resource 为向量桶/索引 KRN）。
 	Policy *string `json:"policy,omitempty" type:"string" locationName:"policy" required:"true"`
 
 	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
@@ -69,10 +69,10 @@ func (c *VectorsClient) PutVectorBucketPolicyWithContext(ctx aws.Context, input 
 
 // GetVectorBucketPolicyInput 获取向量桶策略的输入参数。VectorBucketName 或 VectorBucketArn 二选一。
 type GetVectorBucketPolicyInput struct {
-	// 向量桶名称（与 VectorBucketArn 二选一）。
+	// 向量桶名称（与 VectorBucketArn 二选一，二者互斥）。
 	VectorBucketName *string `json:"vectorBucketName,omitempty" type:"string" locationName:"vectorBucketName"`
 
-	// 向量桶 ARN（与 VectorBucketName 二选一）。
+	// 向量桶 ARN（与 VectorBucketName 二选一，二者互斥）。
 	VectorBucketArn *string `json:"vectorBucketArn,omitempty" type:"string" locationName:"vectorBucketArn"`
 
 	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
@@ -84,7 +84,7 @@ type GetVectorBucketPolicyInput struct {
 
 // GetVectorBucketPolicyOutput 获取向量桶策略的输出参数。
 type GetVectorBucketPolicyOutput struct {
-	// 策略文档，JSON 格式字符串。
+	// 原始 Policy JSON 文本，可直接回写给 PutVectorBucketPolicy。
 	Policy string
 
 	// http响应头。
@@ -149,10 +149,10 @@ func (c *VectorsClient) GetVectorBucketPolicyWithContext(ctx aws.Context, input 
 
 // DeleteVectorBucketPolicyInput 删除向量桶策略的输入参数。VectorBucketName 或 VectorBucketArn 二选一。
 type DeleteVectorBucketPolicyInput struct {
-	// 向量桶名称（与 VectorBucketArn 二选一）。
+	// 向量桶名称（与 VectorBucketArn 二选一，二者互斥）。
 	VectorBucketName *string `json:"vectorBucketName,omitempty" type:"string" locationName:"vectorBucketName"`
 
-	// 向量桶 ARN（与 VectorBucketName 二选一）。
+	// 向量桶 ARN（与 VectorBucketName 二选一，二者互斥）。
 	VectorBucketArn *string `json:"vectorBucketArn,omitempty" type:"string" locationName:"vectorBucketArn"`
 
 	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
