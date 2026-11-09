@@ -1,6 +1,7 @@
 package lib
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"time"
@@ -19,6 +20,7 @@ type Ks3VectorsSuite struct {
 	bucket       string // 套件级共享向量桶，索引/向量/策略用例复用
 	bucketArn    string // 共享桶 ARN，策略用例用于构造 Resource
 	vectorsReady bool
+	startT       time.Time // 当前用例开始时间
 }
 
 var _ = Suite(&Ks3VectorsSuite{})
@@ -75,6 +77,18 @@ func (s *Ks3VectorsSuite) skipIfNotReady(c *C) {
 	if !s.vectorsReady {
 		c.Skip("vectors credentials/region/endpoint not set")
 	}
+}
+
+// SetUpTest 在每个用例执行前执行一次。
+func (s *Ks3VectorsSuite) SetUpTest(c *C) {
+	fmt.Printf("set up test:%s\n", c.TestName())
+	s.startT = time.Now()
+}
+
+// TearDownTest 在每个用例执行后执行一次。
+func (s *Ks3VectorsSuite) TearDownTest(c *C) {
+	cost := time.Since(s.startT).Milliseconds()
+	fmt.Printf("tear down test:%s,cost:%d(ms)\n", c.TestName(), cost)
 }
 
 // cleanTestBuckets 列举并删除所有 vectorsBucketPrefix 前缀的测试向量桶。

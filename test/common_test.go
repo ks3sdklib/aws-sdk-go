@@ -192,7 +192,6 @@ func createFile(filePath string, size int64) error {
 		return err
 	}
 
-	fmt.Printf("File created: %s (size: %d bytes)\n", filePath, size)
 	return nil
 }
 
