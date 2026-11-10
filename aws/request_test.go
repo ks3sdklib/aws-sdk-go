@@ -13,7 +13,9 @@ import (
 
 	"github.com/ks3sdklib/aws-sdk-go/aws/awserr"
 	"github.com/ks3sdklib/aws-sdk-go/aws/credentials"
+	"github.com/ks3sdklib/aws-sdk-go/aws/retry"
 	"github.com/ks3sdklib/aws-sdk-go/internal/apierr"
+	"github.com/ks3sdklib/aws-sdk-go/internal/crc"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -44,6 +46,7 @@ func unmarshalError(req *Request) {
 			apierr.New("UnmarshaleError", req.HTTPResponse.Status, fmt.Errorf("empty body")),
 			req.HTTPResponse.StatusCode,
 			"",
+			"",
 		)
 		return
 	}
@@ -55,6 +58,7 @@ func unmarshalError(req *Request) {
 	req.Error = apierr.NewRequestError(
 		apierr.New(jsonErr.Code, jsonErr.Message, nil),
 		req.HTTPResponse.StatusCode,
+		"",
 		"",
 	)
 }
@@ -217,4 +221,61 @@ func TestRequestRecoverExpiredCreds(t *testing.T) {
 
 	assert.Equal(t, 1, int(r.RetryCount))
 	assert.Equal(t, "valid", out.Data)
+}
+
+// TestRequestRetryResetsCrcAndProgress 验证请求重试时重置CRC和进度追踪器，
+// 避免累计上次未传完的字节导致CRC校验不一致或进度超出文件大小。
+func TestRequestRetryResetsCrcAndProgress(t *testing.T) {
+	sleepDelay = func(delay time.Duration) {}
+
+	// 上传内容
+	content := bytes.Repeat([]byte("KS3-RETRY-TEST-PATTERN-DATA!!"), 1024) // 26KB
+	var lastCompleted int64
+
+	reqNum := 0
+	s := NewService(&Config{
+		MaxRetries:      3,
+		CrcCheckEnabled: true,
+		Credentials:     credentials.NewStaticCredentials("AKID", "SECRET", ""),
+		RetryRule:       retry.DefaultExponentialRetryRule,
+	})
+	s.Handlers.Validate.Clear()
+	s.Handlers.Send.Clear() // mock sending
+	s.Handlers.Send.PushBack(func(r *Request) {
+		// 读取请求 body，模拟网络传输
+		buf := make([]byte, 32*1024)
+		if reqNum == 0 {
+			// 第1次：读一半后返回网络错误
+			io.ReadFull(r.HTTPRequest.Body, buf[:len(content)/2])
+			reqNum++
+			r.Error = apierr.New("RequestError", "send request failed", fmt.Errorf("connection reset"))
+			r.Retryable.Set(true)
+			return
+		}
+		// 第2次：完整读取，返回成功
+		io.ReadFull(r.HTTPRequest.Body, buf[:len(content)])
+		reqNum++
+		r.HTTPResponse = &http.Response{StatusCode: 200, Body: body("{}"), Header: http.Header{}}
+	})
+
+	out := &testData{}
+	r := NewRequest(s, &Operation{Name: "Operation"}, nil, out)
+	r.SetReaderBody(bytes.NewReader(content))
+	r.ProgressFn = func(increment, completed, total int64) {
+		lastCompleted = completed
+	}
+
+	err := r.Send()
+	assert.Nil(t, err)
+	assert.Equal(t, 1, int(r.RetryCount))
+
+	// 进度不应超过文件大小
+	assert.True(t, lastCompleted <= int64(len(content)),
+		"进度 completed=%d 超过文件大小 %d", lastCompleted, len(content))
+
+	// CRC应等于完整内容的CRC（不含第1次未传完的字节）
+	expectedCrc := crc.NewCRC(crc.CrcTable(), 0)
+	expectedCrc.Write(content)
+	assert.Equal(t, expectedCrc.Sum64(), r.Crc64.Sum64(),
+		"重试后CRC应等于完整内容的CRC")
 }

@@ -43,22 +43,15 @@ var (
 // SetUpSuite 在测试套件启动前执行一次
 func (s *Ks3utilCommandSuite) SetUpSuite(c *C) {
 	fmt.Printf("set up Ks3utilCommandSuite\n")
+	// 清理上次异常退出残留的测试目录
+	os.RemoveAll(testFileDir)
 	var cre = credentials.NewStaticCredentials(accessKeyID, accessKeySecret, "")
 	client = s3.New(&aws.Config{
-		Credentials:      cre,      // 访问凭证，必填
-		Region:           region,   // 访问的地域，必填
-		Endpoint:         endpoint, // 访问的域名，必填
-		DisableSSL:       false,    // 禁用HTTPS，默认值为false
-		LogLevel:         aws.Off,  // 日志等级，默认关闭日志，可选值：Off, Error, Warn, Info, Debug
-		LogHTTPBody:      false,    // 把HTTP请求body打入日志，默认值为false
-		Logger:           nil,      // 日志输出位置，可设置指定文件
-		S3ForcePathStyle: false,    // 使用二级域名，默认值为false
-		DomainMode:       false,    // 开启自定义Bucket绑定域名，当开启时S3ForcePathStyle参数不生效，默认值为false
-		SignerVersion:    "V2",     // 签名方式可选值有：V2 OR V4 OR V4_UNSIGNED_PAYLOAD_SIGNER，默认值为V2
-		MaxRetries:       3,        // 请求失败时最大重试次数，默认值为3，值小于0时不重试，如-1表示不重试
-		CrcCheckEnabled:  true,     // 开启CRC64校验，默认值为false
-		HTTPClient:       nil,      // HTTP请求的Client对象，若为空则使用默认值
-		DisableDnsCache:  false,    // 禁用DNS缓存，默认值为false
+		Credentials:     cre,
+		Region:          region,
+		Endpoint:        endpoint,
+		DisableSSL:      true,
+		CrcCheckEnabled: true,
 	})
 
 	s.SetUpBucketEnv(c)
@@ -79,10 +72,14 @@ func (s *Ks3utilCommandSuite) SetUpBucketEnv(c *C) {
 // TearDownSuite 在测试套件用例都执行完成后执行一次
 func (s *Ks3utilCommandSuite) TearDownSuite(c *C) {
 	fmt.Printf("tear down Ks3utilCommandSuite\n")
+	// 无论桶清理是否成功都删除测试文件夹
+	defer func() {
+		if err := os.RemoveAll(testFileDir); err != nil {
+			fmt.Printf("remove %s failed: %v\n", testFileDir, err)
+		}
+	}()
 	// 删除测试bucket
 	RemoveBuckets(commonNamePrefix, c)
-	// 删除测试文件夹
-	os.RemoveAll(testFileDir)
 }
 
 // RemoveBuckets 删除以prefix开头且没有合规保留策略的bucket
@@ -195,7 +192,6 @@ func createFile(filePath string, size int64) error {
 		return err
 	}
 
-	fmt.Printf("File created: %s (size: %d bytes)\n", filePath, size)
 	return nil
 }
 

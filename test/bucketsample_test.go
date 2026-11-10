@@ -1,6 +1,7 @@
 package lib
 
 import (
+	"context"
 	"github.com/ks3sdklib/aws-sdk-go/aws"
 	"github.com/ks3sdklib/aws-sdk-go/service/s3"
 	. "gopkg.in/check.v1"
@@ -591,6 +592,44 @@ func (s *Ks3utilCommandSuite) TestBucketPolicy(c *C) {
 	c.Assert(err, IsNil)
 }
 
+var bucketTimeout = time.Microsecond * 10
+
+// TestPutBucketPolicyWithContext 通过 context 超时取消桶策略写入（WithContext 版）。
+func (s *Ks3utilCommandSuite) TestPutBucketPolicyWithContext(c *C) {
+	// 配置Policy规则
+	policy := "{\"Statement\":[{\"Resource\":[\"krn:ksc:ks3:::" + bucket + "/中文22prefix\"],\"Action\":[\"ks3:AbortMultipartUpload\",\"ks3:DeleteObject\"],\"Principal\":{\"KSC\":[\"*\"]},\"Effect\":\"Allow\"}]}"
+	// 正常写入Policy（不设置超时）
+	_, err := client.PutBucketPolicyWithContext(context.Background(), &s3.PutBucketPolicyInput{
+		Bucket: aws.String(bucket),
+		Policy: aws.String(policy),
+	})
+	c.Assert(err, IsNil)
+	// 读取并校验
+	resp, err := client.GetBucketPolicyWithContext(context.Background(), &s3.GetBucketPolicyInput{
+		Bucket: aws.String(bucket),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*resp.Policy, Equals, policy)
+	// 删除Policy，为取消测试准备干净环境
+	_, err = client.DeleteBucketPolicyWithContext(context.Background(), &s3.DeleteBucketPolicyInput{
+		Bucket: aws.String(bucket),
+	})
+	c.Assert(err, IsNil)
+	// 设置极短超时触发context取消，期望写入失败
+	ctx, cancelFunc := context.WithTimeout(context.Background(), bucketTimeout)
+	defer cancelFunc()
+	_, err = client.PutBucketPolicyWithContext(ctx, &s3.PutBucketPolicyInput{
+		Bucket: aws.String(bucket),
+		Policy: aws.String(policy),
+	})
+	c.Assert(err, NotNil)
+	// 验证取消后Policy未被写入，期望读取失败
+	resp, err = client.GetBucketPolicyWithContext(context.Background(), &s3.GetBucketPolicyInput{
+		Bucket: aws.String(bucket),
+	})
+	c.Assert(err, NotNil)
+}
+
 // TestBucketDecompressPolicy bucket decompress policy
 func (s *Ks3utilCommandSuite) TestBucketDecompressPolicy(c *C) {
 	_, err := client.PutBucketDecompressPolicy(&s3.PutBucketDecompressPolicyInput{
@@ -598,16 +637,19 @@ func (s *Ks3utilCommandSuite) TestBucketDecompressPolicy(c *C) {
 		BucketDecompressPolicy: &s3.BucketDecompressPolicy{
 			Rules: []*s3.DecompressPolicyRule{
 				{
-					Id:                 aws.String("test"),
-					Events:             aws.String("ObjectCreated:*"),
-					Prefix:             aws.String("prefix"),
-					Suffix:             []*string{aws.String(".zip")},
-					Overwrite:          aws.Long(0),
-					Callback:           aws.String("http://callback.demo.com"),
-					CallbackFormat:     aws.String("JSON"),
-					PathPrefix:         aws.String("test/"),
-					PathPrefixReplaced: aws.Long(0),
-					PolicyType:         aws.String("decompress"),
+					Id:                   aws.String("test"),
+					Events:               aws.String("ObjectCreated:*"),
+					Prefix:               aws.String("prefix"),
+					Suffix:               []*string{aws.String(".zip")},
+					Overwrite:            aws.Long(0),
+					Acl:                  aws.String("public-read"),
+					StorageClass:         aws.String("STANDARD"),
+					ServerSideEncryption: aws.String("AES256"),
+					Callback:             aws.String("http://callback.demo.com"),
+					CallbackFormat:       aws.String("JSON"),
+					PathPrefix:           aws.String("test/"),
+					PathPrefixReplaced:   aws.Long(2),
+					PolicyType:           aws.String("decompress"),
 				},
 			},
 		},
@@ -627,7 +669,10 @@ func (s *Ks3utilCommandSuite) TestBucketDecompressPolicy(c *C) {
 	c.Assert(*resp.BucketDecompressPolicy.Rules[0].Callback, Equals, "http://callback.demo.com")
 	c.Assert(*resp.BucketDecompressPolicy.Rules[0].CallbackFormat, Equals, "JSON")
 	c.Assert(*resp.BucketDecompressPolicy.Rules[0].PathPrefix, Equals, "test/")
-	c.Assert(*resp.BucketDecompressPolicy.Rules[0].PathPrefixReplaced, Equals, int64(0))
+	c.Assert(*resp.BucketDecompressPolicy.Rules[0].PathPrefixReplaced, Equals, int64(2))
+	c.Assert(*resp.BucketDecompressPolicy.Rules[0].Acl, Equals, "public-read")
+	c.Assert(*resp.BucketDecompressPolicy.Rules[0].StorageClass, Equals, "STANDARD")
+	c.Assert(*resp.BucketDecompressPolicy.Rules[0].ServerSideEncryption, Equals, "AES256")
 	c.Assert(*resp.BucketDecompressPolicy.Rules[0].PolicyType, Equals, "decompress")
 
 	_, err = client.DeleteBucketDecompressPolicy(&s3.DeleteBucketDecompressPolicyInput{
@@ -896,15 +941,13 @@ func (s *Ks3utilCommandSuite) TestBucketQos(c *C) {
 		BucketQosConfiguration: &s3.BucketQosConfiguration{
 			Quotas: []*s3.BucketQosQuota{
 				{
-					StorageMedium:                   aws.String(s3.StorageMediumNormal),
-					ExtranetUploadBandwidth:         aws.Long(10),
-					IntranetUploadBandwidth:         aws.Long(10),
-					ExtranetDownloadBandwidth:       aws.Long(10),
-					IntranetDownloadBandwidth:       aws.Long(10),
-					OccupyExtranetUploadBandwidth:   aws.Long(10),
-					OccupyIntranetUploadBandwidth:   aws.Long(10),
-					OccupyExtranetDownloadBandwidth: aws.Long(10),
-					OccupyIntranetDownloadBandwidth: aws.Long(10),
+					StorageMedium:             aws.String(s3.StorageMediumNormal),
+					ExtranetUploadBandwidth:   aws.Long(10),
+					IntranetUploadBandwidth:   aws.Long(10),
+					ExtranetDownloadBandwidth: aws.Long(10),
+					IntranetDownloadBandwidth: aws.Long(10),
+					IntranetTotalBandwidth:    aws.Long(10),
+					ExtranetTotalBandwidth:    aws.Long(10),
 				},
 			},
 		},
@@ -922,10 +965,8 @@ func (s *Ks3utilCommandSuite) TestBucketQos(c *C) {
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].IntranetUploadBandwidth, Equals, int64(10))
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].ExtranetDownloadBandwidth, Equals, int64(10))
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].IntranetDownloadBandwidth, Equals, int64(10))
-	c.Assert(*resp.BucketQosConfiguration.Quotas[0].OccupyExtranetUploadBandwidth, Equals, int64(10))
-	c.Assert(*resp.BucketQosConfiguration.Quotas[0].OccupyIntranetUploadBandwidth, Equals, int64(10))
-	c.Assert(*resp.BucketQosConfiguration.Quotas[0].OccupyExtranetDownloadBandwidth, Equals, int64(10))
-	c.Assert(*resp.BucketQosConfiguration.Quotas[0].OccupyIntranetDownloadBandwidth, Equals, int64(10))
+	c.Assert(*resp.BucketQosConfiguration.Quotas[0].IntranetTotalBandwidth, Equals, int64(10))
+	c.Assert(*resp.BucketQosConfiguration.Quotas[0].ExtranetTotalBandwidth, Equals, int64(10))
 
 	// 删除桶流控配置
 	_, err = client.DeleteBucketQos(&s3.DeleteBucketQosInput{
@@ -1525,4 +1566,57 @@ func (s *Ks3utilCommandSuite) TestBucketHttp2(c *C) {
 	})
 	c.Assert(err, IsNil)
 	c.Assert(*resp.Http2Configuration.Status, Equals, s3.StatusDisabled)
+}
+
+func (s *Ks3utilCommandSuite) TestBucketWebsite(c *C) {
+	// 设置桶静态网站托管配置
+	_, err := client.PutBucketWebsite(&s3.PutBucketWebsiteInput{
+		Bucket: aws.String(bucket),
+		WebsiteConfiguration: &s3.WebsiteConfiguration{
+			IndexDocument: &s3.IndexDocument{
+				Suffix:        aws.String("index.html"),
+				SupportSubDir: aws.Boolean(true),
+			},
+			ErrorDocument: &s3.ErrorDocument{
+				Key:        aws.String("error.html"),
+				HttpStatus: aws.Long(404),
+			},
+			RoutingRules: []*s3.RoutingRule{
+				{
+					Condition: &s3.Condition{
+						KeyPrefixEquals:             aws.String("docs/"),
+						HttpErrorCodeReturnedEquals: aws.Long(404),
+					},
+					Redirect: &s3.Redirect{
+						Protocol:             aws.String("https"),
+						HostName:             aws.String("www.example.com"),
+						HttpRedirectCode:     aws.Long(302),
+						ReplaceKeyPrefixWith: aws.String("documents/"),
+						PassQueryString:      aws.Boolean(true),
+					},
+				},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+
+	// 获取桶静态网站托管配置
+	resp, err := client.GetBucketWebsite(&s3.GetBucketWebsiteInput{
+		Bucket: aws.String(bucket),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*resp.WebsiteConfiguration.IndexDocument.Suffix, Equals, "index.html")
+	c.Assert(*resp.WebsiteConfiguration.IndexDocument.SupportSubDir, Equals, true)
+	c.Assert(*resp.WebsiteConfiguration.ErrorDocument.Key, Equals, "error.html")
+	c.Assert(*resp.WebsiteConfiguration.ErrorDocument.HttpStatus, Equals, int64(404))
+	c.Assert(len(resp.WebsiteConfiguration.RoutingRules), Equals, 1)
+	c.Assert(*resp.WebsiteConfiguration.RoutingRules[0].Condition.KeyPrefixEquals, Equals, "docs/")
+	c.Assert(*resp.WebsiteConfiguration.RoutingRules[0].Redirect.HostName, Equals, "www.example.com")
+	c.Assert(*resp.WebsiteConfiguration.RoutingRules[0].Redirect.PassQueryString, Equals, true)
+
+	// 删除桶静态网站托管配置
+	_, err = client.DeleteBucketWebsite(&s3.DeleteBucketWebsiteInput{
+		Bucket: aws.String(bucket),
+	})
+	c.Assert(err, IsNil)
 }

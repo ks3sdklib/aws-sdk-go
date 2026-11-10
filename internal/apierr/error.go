@@ -71,14 +71,14 @@ func (b *BaseError) OrigErr() error {
 // error message. The extra message will be added on the next line below the
 // error message like the following:
 //
-//     <error code>: <error message>
-//         <extra message>
+//	<error code>: <error message>
+//	    <extra message>
 //
 // If there is a original error the error will be included on a new line.
 //
-//     <error code>: <error message>
-//         <extra message>
-//     caused by: <original error>
+//	<error code>: <error message>
+//	    <extra message>
+//	caused by: <original error>
 func (b *BaseError) ErrorWithExtra(extra string) string {
 	msg := fmt.Sprintf("%s: %s", b.code, b.message)
 	if extra != "" {
@@ -97,6 +97,7 @@ type RequestError struct {
 	*BaseError
 	statusCode int
 	requestID  string
+	ec         string
 }
 
 // NewRequestError returns a wrapped error with additional information for request
@@ -107,19 +108,25 @@ type RequestError struct {
 // that may be meaningful.
 //
 // Also wraps original errors via the BaseError.
-func NewRequestError(base *BaseError, statusCode int, requestID string) *RequestError {
+func NewRequestError(base *BaseError, statusCode int, requestID string, ec string) *RequestError {
 	return &RequestError{
 		BaseError:  base,
 		statusCode: statusCode,
 		requestID:  requestID,
+		ec:         ec,
 	}
 }
 
 // Error returns the string representation of the error.
 // Satisfies the error interface.
 func (r *RequestError) Error() string {
-	return r.ErrorWithExtra(fmt.Sprintf("status code: %d, request id: [%s]",
-		r.statusCode, r.requestID))
+	extra := fmt.Sprintf("status code: %d, request id: [%s]",
+		r.statusCode, r.requestID)
+	if r.ec != "" {
+		extra = fmt.Sprintf("status code: %d, ec: %s, request id: [%s]",
+			r.statusCode, r.ec, r.requestID)
+	}
+	return r.ErrorWithExtra(extra)
 }
 
 // String returns the string representation of the error.

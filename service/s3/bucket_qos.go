@@ -5,16 +5,16 @@ import (
 )
 
 type PutBucketQosInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Bucket flow control configuration container.
+	// 桶流控配置的容器。
 	BucketQosConfiguration *BucketQosConfiguration `locationName:"BucketQosConfiguration" type:"structure" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutBucketQosInput `json:"-" xml:"-"`
@@ -25,50 +25,55 @@ type metadataPutBucketQosInput struct {
 }
 
 type BucketQosConfiguration struct {
-	// Set the bucket flow control quota.
+	// 设置桶流控配额。
 	Quotas []*BucketQosQuota `locationName:"Quota" type:"list" flattened:"true" required:"true"`
 }
 
 type BucketQosQuota struct {
-	// Specify the storage medium type that needs flow control. Options: Extreme/Normal (default)
-	// Extreme: SSD type storage medium
-	// Normal (default): HDD type storage medium
+	// 指定需要进行流控的存储介质类型，取值 Extreme/Normal（默认）。
+	// Extreme：SSD 存储介质；Normal（默认）：HDD 存储介质。
 	StorageMedium *string `locationName:"StorageMedium" type:"string"`
 
-	// External network upload bandwidth, in Gbps, the value must be a positive integer.
+	// 外网上传带宽，单位 Gbps，值必须是正整数。
 	ExtranetUploadBandwidth *int64 `locationName:"ExtranetUploadBandwidth" type:"integer"`
 
-	// Intranet network upload bandwidth, in Gbps, the value must be a positive integer.
+	// 内网上传带宽，单位 Gbps，值必须是正整数。
 	IntranetUploadBandwidth *int64 `locationName:"IntranetUploadBandwidth" type:"integer"`
 
-	// External network download bandwidth, in Gbps, the value must be a positive integer.
+	// 外网下载带宽，单位 Gbps，值必须是正整数。
 	ExtranetDownloadBandwidth *int64 `locationName:"ExtranetDownloadBandwidth" type:"integer"`
 
-	// Intranet network download bandwidth, in Gbps, the value must be a positive integer.
+	// 内网下载带宽，单位 Gbps，值必须是正整数。
 	IntranetDownloadBandwidth *int64 `locationName:"IntranetDownloadBandwidth" type:"integer"`
 
-	// The occupied extranet upload bandwidth, in Gbps, the value must be a positive integer.
+	// 预留的外网上传带宽，单位 Gbps，值必须是正整数。
 	OccupyExtranetUploadBandwidth *int64 `locationName:"OccupyExtranetUploadBandwidth" type:"integer"`
 
-	// The occupied intranet upload bandwidth, in Gbps, the value must be a positive integer.
+	// 预留的内网上传带宽，单位 Gbps，值必须是正整数。
 	OccupyIntranetUploadBandwidth *int64 `locationName:"OccupyIntranetUploadBandwidth" type:"integer"`
 
-	// The occupied extranet download bandwidth, in Gbps, the value must be a positive integer.
+	// 预留的外网下载带宽，单位 Gbps，值必须是正整数。
 	OccupyExtranetDownloadBandwidth *int64 `locationName:"OccupyExtranetDownloadBandwidth" type:"integer"`
 
-	// The occupied intranet download bandwidth, in Gbps, the value must be a positive integer.
+	// 预留的内网下载带宽，单位 Gbps，值必须是正整数。
 	OccupyIntranetDownloadBandwidth *int64 `locationName:"OccupyIntranetDownloadBandwidth" type:"integer"`
+
+	// 外网上行+下行总带宽，单位 Gbps，值必须是正整数。
+	ExtranetTotalBandwidth *int64 `locationName:"ExtranetTotalBandwidth" type:"integer"`
+
+	// 内网上行+下行总带宽，单位 Gbps，值必须是正整数。
+	IntranetTotalBandwidth *int64 `locationName:"IntranetTotalBandwidth" type:"integer"`
 }
 
 type PutBucketQosOutput struct {
-	// The HTTP headers of the response.
+	// http响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// http响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutBucketQosRequest generates a request for the PutBucketQos operation.
+// PutBucketQosRequest 设置桶流控配置操作的请求。
 func (c *S3) PutBucketQosRequest(input *PutBucketQosInput) (req *aws.Request, output *PutBucketQosOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketQos",
@@ -86,7 +91,7 @@ func (c *S3) PutBucketQosRequest(input *PutBucketQosInput) (req *aws.Request, ou
 	return
 }
 
-// PutBucketQos sets bucket flow control configuration.
+// PutBucketQos 设置桶流控配置。
 func (c *S3) PutBucketQos(input *PutBucketQosInput) (*PutBucketQosOutput, error) {
 	req, out := c.PutBucketQosRequest(input)
 	err := req.Send()
@@ -101,24 +106,24 @@ func (c *S3) PutBucketQosWithContext(ctx aws.Context, input *PutBucketQosInput) 
 }
 
 type GetBucketQosInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type GetBucketQosOutput struct {
-	// Bucket flow control configuration container.
+	// 桶流控配置的容器。
 	BucketQosConfiguration *BucketQosConfiguration `locationName:"BucketQosConfiguration" type:"structure"`
 
-	// The HTTP headers of the response.
+	// http响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// http响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetBucketQosOutput `json:"-" xml:"-"`
@@ -128,7 +133,7 @@ type metadataGetBucketQosOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"BucketQosConfiguration"`
 }
 
-// GetBucketQosRequest generates a request for the GetBucketQos operation.
+// GetBucketQosRequest 获取桶流控配置操作的请求。
 func (c *S3) GetBucketQosRequest(input *GetBucketQosInput) (req *aws.Request, output *GetBucketQosOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketQos",
@@ -146,7 +151,7 @@ func (c *S3) GetBucketQosRequest(input *GetBucketQosInput) (req *aws.Request, ou
 	return
 }
 
-// GetBucketQos gets bucket flow control configuration.
+// GetBucketQos 获取桶流控配置。
 func (c *S3) GetBucketQos(input *GetBucketQosInput) (*GetBucketQosOutput, error) {
 	req, out := c.GetBucketQosRequest(input)
 	err := req.Send()
@@ -161,25 +166,25 @@ func (c *S3) GetBucketQosWithContext(ctx aws.Context, input *GetBucketQosInput) 
 }
 
 type DeleteBucketQosInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type DeleteBucketQosOutput struct {
-	// The HTTP headers of the response.
+	// http响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// http响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// DeleteBucketQosRequest generates a request for the DeleteBucketQos operation.
+// DeleteBucketQosRequest 删除桶流控配置操作的请求。
 func (c *S3) DeleteBucketQosRequest(input *DeleteBucketQosInput) (req *aws.Request, output *DeleteBucketQosOutput) {
 	op := &aws.Operation{
 		Name:       "DeleteBucketQos",
@@ -197,7 +202,7 @@ func (c *S3) DeleteBucketQosRequest(input *DeleteBucketQosInput) (req *aws.Reque
 	return
 }
 
-// DeleteBucketQos deletes bucket flow control configuration.
+// DeleteBucketQos 删除桶流控配置。
 func (c *S3) DeleteBucketQos(input *DeleteBucketQosInput) (*DeleteBucketQosOutput, error) {
 	req, out := c.DeleteBucketQosRequest(input)
 	err := req.Send()

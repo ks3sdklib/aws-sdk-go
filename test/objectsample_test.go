@@ -207,6 +207,52 @@ func (s *Ks3utilCommandSuite) TestPutObject(c *C) {
 	os.Remove(object)
 }
 
+// TestPutObjectWithContext 通过 context 超时取消对象上传（WithContext 版）。
+func (s *Ks3utilCommandSuite) TestPutObjectWithContext(c *C) {
+	object := randLowStr(10)
+	createFile(object, 1024*1024*10)
+	fd, _ := os.Open(object)
+	// 正常上传对象（不设置超时）
+	_, err := client.PutObjectWithContext(context.Background(), &s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   fd,
+	})
+	c.Assert(err, IsNil)
+	// head确认上传成功
+	resp, err := client.HeadObjectWithContext(context.Background(), &s3.HeadObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(*resp.StatusCode, Equals, int64(200))
+	// 删除对象
+	_, err = client.DeleteObjectWithContext(context.Background(), &s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	os.Remove(object)
+	object = randLowStr(10)
+	createFile(object, 1024*1024*10)
+	fd, _ = os.Open(object)
+	// 设置极短超时触发context取消，期望上传失败
+	ctx, cancelFunc := context.WithTimeout(context.Background(), timeout)
+	defer cancelFunc()
+	_, err = client.PutObjectWithContext(ctx, &s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   fd,
+	})
+	c.Assert(err, NotNil)
+	// head确认对象未上传成功
+	resp, err = client.HeadObjectWithContext(context.Background(), &s3.HeadObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(*resp.StatusCode, Equals, int64(404))
+	os.Remove(object)
+}
+
 // TestPutObjectByLimit 上传示例 -限速
 func (s *Ks3utilCommandSuite) TestPutObjectByLimit(c *C) {
 	minBandwidth := 1024 * 100 * 8 // 100KB/s
@@ -3150,7 +3196,7 @@ func (s *Ks3utilCommandSuite) TestUploadDir(c *C) {
 		SkipRule: aws.String(s3.SkipIfNewer),
 	})
 	c.Assert(err, IsNil)
-	c.Assert(output5.SkipNum, Equals, int64(2)) // b.txt/c.bin远程更新，跳过
+	c.Assert(output5.SkipNum, Equals, int64(2))    // b.txt/c.bin远程更新，跳过
 	c.Assert(output5.SuccessNum, Equals, int64(1)) // a.txt本地更新，重新上传
 
 	// 5. SkipRule=IfNewerAndSizeEquals：b.txt恢复原内容+设为未来时间 → 本地更新且大小相等 → 跳过
@@ -3410,7 +3456,7 @@ func (s *Ks3utilCommandSuite) TestDownloadDir(c *C) {
 		SkipRule:    aws.String(s3.SkipIfSizeEquals),
 	})
 	c.Assert(err, IsNil)
-	c.Assert(output3.SkipNum, Equals, int64(1))  // key2大小相等，跳过
+	c.Assert(output3.SkipNum, Equals, int64(1))    // key2大小相等，跳过
 	c.Assert(output3.SuccessNum, Equals, int64(1)) // key1大小不等，重新下载
 	// 验证key1内容已被覆盖
 	data3, _ := os.ReadFile(filepath.Join(localDir, key1[len(prefix):]))
@@ -3427,7 +3473,7 @@ func (s *Ks3utilCommandSuite) TestDownloadDir(c *C) {
 		SkipRule:    aws.String(s3.SkipIfNewer),
 	})
 	c.Assert(err, IsNil)
-	c.Assert(output4.SkipNum, Equals, int64(0))  // 两个本地都更旧，都不跳过
+	c.Assert(output4.SkipNum, Equals, int64(0)) // 两个本地都更旧，都不跳过
 	c.Assert(output4.SuccessNum, Equals, int64(2))
 
 	// 把本地时间改为未来 → 本地比远程新 → 全部跳过
@@ -3467,7 +3513,7 @@ func (s *Ks3utilCommandSuite) TestDownloadDir(c *C) {
 		SkipRule:    aws.String(s3.SkipIfCrc64Equals),
 	})
 	c.Assert(err, IsNil)
-	c.Assert(output7.SkipNum, Equals, int64(1))  // key2 CRC相等，跳过
+	c.Assert(output7.SkipNum, Equals, int64(1))    // key2 CRC相等，跳过
 	c.Assert(output7.SuccessNum, Equals, int64(1)) // key1 CRC不等，重新下载
 	// 再下载同内容 → CRC匹配 → 全部跳过
 	output7b, err := client.DownloadDir(&s3.DownloadDirInput{
@@ -3611,7 +3657,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 	})
 	c.Assert(err, IsNil, Commentf("CopyDir basic failed: %v", err))
 	c.Assert(output.TotalNum, Equals, int64(2))
@@ -3632,7 +3678,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfExists),
 	})
 	c.Assert(err, IsNil)
@@ -3649,7 +3695,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfSizeEquals),
 	})
 	c.Assert(err, IsNil)
@@ -3661,7 +3707,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfNewer),
 	})
 	c.Assert(err, IsNil)
@@ -3678,7 +3724,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfNewer),
 	})
 	c.Assert(err, IsNil)
@@ -3690,7 +3736,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfNewerAndSizeEquals),
 	})
 	c.Assert(err, IsNil)
@@ -3706,7 +3752,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfNewerAndSizeEquals),
 	})
 	c.Assert(err, IsNil)
@@ -3723,7 +3769,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfCrc64Equals),
 	})
 	c.Assert(err, IsNil)
@@ -3734,7 +3780,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfCrc64Equals),
 	})
 	c.Assert(err, IsNil)
@@ -3750,7 +3796,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipNever),
 	})
 	c.Assert(err, IsNil)
@@ -3763,7 +3809,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(storagePrefix),
+		Prefix:       aws.String(storagePrefix),
 		StorageClass: aws.String("ARCHIVE"),
 	})
 	c.Assert(err, IsNil)
@@ -3787,7 +3833,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket:      aws.String(bucket),
 		SourcePrefix:      aws.String(srcPrefix),
 		Bucket:            aws.String(dstBucket),
-		Prefix:         aws.String(metaPrefix),
+		Prefix:            aws.String(metaPrefix),
 		ACL:               aws.String("private"),
 		StorageClass:      aws.String("STANDARD"),
 		Metadata:          map[string]*string{"x-amz-meta-foo": aws.String("bar")},
@@ -3823,7 +3869,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(overwritePrefix),
+		Prefix:       aws.String(overwritePrefix),
 	})
 	c.Assert(err, IsNil)
 	c.Assert(output11.SuccessNum, Equals, int64(2))
@@ -3832,7 +3878,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(overwritePrefix),
+		Prefix:       aws.String(overwritePrefix),
 	})
 	c.Assert(err, IsNil)
 	c.Assert(output12.SuccessNum, Equals, int64(2))
@@ -3843,9 +3889,9 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(serialPrefix),
-		Jobs:     aws.Long(1),
-		Parallel: aws.Long(1),
+		Prefix:       aws.String(serialPrefix),
+		Jobs:         aws.Long(1),
+		Parallel:     aws.Long(1),
 	})
 	c.Assert(err, IsNil)
 	c.Assert(output13.SuccessNum, Equals, int64(2))
@@ -3856,7 +3902,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(partSizePrefix),
+		Prefix:       aws.String(partSizePrefix),
 		PartSize:     aws.Long(1024 * 1024),
 	})
 	c.Assert(err, IsNil)
@@ -3869,7 +3915,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(progressPrefix),
+		Prefix:       aws.String(progressPrefix),
 		ProgressFn: func(stat s3.DirResult) {
 			atomic.AddInt64(&progressCalls, 1)
 		},
@@ -3886,7 +3932,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket:     aws.String(bucket),
 		SourcePrefix:     aws.String(srcPrefix),
 		Bucket:           aws.String(dstBucket),
-		Prefix:        aws.String(cpPrefix),
+		Prefix:           aws.String(cpPrefix),
 		EnableCheckpoint: aws.Boolean(true),
 		CheckpointDir:    aws.String(cpDir),
 	})
@@ -3899,7 +3945,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket:       aws.String(bucket),
 		SourcePrefix:       aws.String(srcPrefix),
 		Bucket:             aws.String(dstBucket),
-		Prefix:          aws.String(ignorePrefix),
+		Prefix:             aws.String(ignorePrefix),
 		IgnoreSuccessFiles: aws.Boolean(true),
 	})
 	c.Assert(err, IsNil)
@@ -3912,7 +3958,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix + "nonexistent/"),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(emptyPrefix),
+		Prefix:       aws.String(emptyPrefix),
 	})
 	c.Assert(err, IsNil)
 	c.Assert(output17.TotalNum, Equals, int64(0))
@@ -3922,7 +3968,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(""),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 	})
 	c.Assert(err, NotNil)
 
@@ -3931,7 +3977,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(""),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 	})
 	c.Assert(err, NotNil)
 
@@ -3991,7 +4037,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 	}, dstClient)
 	c.Assert(err, IsNil)
 	c.Assert(output.TotalNum, Equals, int64(2))
@@ -4012,7 +4058,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfExists),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4029,7 +4075,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfSizeEquals),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4058,7 +4104,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfNewer),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4113,7 +4159,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipIfCrc64Equals),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4129,7 +4175,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 		SkipRule:     aws.String(s3.SkipNever),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4142,7 +4188,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(storageDstPrefix),
+		Prefix:       aws.String(storageDstPrefix),
 		StorageClass: aws.String("ARCHIVE"),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4165,7 +4211,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket:      aws.String(bucket),
 		SourcePrefix:      aws.String(srcPrefix),
 		Bucket:            aws.String(dstBucket),
-		Prefix:         aws.String(metaDstPrefix),
+		Prefix:            aws.String(metaDstPrefix),
 		ACL:               aws.String("private"),
 		StorageClass:      aws.String("STANDARD"),
 		Metadata:          map[string]*string{"x-amz-meta-foo": aws.String("bar")},
@@ -4201,7 +4247,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(overwriteDstPrefix),
+		Prefix:       aws.String(overwriteDstPrefix),
 	}, dstClient)
 	c.Assert(err, IsNil)
 	c.Assert(output10.SuccessNum, Equals, int64(2))
@@ -4209,7 +4255,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(overwriteDstPrefix),
+		Prefix:       aws.String(overwriteDstPrefix),
 	}, dstClient)
 	c.Assert(err, IsNil)
 	c.Assert(output10b.SuccessNum, Equals, int64(2))
@@ -4220,7 +4266,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(serialDstPrefix),
+		Prefix:       aws.String(serialDstPrefix),
 		Jobs:         aws.Long(1),
 		Parallel:     aws.Long(1),
 	}, dstClient)
@@ -4233,7 +4279,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(partSizeDstPrefix),
+		Prefix:       aws.String(partSizeDstPrefix),
 		PartSize:     aws.Long(1024 * 1024),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4246,7 +4292,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(progressDstPrefix),
+		Prefix:       aws.String(progressDstPrefix),
 		ProgressFn: func(stat s3.DirResult) {
 			atomic.AddInt64(&progressCalls, 1)
 		},
@@ -4263,7 +4309,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket:     aws.String(bucket),
 		SourcePrefix:     aws.String(srcPrefix),
 		Bucket:           aws.String(dstBucket),
-		Prefix:        aws.String(cpDstPrefix),
+		Prefix:           aws.String(cpDstPrefix),
 		EnableCheckpoint: aws.Boolean(true),
 		CheckpointDir:    aws.String(cpDir),
 	}, dstClient)
@@ -4276,7 +4322,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket:       aws.String(bucket),
 		SourcePrefix:       aws.String(srcPrefix),
 		Bucket:             aws.String(dstBucket),
-		Prefix:          aws.String(ignoreDstPrefix),
+		Prefix:             aws.String(ignoreDstPrefix),
 		IgnoreSuccessFiles: aws.Boolean(true),
 	}, dstClient)
 	c.Assert(err, IsNil)
@@ -4289,7 +4335,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix + "nonexistent/"),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(emptyDstPrefix),
+		Prefix:       aws.String(emptyDstPrefix),
 	}, dstClient)
 	c.Assert(err, IsNil)
 	c.Assert(output15.TotalNum, Equals, int64(0))
@@ -4299,7 +4345,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(""),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(dstBucket),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 	}, dstClient)
 	c.Assert(err, NotNil)
 
@@ -4308,7 +4354,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 		SourceBucket: aws.String(bucket),
 		SourcePrefix: aws.String(srcPrefix),
 		Bucket:       aws.String(""),
-		Prefix:    aws.String(dstPrefix),
+		Prefix:       aws.String(dstPrefix),
 	}, dstClient)
 	c.Assert(err, NotNil)
 
@@ -4327,4 +4373,528 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 	}
 	dstClient.DeleteBucket(&s3.DeleteBucketInput{Bucket: aws.String(dstBucket)})
 	os.RemoveAll(cpDir)
+}
+
+// TestMediaProcess 视频处理，覆盖图片处理、视频截帧、获取元信息、同步持久化、异步转码。
+func (s *Ks3utilCommandSuite) TestMediaProcess(c *C) {
+	c.Skip("Skip TestMediaProcess")
+
+	// 源文件本地路径
+	imageFile := "/home/user/image.jpg"
+	videoFile := "/home/user/video.mp4"
+	imageKey := "image/source.jpg"
+	videoKey := "video/source.mp4"
+
+	// 目标桶，用于存放处理后的产物，测试结束前清理
+	dstBucket := commonNamePrefix + randLowStr(10)
+	_, err := client.CreateBucket(&s3.CreateBucketInput{
+		Bucket: aws.String(dstBucket),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		RemoveObjects(dstBucket, c)
+		RemoveBucket(dstBucket, c)
+	}()
+
+	// 上传源文件到源桶
+	uploadFile := func(key, path string) {
+		fd, err := os.Open(path)
+		c.Assert(err, IsNil)
+		defer fd.Close()
+		_, err = client.PutObject(&s3.PutObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(key),
+			Body:   fd,
+		})
+		c.Assert(err, IsNil)
+	}
+	uploadFile(imageKey, imageFile)
+	uploadFile(videoKey, videoFile)
+
+	// 图片处理：实时缩放，处理结果直接作为响应体返回
+	imgResp, err := client.GetObject(&s3.GetObjectInput{
+		Bucket:  aws.String(bucket),
+		Key:     aws.String(imageKey),
+		Process: aws.String("image/resize,w_300"),
+	})
+
+	c.Assert(err, IsNil)
+	imgBody, err := io.ReadAll(imgResp.Body)
+	imgResp.Body.Close()
+	c.Assert(err, IsNil)
+	c.Assert(len(imgBody) > 0, Equals, true)
+
+	// 同步实时处理：视频截帧，处理结果（图片）直接作为响应体返回
+	resp, err := client.GetObject(&s3.GetObjectInput{
+		Bucket:  aws.String(bucket),
+		Key:     aws.String(videoKey),
+		Process: aws.String("video/snapshot,t_7000,w_800"),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(resp, NotNil)
+	snapshotBody, err := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	c.Assert(err, IsNil)
+	c.Assert(len(snapshotBody) > 0, Equals, true)
+
+	// 同步实时处理：获取视频元信息，处理结果为 JSON 直接作为响应体返回
+	infoResp, err := client.GetObject(&s3.GetObjectInput{
+		Bucket:  aws.String(bucket),
+		Key:     aws.String(videoKey),
+		Process: aws.String("video/info"),
+	})
+	c.Assert(err, IsNil)
+	infoBody, err := io.ReadAll(infoResp.Body)
+	infoResp.Body.Close()
+	c.Assert(err, IsNil)
+	// 元信息响应为 JSON，应包含视频基本信息字段
+	c.Assert(strings.Contains(string(infoBody), "duration"), Equals, true)
+
+	// 同步持久化处理：视频截帧并配合 sys/saveas 将结果另存到目标桶
+	// sys/saveas 的 b_(桶名) 与 o_(对象Key) 需经 URL 安全 Base64 编码后拼接
+	saveAsKey := "output/snapshot.png"
+	_, err = client.ProcessObject(&s3.ProcessObjectInput{
+		Bucket:  aws.String(bucket),
+		Key:     aws.String(videoKey),
+		Process: aws.String("video/snapshot,t_10000,f_png,w_800,h_600|sys/saveas,b_" + s3.GetURLSafeBase64Str(dstBucket) + ",o_" + s3.GetURLSafeBase64Str(saveAsKey)),
+	})
+	c.Assert(err, IsNil)
+	// 校验产物已生成
+	headResp, err := client.HeadObject(&s3.HeadObjectInput{
+		Bucket: aws.String(dstBucket),
+		Key:    aws.String(saveAsKey),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(headResp.ContentLength, NotNil)
+	c.Assert(*headResp.ContentLength > 0, Equals, true)
+
+	// 异步处理：视频转码
+	// sys/saveas 的 b_(桶名) 与 o_(对象Key) 需经 URL 安全 Base64 编码后拼接
+	asyncSaveAsKey := "output/sample.mp4"
+	asyncResp, err := client.AsyncProcessObject(&s3.AsyncProcessObjectInput{
+		Bucket:  aws.String(bucket),
+		Key:     aws.String(videoKey),
+		Process: aws.String("video/convert,f_mp4,vcodec_h265,s_1920x1080,vb_2000000,fps_30,acodec_aac,ab_100000,sn_1|sys/saveas,b_" + s3.GetURLSafeBase64Str(dstBucket) + ",o_" + s3.GetURLSafeBase64Str(asyncSaveAsKey)),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(asyncResp.AsyncProcessObjectResult, NotNil)
+	c.Assert(asyncResp.AsyncProcessObjectResult.ProcessId, NotNil)
+
+	// 查看异步任务
+	getResp, err := client.GetAsyncProcess(&s3.GetAsyncProcessInput{
+		Bucket:    aws.String(bucket),
+		ProcessId: asyncResp.AsyncProcessObjectResult.ProcessId,
+	})
+	c.Assert(err, IsNil)
+	c.Assert(getResp.AsyncProcessResult, NotNil)
+	c.Assert(*getResp.AsyncProcessResult.ProcessId, Equals, *asyncResp.AsyncProcessObjectResult.ProcessId)
+
+	// 列举异步任务
+	listResp, err := client.ListAsyncProcess(&s3.ListAsyncProcessInput{
+		Bucket:      aws.String(bucket),
+		ProcessType: aws.String("mediaConvert"),
+		MaxResults:  aws.String("10"),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(listResp.ListAsyncProcessResult, NotNil)
+	c.Assert(listResp.ListAsyncProcessResult.AsyncProcesses, NotNil)
+}
+
+// TestSelectObjectContent 对象内容查询（CSV 输入 → CSV 输出）
+func (s *Ks3utilCommandSuite) TestSelectObjectContent(c *C) {
+	c.Skip("Skip TestSelectObjectContent")
+	object := randLowStr(10)
+	// 上传带表头的 CSV 源对象
+	csvContent := "name,age,score\n" +
+		"alice,20,150\n" +
+		"bob,18,80\n" +
+		"carol,25,200\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(csvContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		// 删除源对象
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 执行 SQL 查询，筛选 score > 100 的行
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name, age FROM KS3Object WHERE score > 100"),
+			InputSerialization: &s3.InputSerialization{
+				CSV: &s3.CSVInputOptions{
+					FileHeaderInfo: aws.String("USE"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				CSV: &s3.CSVOutputOptions{},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, "alice,20\ncarol,25")
+}
+
+// TestSelectObjectContentJson 对象内容查询（JSON LINES 输入 → JSON 输出）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentJson(c *C) {
+	c.Skip("Skip TestSelectObjectContentJson")
+	object := randLowStr(10)
+	// 上传 JSON Lines 源对象，每行一个独立 JSON 对象
+	jsonContent := "{\"name\":\"alice\",\"age\":20,\"score\":150}\n" +
+		"{\"name\":\"bob\",\"age\":18,\"score\":80}\n" +
+		"{\"name\":\"carol\",\"age\":25,\"score\":200}\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(jsonContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 查询 age > 18 的记录
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name, age FROM KS3Object s WHERE s.\"age\" > 18"),
+			InputSerialization: &s3.InputSerialization{
+				JSON: &s3.JSONInputOptions{
+					Type: aws.String("LINES"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				JSON: &s3.JSONOutputOptions{},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, `{"name":"alice","age":"20"}`+"\n"+`{"name":"carol","age":"25"}`)
+}
+
+// TestSelectObjectContentCsvToJson 对象内容查询（CSV 输入 → JSON 输出，跨格式）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvToJson(c *C) {
+	c.Skip("Skip TestSelectObjectContentCsvToJson")
+	object := randLowStr(10)
+	// 上传带表头的 CSV 源对象
+	csvContent := "name,age,score\n" +
+		"alice,20,150\n" +
+		"bob,18,80\n" +
+		"carol,25,200\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(csvContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// CSV 输入，输出为 JSON 格式
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name, age FROM KS3Object WHERE score > 100"),
+			InputSerialization: &s3.InputSerialization{
+				CSV: &s3.CSVInputOptions{
+					FileHeaderInfo: aws.String("USE"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				JSON: &s3.JSONOutputOptions{},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, `{"name":"alice","age":"20"}`+"\n"+`{"name":"carol","age":"25"}`)
+}
+
+// TestSelectObjectContentCsvInputDelimiters 对象内容查询（CSV 输入自定义分隔符 + 注释行）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvInputDelimiters(c *C) {
+	c.Skip("Skip TestSelectObjectContentCsvInputDelimiters")
+	object := randLowStr(10)
+	// 源 CSV：字段用 | 分隔，含 # 开头的注释行
+	csvContent := "# this is a comment\n" +
+		"alice|20|150\n" +
+		"bob|18|80\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(csvContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 输入用 | 作字段分隔符、# 作注释行字符
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT _1, _3 FROM KS3Object WHERE _3 > 100"),
+			InputSerialization: &s3.InputSerialization{
+				CSV: &s3.CSVInputOptions{
+					FileHeaderInfo:       aws.String("NONE"),
+					RecordDelimiter:      aws.String("\n"),
+					FieldDelimiter:       aws.String("|"),
+					QuoteCharacter:       aws.String("\""),
+					QuoteEscapeCharacter: aws.String("\""),
+					Comments:             aws.String("#"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				CSV: &s3.CSVOutputOptions{},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, "alice,150")
+}
+
+// TestSelectObjectContentCsvOutputFormat 对象内容查询（CSV 输出引用符 + 自定义分隔符）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvOutputFormat(c *C) {
+	c.Skip("Skip TestSelectObjectContentCsvOutputFormat")
+	object := randLowStr(10)
+	// 源 CSV：标准逗号分隔，带表头
+	csvContent := "name,age,score\n" +
+		"alice,20,150\n" +
+		"carol,25,200\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(csvContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 输出用 | 作字段分隔符，QuoteFields=ALWAYS
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name, age FROM KS3Object WHERE score > 100"),
+			InputSerialization: &s3.InputSerialization{
+				CSV: &s3.CSVInputOptions{
+					FileHeaderInfo: aws.String("USE"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				CSV: &s3.CSVOutputOptions{
+					QuoteFields:          aws.String("ALWAYS"),
+					RecordDelimiter:      aws.String(";"),
+					FieldDelimiter:       aws.String("|"),
+					QuoteCharacter:       aws.String("\""),
+					QuoteEscapeCharacter: aws.String("\""),
+				},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, "\"alice\"|\"20\";\"carol\"|\"25\";")
+}
+
+// TestSelectObjectContentJsonOutputDelimiter 对象内容查询（JSON 输出自定义分隔符）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentJsonOutputDelimiter(c *C) {
+	c.Skip("Skip TestSelectObjectContentJsonOutputDelimiter")
+	object := randLowStr(10)
+	// 源 JSON Lines，每行一个独立 JSON 对象
+	jsonContent := "{\"name\":\"alice\",\"age\":20,\"score\":150}\n" +
+		"{\"name\":\"bob\",\"age\":18,\"score\":80}\n" +
+		"{\"name\":\"carol\",\"age\":25,\"score\":200}\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(jsonContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 输出 JSON 用 ; 作记录分隔符
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name, age FROM KS3Object s WHERE s.\"age\" > 18"),
+			InputSerialization: &s3.InputSerialization{
+				JSON: &s3.JSONInputOptions{
+					Type: aws.String("LINES"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				JSON: &s3.JSONOutputOptions{
+					RecordDelimiter: aws.String(";"),
+				},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(string(result), Equals, `{"name":"alice","age":"20"};{"name":"carol","age":"25"};`)
+}
+
+// TestSelectObjectContentCsvRecordDelimiter 对象内容查询（CSV 输入自定义记录分隔符 \r\n）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvRecordDelimiter(c *C) {
+	c.Skip("Skip TestSelectObjectContentCsvRecordDelimiter")
+	object := randLowStr(10)
+	// 源 CSV：记录间用 \r\n 分隔
+	csvContent := "name,age,score\r\n" +
+		"alice,20,150\r\n" +
+		"bob,18,80\r\n" +
+		"carol,25,200\r\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(csvContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 输入用 \r\n 作记录分隔符
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name, age FROM KS3Object WHERE score > 100"),
+			InputSerialization: &s3.InputSerialization{
+				CSV: &s3.CSVInputOptions{
+					FileHeaderInfo:  aws.String("USE"),
+					RecordDelimiter: aws.String("\r\n"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				CSV: &s3.CSVOutputOptions{},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, "alice,20\ncarol,25")
+}
+
+// TestSelectObjectContentCsvQuoteCharacter 对象内容查询（CSV 输入输出自定义引用符 '）
+func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvQuoteCharacter(c *C) {
+	c.Skip("Skip TestSelectObjectContentCsvQuoteCharacter")
+	object := randLowStr(10)
+	// 源 CSV：name 字段值 "a,b" 含分隔符逗号，用 ' 作引用符包裹
+	csvContent := "name,age,score\n" +
+		"'a,b',20,150\n" +
+		"carol,25,200\n"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   strings.NewReader(csvContent),
+	})
+	c.Assert(err, IsNil)
+	defer func() {
+		_, err := client.DeleteObject(&s3.DeleteObjectInput{
+			Bucket: aws.String(bucket),
+			Key:    aws.String(object),
+		})
+		c.Assert(err, IsNil)
+	}()
+
+	// 输入输出均用 ' 作引用符
+	resp, err := client.SelectObjectContent(&s3.SelectObjectContentInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		SelectRequest: &s3.SelectRequest{
+			Expression: aws.String("SELECT name FROM KS3Object WHERE score > 100"),
+			InputSerialization: &s3.InputSerialization{
+				CSV: &s3.CSVInputOptions{
+					FileHeaderInfo:       aws.String("USE"),
+					QuoteCharacter:       aws.String("'"),
+					QuoteEscapeCharacter: aws.String("'"),
+				},
+			},
+			OutputSerialization: &s3.OutputSerialization{
+				CSV: &s3.CSVOutputOptions{
+					QuoteCharacter:       aws.String("'"),
+					QuoteEscapeCharacter: aws.String("'"),
+				},
+			},
+		},
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+
+	// 读取并校验查询结果
+	result, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(strings.TrimSpace(string(result)), Equals, "'a,b'\ncarol")
 }

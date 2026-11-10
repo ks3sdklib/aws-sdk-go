@@ -126,3 +126,14 @@ const (
 	SkipIfNewerAndSizeEquals string = "IfNewerAndSizeEquals"
 	SkipIfCrc64Equals        string = "IfCrc64Equals"
 )
+
+// InventoryField - 存储清单可选字段
+const (
+	InventoryFieldSize                string = "Size"
+	InventoryFieldLastModifiedDate    string = "LastModifiedDate"
+	InventoryFieldLastAccessDate      string = "LastAccessDate"
+	InventoryFieldETag                string = "ETag"
+	InventoryFieldStorageClass        string = "StorageClass"
+	InventoryFieldIsMultipartUploaded string = "IsMultipartUploaded"
+	InventoryFieldEncryptionStatus    string = "EncryptionStatus"
+)

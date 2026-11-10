@@ -28,6 +28,13 @@ func GetBase64Str(str string) string {
 	return base64.StdEncoding.EncodeToString([]byte(str))
 }
 
+// GetURLSafeBase64Str 计算URL安全Base64格式字符串。
+// 用于视频/图片处理的 sys/saveas、callback 等参数，将桶名、对象Key、回调URL等
+// 编码为 URL 安全 Base64（以 - 替换 +、_ 替换 /，且去除末尾 = 填充）。
+func GetURLSafeBase64Str(str string) string {
+	return base64.RawURLEncoding.EncodeToString([]byte(str))
+}
+
 // GetBase64FileMD5Str 计算Base64格式文件的MD5值
 func GetBase64FileMD5Str(filePath string) (string, error) {
 	file, err := os.Open(filePath)
