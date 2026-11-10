@@ -110,8 +110,8 @@ func TestUnmarshalVectorBucketPolicyBody(t *testing.T) {
 		body string
 		want string
 	}{
-		{"对象", `{"policy":{"Version":"2008-10-17"}}`, `{"Version":"2008-10-17"}`},
-		{"字符串", `{"policy":"{\"Version\":\"2008-10-17\"}"}`, `{"Version":"2008-10-17"}`},
+		{"对象", `{"policy":{"Version":"2025-12-01"}}`, `{"Version":"2025-12-01"}`},
+		{"字符串", `{"policy":"{\"Version\":\"2025-12-01\"}"}`, `{"Version":"2025-12-01"}`},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

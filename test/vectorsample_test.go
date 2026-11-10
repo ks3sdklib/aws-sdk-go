@@ -479,7 +479,7 @@ func (s *Ks3VectorsSuite) TestVectorBucketPolicy(c *C) {
 	region := arnParts[3]
 	principal := "krn:ksc:iam::" + accountID + ":root"
 	resource := "krn:ksc:ks3vectors:" + region + ":" + accountID + ":bucket/" + s.bucket
-	policy := `{"Version":"2008-10-17","Statement":[{"Sid":"1","Effect":"Allow","Principal":{"KSC":["` + principal + `"]},"Action":["ks3:GetVectorBucket"],"Resource":["` + resource + `"]}]}`
+	policy := `{"Version":"2025-12-01","Statement":[{"Sid":"1","Effect":"Allow","Principal":{"KSC":["` + principal + `"]},"Action":["ks3:GetVectorBucket"],"Resource":["` + resource + `"]}]}`
 
 	putRes, err := s.vc.PutVectorBucketPolicy(&vectors.PutVectorBucketPolicyInput{
 		VectorBucketName: aws.String(s.bucket),
