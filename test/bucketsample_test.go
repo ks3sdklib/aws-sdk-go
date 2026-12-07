@@ -968,6 +968,34 @@ func (s *Ks3utilCommandSuite) TestBucketQos(c *C) {
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].IntranetTotalBandwidth, Equals, int64(10))
 	c.Assert(*resp.BucketQosConfiguration.Quotas[0].ExtranetTotalBandwidth, Equals, int64(10))
 
+	// 列举所有桶流控配置，逐字段校验当前桶
+	listResp, err := client.ListBucketQos(&s3.ListBucketQosInput{
+		MaxResults: aws.Long(100),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(listResp.TotalBandwidthSummary, NotNil)
+	c.Assert(listResp.TotalBandwidthSummary.AccountBandwidthLimit, NotNil)
+	c.Assert(listResp.TotalBandwidthSummary.OccupyBandwidth, NotNil)
+	c.Assert(listResp.IsTruncated, NotNil)
+	c.Assert(*listResp.IsTruncated, Equals, false)
+	c.Assert(listResp.NextToken, IsNil)
+	var listed *s3.BucketQosConfiguration
+	for _, cfg := range listResp.BucketQosConfigurations {
+		if *cfg.BucketName == bucket {
+			listed = cfg
+			break
+		}
+	}
+	c.Assert(listed, NotNil)
+	c.Assert(len(listed.Quotas), Equals, 1)
+	c.Assert(*listed.Quotas[0].StorageMedium, Equals, s3.StorageMediumNormal)
+	c.Assert(*listed.Quotas[0].ExtranetUploadBandwidth, Equals, int64(10))
+	c.Assert(*listed.Quotas[0].IntranetUploadBandwidth, Equals, int64(10))
+	c.Assert(*listed.Quotas[0].ExtranetDownloadBandwidth, Equals, int64(10))
+	c.Assert(*listed.Quotas[0].IntranetDownloadBandwidth, Equals, int64(10))
+	c.Assert(*listed.Quotas[0].IntranetTotalBandwidth, Equals, int64(10))
+	c.Assert(*listed.Quotas[0].ExtranetTotalBandwidth, Equals, int64(10))
+
 	// 删除桶流控配置
 	_, err = client.DeleteBucketQos(&s3.DeleteBucketQosInput{
 		Bucket: aws.String(bucket),
@@ -1021,9 +1049,10 @@ func (s *Ks3utilCommandSuite) TestRequesterQos(c *C) {
 	})
 	c.Assert(err, IsNil)
 
-	// 获取请求者流控配置
+	// 获取请求者流控配置（summary=true 返回预留带宽汇总）
 	resp, err := client.GetRequesterQos(&s3.GetRequesterQosInput{
-		Bucket: aws.String(bucket),
+		Bucket:  aws.String(bucket),
+		Summary: aws.Boolean(true),
 	})
 	c.Assert(err, IsNil)
 	c.Assert(len(resp.RequesterQosConfiguration.Rules), Equals, 2)
@@ -1051,6 +1080,15 @@ func (s *Ks3utilCommandSuite) TestRequesterQos(c *C) {
 	c.Assert(*resp.RequesterQosConfiguration.Rules[1].Quotas[0].OccupyIntranetUploadBandwidth, Equals, int64(1))
 	c.Assert(*resp.RequesterQosConfiguration.Rules[1].Quotas[0].OccupyExtranetDownloadBandwidth, Equals, int64(1))
 	c.Assert(*resp.RequesterQosConfiguration.Rules[1].Quotas[0].OccupyIntranetDownloadBandwidth, Equals, int64(1))
+
+	// 校验预留带宽汇总：两条规则的预留带宽之和
+	summary := resp.RequesterQosConfiguration.TotalBandwidthSummary
+	c.Assert(summary, NotNil)
+	c.Assert(summary.RequesterOccupyBandwidth, NotNil)
+	c.Assert(*summary.RequesterOccupyBandwidth.OccupyIntranetDownloadBandwidth, Equals, int64(2))
+	c.Assert(*summary.RequesterOccupyBandwidth.OccupyIntranetUploadBandwidth, Equals, int64(2))
+	c.Assert(*summary.RequesterOccupyBandwidth.OccupyExtranetDownloadBandwidth, Equals, int64(2))
+	c.Assert(*summary.RequesterOccupyBandwidth.OccupyExtranetUploadBandwidth, Equals, int64(2))
 
 	// 删除请求者流控配置
 	_, err = client.DeleteRequesterQos(&s3.DeleteRequesterQosInput{

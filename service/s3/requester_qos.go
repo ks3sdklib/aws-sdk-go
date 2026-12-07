@@ -5,16 +5,16 @@ import (
 )
 
 type PutRequesterQosInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Requester flow control configuration container.
+	// 请求者流控配置的容器。
 	RequesterQosConfiguration *RequesterQosConfiguration `locationName:"RequesterQosConfiguration" type:"structure" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutRequesterQosInput `json:"-" xml:"-"`
@@ -25,32 +25,41 @@ type metadataPutRequesterQosInput struct {
 }
 
 type RequesterQosConfiguration struct {
-	// Set the requester flow control rules.
+	// 预留带宽汇总，仅 summary=true 时返回。
+	TotalBandwidthSummary *RequesterQosTotalBandwidthSummary `locationName:"TotalBandwidthSummary" type:"structure"`
+
+	// 设置请求者流控规则。
 	Rules []*RequesterQosRule `locationName:"Rule" type:"list" flattened:"true" required:"true"`
 }
 
+type RequesterQosTotalBandwidthSummary struct {
+	// 该桶自身设置的预留带宽。
+	BucketOccupyBandwidth *OccupyBandwidth `locationName:"BucketOccupyBandwidth" type:"structure"`
+
+	// 该桶内所有请求者配置的预留带宽之和。
+	RequesterOccupyBandwidth *OccupyBandwidth `locationName:"RequesterOccupyBandwidth" type:"structure"`
+}
+
 type RequesterQosRule struct {
-	// Specify the account type that needs flow control.
-	// Optional values: User/Role.
+	// 需要进行流控的账号类型，取值 User/Role。
 	UserType *string `locationName:"UserType" type:"string" required:"true"`
 
-	// Specify the account that needs flow control.
-	// Format: accountId/userName、accountId/roleName.
+	// 需要进行流控的账号，格式为 accountId/userName 或 accountId/roleName。
 	Krn *string `locationName:"Krn" type:"string" required:"true"`
 
-	// Set access account flow control quota.
+	// 设置访问账号的流控配额。
 	Quotas []*BucketQosQuota `locationName:"Quota" type:"list" flattened:"true" required:"true"`
 }
 
 type PutRequesterQosOutput struct {
-	// The HTTP headers of the response.
+	// http响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// http响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutRequesterQosRequest generates a request for the PutRequesterQos operation.
+// PutRequesterQosRequest 设置请求者流控配置操作的请求。
 func (c *S3) PutRequesterQosRequest(input *PutRequesterQosInput) (req *aws.Request, output *PutRequesterQosOutput) {
 	op := &aws.Operation{
 		Name:       "PutRequesterQos",
@@ -68,7 +77,7 @@ func (c *S3) PutRequesterQosRequest(input *PutRequesterQosInput) (req *aws.Reque
 	return
 }
 
-// PutRequesterQos sets requester flow control configuration.
+// PutRequesterQos 设置请求者流控配置。
 func (c *S3) PutRequesterQos(input *PutRequesterQosInput) (*PutRequesterQosOutput, error) {
 	req, out := c.PutRequesterQosRequest(input)
 	err := req.Send()
@@ -83,24 +92,27 @@ func (c *S3) PutRequesterQosWithContext(ctx aws.Context, input *PutRequesterQosI
 }
 
 type GetRequesterQosInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 是否返回预留带宽汇总，默认 false。
+	Summary *bool `location:"querystring" locationName:"summary" type:"boolean"`
+
+	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type GetRequesterQosOutput struct {
-	// Requester flow control configuration container.
+	// 请求者流控配置的容器。
 	RequesterQosConfiguration *RequesterQosConfiguration `locationName:"RequesterQosConfiguration" type:"structure"`
 
-	// The HTTP headers of the response.
+	// http响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// http响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetRequesterQosOutput `json:"-" xml:"-"`
@@ -110,7 +122,7 @@ type metadataGetRequesterQosOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"RequesterQosConfiguration"`
 }
 
-// GetRequesterQosRequest generates a request for the GetRequesterQos operation.
+// GetRequesterQosRequest 获取请求者流控配置操作的请求。
 func (c *S3) GetRequesterQosRequest(input *GetRequesterQosInput) (req *aws.Request, output *GetRequesterQosOutput) {
 	op := &aws.Operation{
 		Name:       "GetRequesterQos",
@@ -128,7 +140,7 @@ func (c *S3) GetRequesterQosRequest(input *GetRequesterQosInput) (req *aws.Reque
 	return
 }
 
-// GetRequesterQos gets requester flow control configuration.
+// GetRequesterQos 获取请求者流控配置。
 func (c *S3) GetRequesterQos(input *GetRequesterQosInput) (*GetRequesterQosOutput, error) {
 	req, out := c.GetRequesterQosRequest(input)
 	err := req.Send()
@@ -143,25 +155,25 @@ func (c *S3) GetRequesterQosWithContext(ctx aws.Context, input *GetRequesterQosI
 }
 
 type DeleteRequesterQosInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type DeleteRequesterQosOutput struct {
-	// The HTTP headers of the response.
+	// http响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// http响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// DeleteRequesterQosRequest generates a request for the DeleteRequesterQos operation.
+// DeleteRequesterQosRequest 删除请求者流控配置操作的请求。
 func (c *S3) DeleteRequesterQosRequest(input *DeleteRequesterQosInput) (req *aws.Request, output *DeleteRequesterQosOutput) {
 	op := &aws.Operation{
 		Name:       "DeleteRequesterQos",
@@ -179,7 +191,7 @@ func (c *S3) DeleteRequesterQosRequest(input *DeleteRequesterQosInput) (req *aws
 	return
 }
 
-// DeleteRequesterQos deletes requester flow control configuration.
+// DeleteRequesterQos 删除请求者流控配置。
 func (c *S3) DeleteRequesterQos(input *DeleteRequesterQosInput) (*DeleteRequesterQosOutput, error) {
 	req, out := c.DeleteRequesterQosRequest(input)
 	err := req.Send()

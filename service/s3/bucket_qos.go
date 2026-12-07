@@ -25,6 +25,9 @@ type metadataPutBucketQosInput struct {
 }
 
 type BucketQosConfiguration struct {
+	// 桶名称，仅 ListBucketQos 响应返回。
+	BucketName *string `locationName:"BucketName" type:"string"`
+
 	// 设置桶流控配额。
 	Quotas []*BucketQosQuota `locationName:"Quota" type:"list" flattened:"true" required:"true"`
 }
@@ -211,6 +214,108 @@ func (c *S3) DeleteBucketQos(input *DeleteBucketQosInput) (*DeleteBucketQosOutpu
 
 func (c *S3) DeleteBucketQosWithContext(ctx aws.Context, input *DeleteBucketQosInput) (*DeleteBucketQosOutput, error) {
 	req, out := c.DeleteBucketQosRequest(input)
+	req.SetContext(ctx)
+	err := req.Send()
+	return out, err
+}
+
+type ListBucketQosInput struct {
+	// 单次返回的最大数量，取值范围 1-1000，默认 1000。
+	MaxResults *int64 `location:"querystring" locationName:"maxResults" type:"integer"`
+
+	// 分页令牌，首次请求不传，后续请求传入上次响应返回的 NextToken。
+	NextToken *string `location:"querystring" locationName:"nextToken" type:"string"`
+
+	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
+
+	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
+}
+
+type ListBucketQosOutput struct {
+	// 账号级带宽限速值与该 Region 全部桶预留带宽之和的汇总，与分页结果无关。
+	TotalBandwidthSummary *BucketQosTotalBandwidthSummary `locationName:"TotalBandwidthSummary" type:"structure"`
+
+	// 有流控规则的桶配置列表。
+	BucketQosConfigurations []*BucketQosConfiguration `locationName:"BucketQosConfiguration" type:"list" flattened:"true"`
+
+	// 下一页分页令牌，全部列举完则不返回。
+	NextToken *string `locationName:"NextToken" type:"string"`
+
+	// 本次返回结果是否被截断。
+	IsTruncated *bool `locationName:"IsTruncated" type:"boolean"`
+
+	// http响应头。
+	Metadata map[string]*string `location:"headers" type:"map"`
+
+	// http响应状态码。
+	StatusCode *int64 `location:"statusCode" type:"integer"`
+}
+
+type BucketQosTotalBandwidthSummary struct {
+	// 账号级别带宽限速值。
+	AccountBandwidthLimit *AccountBandwidthLimit `locationName:"AccountBandwidthLimit" type:"structure"`
+
+	// 该 Region 全部桶的预留带宽之和。
+	OccupyBandwidth *OccupyBandwidth `locationName:"OccupyBandwidth" type:"structure"`
+}
+
+type AccountBandwidthLimit struct {
+	// 账号级别内网下载带宽限速值，单位 Gbps。
+	IntranetDownloadBandwidth *int64 `locationName:"IntranetDownloadBandwidth" type:"integer"`
+
+	// 账号级别内网上传带宽限速值，单位 Gbps。
+	IntranetUploadBandwidth *int64 `locationName:"IntranetUploadBandwidth" type:"integer"`
+
+	// 账号级别外网下载带宽限速值，单位 Gbps。
+	ExtranetDownloadBandwidth *int64 `locationName:"ExtranetDownloadBandwidth" type:"integer"`
+
+	// 账号级别外网上传带宽限速值，单位 Gbps。
+	ExtranetUploadBandwidth *int64 `locationName:"ExtranetUploadBandwidth" type:"integer"`
+}
+
+type OccupyBandwidth struct {
+	// 预留内网下载带宽，单位 Gbps。
+	OccupyIntranetDownloadBandwidth *int64 `locationName:"OccupyIntranetDownloadBandwidth" type:"integer"`
+
+	// 预留内网上传带宽，单位 Gbps。
+	OccupyIntranetUploadBandwidth *int64 `locationName:"OccupyIntranetUploadBandwidth" type:"integer"`
+
+	// 预留外网下载带宽，单位 Gbps。
+	OccupyExtranetDownloadBandwidth *int64 `locationName:"OccupyExtranetDownloadBandwidth" type:"integer"`
+
+	// 预留外网上传带宽，单位 Gbps。
+	OccupyExtranetUploadBandwidth *int64 `locationName:"OccupyExtranetUploadBandwidth" type:"integer"`
+}
+
+// ListBucketQosRequest 列举桶流控配置操作的请求。
+func (c *S3) ListBucketQosRequest(input *ListBucketQosInput) (req *aws.Request, output *ListBucketQosOutput) {
+	op := &aws.Operation{
+		Name:       "ListBucketQos",
+		HTTPMethod: "GET",
+		HTTPPath:   "/?bucketqos",
+	}
+
+	if input == nil {
+		input = &ListBucketQosInput{}
+	}
+
+	req = c.newRequest(op, input, output)
+	output = &ListBucketQosOutput{}
+	req.Data = output
+	return
+}
+
+// ListBucketQos 列举桶流控配置。
+func (c *S3) ListBucketQos(input *ListBucketQosInput) (*ListBucketQosOutput, error) {
+	req, out := c.ListBucketQosRequest(input)
+	err := req.Send()
+	return out, err
+}
+
+func (c *S3) ListBucketQosWithContext(ctx aws.Context, input *ListBucketQosInput) (*ListBucketQosOutput, error) {
+	req, out := c.ListBucketQosRequest(input)
 	req.SetContext(ctx)
 	err := req.Send()
 	return out, err

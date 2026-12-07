@@ -161,6 +161,8 @@ type S3API interface {
 
 	ListBucketInventory(*s3.ListBucketInventoryInput) (*s3.ListBucketInventoryOutput, error)
 
+	ListBucketQos(*s3.ListBucketQosInput) (*s3.ListBucketQosOutput, error)
+
 	ListJobs(*s3.ListJobsInput) (*s3.ListJobsOutput, error)
 
 	PutBucketACL(*s3.PutBucketACLInput) (*s3.PutBucketACLOutput, error)
