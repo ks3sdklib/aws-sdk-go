@@ -1,10 +1,7 @@
 package vectors
 
 import (
-	"encoding/json"
-
 	"github.com/ks3sdklib/aws-sdk-go/aws"
-	"github.com/ks3sdklib/aws-sdk-go/internal/apierr"
 )
 
 // PutVectorBucketPolicyInput 设置向量桶策略的输入参数。VectorBucketName 或 VectorBucketArn 二选一。
@@ -84,38 +81,14 @@ type GetVectorBucketPolicyInput struct {
 
 // GetVectorBucketPolicyOutput 获取向量桶策略的输出参数。
 type GetVectorBucketPolicyOutput struct {
-	// Policy JSON 文本，可直接回写给 PutVectorBucketPolicy。
-	Policy string
+	// 策略 JSON 文本，可直接作为 PutVectorBucketPolicy 的 Policy 参数。
+	Policy string `json:"policy,omitempty" type:"string" locationName:"policy"`
 
 	// http响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
 	// http响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
-}
-
-// unmarshalVectorBucketPolicyBody 解析 GetVectorBucketPolicy 响应，policy 统一为 JSON 文本。
-func unmarshalVectorBucketPolicyBody(r *aws.Request) {
-	if r.HTTPResponse == nil || r.HTTPResponse.Body == nil {
-		return
-	}
-	defer r.HTTPResponse.Body.Close()
-	var resp struct {
-		Policy json.RawMessage `json:"policy"`
-	}
-	if err := json.NewDecoder(r.HTTPResponse.Body).Decode(&resp); err != nil {
-		r.Error = apierr.New("Unmarshal", "failed decoding vectors policy response", err)
-		return
-	}
-	if out, ok := r.Data.(*GetVectorBucketPolicyOutput); ok && len(resp.Policy) > 0 {
-		// policy 可能为 JSON 字符串或对象，统一返回未转义的 JSON 文本。
-		var s string
-		if err := json.Unmarshal(resp.Policy, &s); err == nil {
-			out.Policy = s
-		} else {
-			out.Policy = string(resp.Policy)
-		}
-	}
 }
 
 // GetVectorBucketPolicyRequest 生成获取向量桶策略操作的请求。
@@ -131,8 +104,6 @@ func (c *VectorsClient) GetVectorBucketPolicyRequest(input *GetVectorBucketPolic
 	}
 
 	req = c.newRequest(op, input, output)
-	req.Handlers.Unmarshal.Clear()
-	req.Handlers.Unmarshal.PushBack(unmarshalVectorBucketPolicyBody)
 	output = &GetVectorBucketPolicyOutput{}
 	req.Data = output
 	return

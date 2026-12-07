@@ -181,7 +181,7 @@ type ListVectorsInput struct {
 	// 并行列举的段数，取值范围 1-16，需与 SegmentIndex 同时指定。
 	SegmentCount *int64 `json:"segmentCount,omitempty" type:"integer" locationName:"segmentCount"`
 
-	// 当前列举的段索引，取值范围 1 到 SegmentCount（闭区间），需与 SegmentCount 同时指定。
+	// 当前列举的段索引，从 0 开始，取值范围 [0, SegmentCount)，需与 SegmentCount 同时指定。
 	SegmentIndex *int64 `json:"segmentIndex,omitempty" type:"integer" locationName:"segmentIndex"`
 
 	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
