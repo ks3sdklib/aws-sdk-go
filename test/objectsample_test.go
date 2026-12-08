@@ -2224,11 +2224,58 @@ func (s *Ks3utilCommandSuite) TestCreateJob(c *C) {
 	c.Assert(*resp.DescribeJobResult.Operation.KS3CompressObject.Output.Prefix, Equals, "output/")
 	c.Assert(*resp.DescribeJobResult.Operation.KS3CompressObject.Output.ObjectName, Equals, "archive.zip")
 
+	// 新建替换所有标签操作
+	createJobInput.CreateJobRequest.ClientRequestToken = nil
+	createJobInput.CreateJobRequest.Operation = &s3.JobOperation{
+		KS3PutObjectTagging: &s3.KS3PutObjectTagging{
+			Tagging: &s3.Tagging{
+				TagSet: []*s3.Tag{
+					{Key: aws.String("env"), Value: aws.String("prod")},
+					{Key: aws.String("team"), Value: aws.String("data")},
+				},
+			},
+		},
+	}
+	createJobInput.CreateJobRequest.Manifest.Location.Filters[0].Prefixes = []string{"prefix7/"}
+	createResp, err = client.CreateJob(createJobInput)
+	c.Assert(err, IsNil)
+	jobId7 := *createResp.CreateJobResult.JobId
+
+	resp, err = client.DescribeJob(&s3.DescribeJobInput{
+		JobId: aws.String(jobId7),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*resp.DescribeJobResult.JobId, Equals, jobId7)
+	c.Assert(len(resp.DescribeJobResult.Operation.KS3PutObjectTagging.Tagging.TagSet), Equals, 2)
+	tagSet := map[string]string{}
+	for _, t := range resp.DescribeJobResult.Operation.KS3PutObjectTagging.Tagging.TagSet {
+		tagSet[*t.Key] = *t.Value
+	}
+	c.Assert(tagSet["env"], Equals, "prod")
+	c.Assert(tagSet["team"], Equals, "data")
+
+	// 新建删除所有标签操作
+	createJobInput.CreateJobRequest.ClientRequestToken = nil
+	createJobInput.CreateJobRequest.Operation = &s3.JobOperation{
+		KS3DeleteObjectTagging: &s3.KS3DeleteObjectTagging{},
+	}
+	createJobInput.CreateJobRequest.Manifest.Location.Filters[0].Prefixes = []string{"prefix8/"}
+	createResp, err = client.CreateJob(createJobInput)
+	c.Assert(err, IsNil)
+	jobId8 := *createResp.CreateJobResult.JobId
+
+	resp, err = client.DescribeJob(&s3.DescribeJobInput{
+		JobId: aws.String(jobId8),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*resp.DescribeJobResult.JobId, Equals, jobId8)
+	c.Assert(resp.DescribeJobResult.Operation.KS3DeleteObjectTagging, NotNil)
+
 	listResp, err := client.ListJobs(&s3.ListJobsInput{
 		MaxResults: aws.Long(100),
 	})
 	c.Assert(err, IsNil)
-	c.Assert(len(listResp.ListJobsResult.Jobs.Members) >= 6, Equals, true)
+	c.Assert(len(listResp.ListJobsResult.Jobs.Members) >= 8, Equals, true)
 
 	_, err = client.DeleteJob(&s3.DeleteJobInput{
 		JobId: aws.String(jobId1),
@@ -2257,6 +2304,16 @@ func (s *Ks3utilCommandSuite) TestCreateJob(c *C) {
 
 	_, err = client.DeleteJob(&s3.DeleteJobInput{
 		JobId: aws.String(jobId6),
+	})
+	c.Assert(err, IsNil)
+
+	_, err = client.DeleteJob(&s3.DeleteJobInput{
+		JobId: aws.String(jobId7),
+	})
+	c.Assert(err, IsNil)
+
+	_, err = client.DeleteJob(&s3.DeleteJobInput{
+		JobId: aws.String(jobId8),
 	})
 	c.Assert(err, IsNil)
 }

@@ -4130,11 +4130,11 @@ type JobParameters struct {
 }
 
 type Tag struct {
-	// Name of the tag.
+	// 标签键，最大128字节。
 	Key *string `type:"string" required:"true"`
 
-	// Value of the tag.
-	Value *string `type:"string" required:"true"`
+	// 标签值，最大256字节。
+	Value *string `type:"string"`
 
 	metadataTag `json:"-" xml:"-"`
 }
@@ -4144,6 +4144,7 @@ type metadataTag struct {
 }
 
 type Tagging struct {
+	// 标签集合，最多 10 个。
 	TagSet []*Tag `locationNameList:"Tag" type:"list" required:"true"`
 
 	metadataTagging `json:"-" xml:"-"`

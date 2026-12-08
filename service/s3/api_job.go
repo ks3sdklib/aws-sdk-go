@@ -32,7 +32,7 @@ type CreateJobRequest struct {
 	// 待处理的文件信息。
 	Manifest *JobManifest `locationName:"Manifest" type:"structure" required:"true"`
 
-	// 选择要执行的具体操作。支持批量解冻、批量修改ACL、批量删除、批量打包压缩操作。
+	// 选择要执行的具体操作。支持批量解冻、批量修改ACL、批量删除、批量打包压缩、批量管理对象标签操作。
 	// 单个任务中Operation只能设置一种操作类型。
 	Operation *JobOperation `locationName:"Operation" type:"structure" required:"true"`
 
@@ -65,6 +65,20 @@ type JobOperation struct {
 
 	// 对文件批量执行打包压缩操作的具体参数。
 	KS3CompressObject *KS3CompressObject `locationName:"KS3CompressObject" type:"structure"`
+
+	// 替换对象所有标签的具体参数。
+	KS3PutObjectTagging *KS3PutObjectTagging `locationName:"KS3PutObjectTagging" type:"structure"`
+
+	// 删除对象全部标签的具体参数，批量删除标签时置空即可。
+	KS3DeleteObjectTagging *KS3DeleteObjectTagging `locationName:"KS3DeleteObjectTagging" useEmpty:"true" type:"structure"`
+}
+
+type KS3PutObjectTagging struct {
+	// 标签根节点。
+	Tagging *Tagging `locationName:"Tagging" type:"structure"`
+}
+
+type KS3DeleteObjectTagging struct {
 }
 
 type KS3CompressObject struct {
@@ -297,7 +311,7 @@ type DescribeJobResult struct {
 	// 待处理的文件信息。
 	Manifest *JobManifest `locationName:"Manifest" type:"structure"`
 
-	// 具体操作。支持批量解冻、批量修改ACL、批量删除、批量打包压缩操作。
+	// 具体操作。支持批量解冻、批量修改ACL、批量删除、批量打包压缩、批量管理对象标签操作。
 	Operation *JobOperation `locationName:"Operation" type:"structure"`
 
 	// 任务优先级。取值越大表示任务执行的优先级越高。
@@ -420,7 +434,7 @@ type JobMember struct {
 	// 任务描述。
 	Description *string `locationName:"Description" type:"string"`
 
-	// 具体操作。支持批量解冻、批量修改ACL、批量删除、批量打包压缩操作。
+	// 具体操作。支持批量解冻、批量修改ACL、批量删除、批量打包压缩、批量管理对象标签操作。
 	Operation *string `locationName:"Operation" type:"string"`
 
 	// 任务创建时间。
