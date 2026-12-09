@@ -68,7 +68,7 @@ type DecompressPolicyRule struct {
 	// 长度为1~256个字符，只能由大写或小写的英文字母、数字、下划线（_）和连字符（-）组成。
 	Id *string `json:"id,omitempty" type:"string" locationName:"id" required:"true"`
 
-	// 在线解压触发事件，目前支持如下操作：
+	// 在线解压触发事件，支持以下操作：
 	// "ObjectCreated:*"：表示所有创建对象的操作，包含Put、Post、Copy对象以及合并分段任务；
 	// "ObjectCreated:Put"：使用Put方法上传压缩包；
 	// "ObjectCreated:Post"：使用Post方法上传压缩包；

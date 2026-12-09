@@ -10,16 +10,10 @@ import (
 
 // GetBase64MD5Str 计算Base64格式字符串的MD5值
 func GetBase64MD5Str(str string) string {
-	// 创建一个MD5哈希对象
 	hash := md5.New()
-
-	// 将字符串转换为字节数组并计算MD5哈希值
 	hash.Write([]byte(str))
 	md5Hash := hash.Sum(nil)
-
-	// 将MD5哈希值转换为Base64格式
 	base64Str := base64.StdEncoding.EncodeToString(md5Hash)
-
 	return base64Str
 }
 

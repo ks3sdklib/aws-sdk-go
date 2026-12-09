@@ -58,9 +58,8 @@ type Notification struct {
 	Destinations []*NotificationDestination `locationName:"Destinations" type:"list"`
 
 	// 导出推送失败列表报告。
-	// 1.当触发事件通知规则时，KS3会将事件通知内容推送至客户回调地址内，推送成功后KS3接口会返回响应头x-kss-eventBridge-status ，该响应头的Value值为Base64编码，解码后的内容为Code: Success。
-	// 2.当触发事件通知规则时，由于网络抖动或其他异常场景导致事件通知内容推送至客户回调地址失败，KS3接口会返回响应头x-kss-eventBridge-status ，该响应头的Value值为Base64编码，解码后的内容为Code: Fail。
-	// 3.针对异常场景导致事件通知内容推送至客户回调地址失败，KS3会将该通知内容以失败列表的方式导出并每天定时投递至客户的指定桶内。
+	// 事件推送成功或失败时，KS3 返回响应头 x-kss-eventBridge-status，其值为 Base64 编码的 Code: Success/Fail。
+	// 推送失败的通知内容以失败列表导出，并每天定时投递至指定桶。
 	Report *NotificationReport `locationName:"Report" type:"structure"`
 }
 

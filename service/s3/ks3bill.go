@@ -27,7 +27,7 @@ type QueryKs3DataInput struct {
 	// RequestsGet：GET类请求次数
 	// RequestsPut：PUT类请求次数
 	// RestoreSize：数据取回量
-	// TagNum：对象标签梳理
+	// TagNum：对象标签数量
 	// BandwidthUp：上行带宽（不区分外网和CDN）
 	// BandwidthDown：下行带宽（不区分外网和CDN）
 	// NetBandwidthUp：外网上行带宽

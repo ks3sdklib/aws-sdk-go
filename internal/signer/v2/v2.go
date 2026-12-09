@@ -69,6 +69,7 @@ var signQuerys = map[string]bool{
 	"dataRedundancySwitch":         true,
 	"bucketqos":                    true,
 	"requesterqos":                 true,
+	"sellbandwidthquota":           true,
 	"encryption":                   true,
 	"accessmonitor":                true,
 	"transferAcceleration":         true,
@@ -255,8 +256,7 @@ func (v2 *signer) buildCanonicalHeaders() {
 func (v2 *signer) buildCanonicalResource() {
 	v2.Request.URL.RawQuery = strings.Replace(v2.Query.Encode(), "+", "%20", -1)
 
-	// 从 EscapedPath() 取待签名 path。updatePath 已改设 Path/RawPath（不再设 Opaque），
-	// 读 EscapedPath() 得到 Amazon 编码的 path，与请求行发送字节一致，重签时输入稳定。
+	// 从 EscapedPath() 取待签名 path，得到 Amazon 编码态，与请求行发送字节一致，保证重签稳定。
 	uri := v2.Request.URL.EscapedPath()
 	pathStyle := v2.awsRequest.Config.S3ForcePathStyle
 

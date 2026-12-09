@@ -21,7 +21,7 @@ type PutObjectMigrationInput struct {
 	// 迁移的源文件路径，无需指定，由SourceBucket与SourceKey自动生成。
 	MigrationSource *string `location:"header" locationName:"x-amz-migration-source" type:"string"`
 
-	// 若源文件为极速类型文件，目标文件必须设置为非极速类型文件，若源文件为非极速类型文件，目标文件必须设置为极速类型文件。
+	// 目标文件类型必须与源文件的极速/非极速类型相反。
 	// 若目标桶为非极速类型桶，不支持将目标文件设置为极速类型。不设置时默认与存储桶一致。
 	StorageClass *string `location:"header" locationName:"x-amz-storage-class" type:"string" required:"true"`
 

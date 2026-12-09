@@ -2796,7 +2796,7 @@ type metadataListObjectsV2Input struct {
 
 // ListObjectsV2Output 列举对象操作的输出参数。
 type ListObjectsV2Output struct {
-	// 如果请求中指定了delimiter参数，则响应中可以包含CommonPrefixes元素。包含prefix和下一个由delimiter指定的字符串之间的所有对象名称。
+	// 指定 delimiter 时返回，包含 prefix 与下一个 delimiter 之间的对象名称。
 	CommonPrefixes []*CommonPrefix `type:"list" flattened:"true"`
 
 	// 每个对象的元数据信息的容器。
@@ -2805,16 +2805,16 @@ type ListObjectsV2Output struct {
 	// 如果请求中指定了continuation-token参数，则会在响应中包含ContinuationToken元素。
 	ContinuationToken *string `type:"string"`
 
-	// 指定的delimiter，即对对象名称进行分组的字符。
+	// 对对象名称进行分组的字符。
 	Delimiter *string `type:"string"`
 
-	// 指定的编码类型。如果请求参数中指定了encoding-type，则会对响应结果中的Delimiter、Key、Prefix、StartAfter这些元素进行编码。
+	// 响应结果的编码类型。指定后，Delimiter、Key、Prefix、StartAfter 会被编码。
 	EncodingType *string `type:"string"`
 
-	// 响应中是否返回了所有结果。true表示本次没有返回全部结果，false表示本次已经返回全部结果。
+	// 是否已返回全部结果：true 表示未返回全部，false 表示已全部返回。
 	IsTruncated *bool `type:"boolean"`
 
-	// 响应结果中返回的对象个数。KeyCount会小于等于MaxKeys。如果指定了delimiter，则KeyCount为Key和CommonPrefixes的元素之和。
+	// 返回的对象个数。KeyCount 小于等于 MaxKeys；指定 delimiter 时，为 Key 与 CommonPrefixes 之和。
 	KeyCount *int64 `type:"integer"`
 
 	// 响应体中返回的记录数的最大值。

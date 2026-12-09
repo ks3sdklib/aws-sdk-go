@@ -152,3 +152,95 @@ func matchValue(value *string, filters []string) bool {
 	}
 	return false
 }
+
+// GetSellBandwidthQuotaInput 获取带宽配额购买记录的输入参数
+type GetSellBandwidthQuotaInput struct {
+	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
+
+	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
+}
+
+// BandwidthQuotaConfiguration 带宽配额配置。
+type BandwidthQuotaConfiguration struct {
+	// 带宽配额规则。
+	Rules []*BandwidthQuotaRule `locationName:"Rule" type:"list" flattened:"true" required:"true"`
+}
+
+// BandwidthQuotaRule 带宽配额规则。
+type BandwidthQuotaRule struct {
+	// 规则类型，如 Quota（配额）、Burst（突发）。
+	Type *string `locationName:"Type" type:"string"`
+
+	// 该规则下的带宽配额配置。
+	Quotas []*BandwidthQuota `locationName:"Quota" type:"list" flattened:"true"`
+}
+
+// BandwidthQuota 购买带宽配额。
+type BandwidthQuota struct {
+	// 存储介质。Normal（HDD，标准及更冷存储类型）、Extreme（SSD，EXTREME_* 存储类型）。
+	StorageMedium *string `locationName:"StorageMedium" type:"string"`
+
+	// 内网下载带宽配额。
+	IntranetDownload *int64 `locationName:"IntranetDownload" type:"integer"`
+
+	// 内网上传带宽配额。
+	IntranetUpload *int64 `locationName:"IntranetUpload" type:"integer"`
+
+	// 外网下载带宽配额。
+	ExtranetDownload *int64 `locationName:"ExtranetDownload" type:"integer"`
+
+	// 外网上传带宽配额。
+	ExtranetUpload *int64 `locationName:"ExtranetUpload" type:"integer"`
+}
+
+// GetSellBandwidthQuotaOutput 获取带宽配额购买记录的输出参数
+type GetSellBandwidthQuotaOutput struct {
+	// 带宽配额配置。
+	BandwidthQuotaConfiguration *BandwidthQuotaConfiguration `locationName:"BandwidthQuotaConfiguration" type:"structure"`
+
+	// http响应头。
+	Metadata map[string]*string `location:"headers" type:"map"`
+
+	// http响应状态码。
+	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataGetSellBandwidthQuotaOutput `json:"-" xml:"-"`
+}
+
+type metadataGetSellBandwidthQuotaOutput struct {
+	SDKShapeTraits bool `type:"structure" payload:"BandwidthQuotaConfiguration"`
+}
+
+// GetSellBandwidthQuotaRequest 获取带宽配额购买记录操作的请求。
+func (c *S3) GetSellBandwidthQuotaRequest(input *GetSellBandwidthQuotaInput) (req *aws.Request, output *GetSellBandwidthQuotaOutput) {
+	op := &aws.Operation{
+		Name:       "GetSellBandwidthQuota",
+		HTTPMethod: "GET",
+		HTTPPath:   "/?sellbandwidthquota",
+	}
+
+	if input == nil {
+		input = &GetSellBandwidthQuotaInput{}
+	}
+
+	req = c.newRequest(op, input, output)
+	output = &GetSellBandwidthQuotaOutput{}
+	req.Data = output
+	return
+}
+
+// GetSellBandwidthQuota 获取带宽配额购买记录。
+func (c *S3) GetSellBandwidthQuota(input *GetSellBandwidthQuotaInput) (*GetSellBandwidthQuotaOutput, error) {
+	req, out := c.GetSellBandwidthQuotaRequest(input)
+	err := req.Send()
+	return out, err
+}
+
+func (c *S3) GetSellBandwidthQuotaWithContext(ctx aws.Context, input *GetSellBandwidthQuotaInput) (*GetSellBandwidthQuotaOutput, error) {
+	req, out := c.GetSellBandwidthQuotaRequest(input)
+	req.SetContext(ctx)
+	err := req.Send()
+	return out, err
+}

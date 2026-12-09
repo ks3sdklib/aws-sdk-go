@@ -25,8 +25,7 @@ type metadataCreateJobInput struct {
 }
 
 type CreateJobRequest struct {
-	// 任务描述。描述长度范围为0 - 256字节。
-	// 仅支持字母、数字、中文、下划线（_）和横线（-）的组合。
+	// 任务描述。长度范围 0-256 字节，仅支持字母、数字、中文、下划线（_）和横线（-）。
 	Description *string `locationName:"Description" type:"string"`
 
 	// 待处理的文件信息。
@@ -43,7 +42,7 @@ type CreateJobRequest struct {
 	// 任务完成报告。仅支持导出操作失败列表报告。
 	Report *JobReport `locationName:"Report" type:"structure" required:"true"`
 
-	// 每个请求唯一的 token，用于避免前端重复发起同一批处理任务。长度为1 - 64字节，建议使用uuid。
+	// 每个请求唯一的 token，用于避免重复发起任务。长度 1-64 字节，建议使用 uuid。
 	// 1. 仅支持数字、字母、横线（-）。
 	// 2. 同一个UID下的ClientRequestToken必须唯一。
 	// 3. 创建任务时设置的ClientRequestToken不能与近48小时内已删除的规则ClientRequestToken重复。
@@ -57,7 +56,7 @@ type JobOperation struct {
 	// 对归档类型文件批量执行解冻操作的具体参数。
 	KS3RestoreObject *KS3RestoreObject `locationName:"KS3RestoreObject" type:"structure"`
 
-	// 对文件批量执行删除操作的具体参数。对文件批量执行删除操作时，该参数取值设置为空即可。
+	// 批量删除操作的具体参数，取值置空即可。
 	KS3DeleteObject *KS3DeleteObject `locationName:"KS3DeleteObject" useEmpty:"true" type:"structure"`
 
 	// 对本地冗余类型文件批量执行转同城冗余操作的具体参数。
@@ -166,14 +165,14 @@ type JobManifest struct {
 
 type ManifestLocation struct {
 	// 指定需要进行批量操作的桶或前缀。
-	// 单个规则可以同时设置多个Filter来实现对不同桶内的不同前缀进行批量处理。单个规则最多支持设置100个Filter。
+	// 单个规则可设置多个 Filter，对不同桶的不同前缀批量处理，最多 100 个。
 	Filters []*LocationFilter `locationName:"Filter" type:"list" flattened:"true"`
 }
 
 type LocationFilter struct {
 	// 指定需要进行批量操作桶的资源标识符。
 	// 格式：krn:ksc:ks3:::bucketname
-	// 单个Filter内仅支持填写一个桶名称，如果需要同时对多个桶设置批量处理规则，可通过设置多个Filter实现。
+	// 单个 Filter 仅支持一个桶名；需处理多个桶时设置多个 Filter。
 	Bucket *string `locationName:"Bucket" type:"string"`
 
 	// 指定需要进行批量操作的前缀。
@@ -265,7 +264,7 @@ func (c *S3) CreateJobWithContext(ctx aws.Context, input *CreateJobInput) (*Crea
 }
 
 type DescribeJobInput struct {
-	// 任务ID。个任务对应唯一的任务ID，创建批量处理任务（CreateJob）成功后，KS3会返回任务ID。
+	// 任务ID。创建批量处理任务（CreateJob）成功后返回，每个任务唯一。
 	JobId *string `location:"querystring" locationName:"jobId" type:"string" required:"true"`
 
 	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
@@ -317,7 +316,7 @@ type DescribeJobResult struct {
 	// 任务优先级。取值越大表示任务执行的优先级越高。
 	Priority *int64 `locationName:"Priority" type:"integer"`
 
-	// 任务执行状况概述。描述该批量处理任务中所执行的操作总数，成功的操作数量以及失败的操作数量。
+	// 任务执行状况概述，包含总操作数、成功数和失败数。
 	ProgressSummary *JobProgressSummary `locationName:"ProgressSummary" type:"structure"`
 
 	// 任务完成报告。仅支持导出操作失败列表报告。
@@ -373,21 +372,21 @@ func (c *S3) DescribeJobWithContext(ctx aws.Context, input *DescribeJobInput) (*
 }
 
 type ListJobsInput struct {
-	// 返回任务数量最大值。可配合nextToken参数实现分页返回。
+	// 返回任务数量最大值，配合 nextToken 实现分页。
 	// 取值范围：1-1000
 	// 默认值：1000
-	// 1. 如果配置了该参数，单次返回的任务数量最多不会超过该值，如果没有配置该参数，默认最多返回1000条任务。
-	// 2. 最终将按照JobId顺序进行返回。
+	// 1. 单次返回数量不超过该值；未配置时默认最多返回 1000 条。
+	// 2. 结果按 JobId 顺序返回。
 	MaxResults *int64 `location:"querystring" locationName:"maxResults" type:"integer"`
 
 	// 所需查询的任务状态信息。可选的任务状态包括：
 	// New：表示批量处理任务刚被创建，任务正在解析中。
 	// Active：表示批量操作任务正在进行中。
 	// Complete：表示批量操作任务已完成，处于最终状态。
-	// 如果未指定任务状态，KS3将返回所有状态的任务。如果指定了任务状态，KS3仅返回指定状态的任务。
+	// 未指定时返回所有状态的任务，指定后仅返回对应状态。
 	JobStatuses []string `location:"querystrings" locationName:"jobStatuses" type:"list"`
 
-	// 分页符。List操作结束后将返回本次任务列表的最后一个JobId作为nextToken，在下一次List操作时传入该nextToken值，即可接续上一次List的内容进行List，用于分页。
+	// 分页符。取上次响应返回的最后一个 JobId 作为 nextToken 传入，即可继续列举。
 	NextToken *string `location:"querystring" locationName:"nextToken" type:"string"`
 
 	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
@@ -443,7 +442,7 @@ type JobMember struct {
 	// 任务优先级。取值越大表示任务执行的优先级越高。
 	Priority *int64 `locationName:"Priority" type:"integer"`
 
-	// 任务执行状况概述。描述该批量处理任务中所执行的操作总数，成功的操作数量以及失败的操作数量。
+	// 任务执行状况概述，包含总操作数、成功数和失败数。
 	ProgressSummary *JobProgressSummary `locationName:"ProgressSummary" type:"structure"`
 
 	// 任务执行的当前状态。合法参数值包括：New、Active、Complete。
@@ -491,7 +490,7 @@ func (c *S3) ListJobsWithContext(ctx aws.Context, input *ListJobsInput) (*ListJo
 }
 
 type DeleteJobInput struct {
-	// 需要删除的任务ID。每个任务对应唯一的任务ID，创建批量处理任务（CreateJob）成功后，KS3会返回任务ID。
+	// 任务ID。创建批量处理任务（CreateJob）成功后返回，每个任务唯一。
 	JobId *string `location:"querystring" locationName:"jobId" type:"string" required:"true"`
 
 	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
@@ -542,7 +541,7 @@ func (c *S3) DeleteJobWithContext(ctx aws.Context, input *DeleteJobInput) (*Dele
 }
 
 type UpdateJobPriorityInput struct {
-	// 任务ID。每个任务对应唯一的任务ID，创建批量处理任务（CreateJob）成功后，KS3会返回任务ID。
+	// 任务ID。创建批量处理任务（CreateJob）成功后返回，每个任务唯一。
 	JobId *string `location:"querystring" locationName:"jobId" type:"string" required:"true"`
 
 	// 任务优先级，取值越大表示任务执行的优先级越高。
@@ -574,10 +573,10 @@ type metadataUpdateJobPriorityOutput struct {
 }
 
 type UpdateJobPriorityResult struct {
-	// 任务ID。每个任务对应唯一的任务ID，创建批量处理任务（CreateJob）成功后，KS3会返回任务ID。
+	// 任务ID。创建批量处理任务（CreateJob）成功后返回，每个任务唯一。
 	JobId *string `locationName:"JobId" type:"string"`
 
-	// 任务的当前优先级。任务优先级数值越大，优先级越高，高优先级的任务会被优先执行。
+	// 任务的当前优先级，数值越大越优先执行。
 	Priority *int64 `locationName:"Priority" type:"integer"`
 }
 

@@ -123,6 +123,8 @@ type S3API interface {
 
 	GetBucketQuota(*s3.GetBucketQuotaInput) (*s3.GetBucketQuotaOutput, error)
 
+	GetSellBandwidthQuota(*s3.GetSellBandwidthQuotaInput) (*s3.GetSellBandwidthQuotaOutput, error)
+
 	GetPublicNetworkBlock(*s3.GetPublicNetworkBlockInput) (*s3.GetPublicNetworkBlockOutput, error)
 
 	GetBucketPublicNetworkBlock(*s3.GetBucketPublicNetworkBlockInput) (*s3.GetBucketPublicNetworkBlockOutput, error)
