@@ -79,6 +79,7 @@ var signQuerys = map[string]bool{
 	"jobs":                         true,
 	"jobId":                        true,
 	"X-Amz-Policy":                 true,
+	"security-token":               true,
 	"action":                       true,
 	"priority":                     true,
 	"PublicNetworkBlock":           true,
@@ -183,6 +184,16 @@ func (v2 *signer) sign() error {
 	v2.CredValues, err = v2.Credentials.Get()
 	if err != nil {
 		return err
+	}
+
+	if v2.isPresign {
+		if v2.CredValues.SessionToken != "" {
+			v2.Query.Set("security-token", v2.CredValues.SessionToken)
+		} else {
+			v2.Query.Del("security-token")
+		}
+	} else if v2.CredValues.SessionToken != "" {
+		v2.Request.Header.Set("X-Amz-Security-Token", v2.CredValues.SessionToken)
 	}
 
 	v2.build()
@@ -397,7 +408,7 @@ func (v2 *signer) removePresign() {
 	v2.Query.Del("AWSAccessKeyId")
 	v2.Query.Del("Signature")
 	v2.Query.Del("Expires")
-
+	v2.Query.Del("security-token")
 }
 
 func makeHmac(key []byte, data []byte) []byte {
