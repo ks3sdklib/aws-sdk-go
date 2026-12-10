@@ -9,10 +9,10 @@ type CreateJobInput struct {
 	// 批量处理配置规则的容器。
 	CreateJobRequest *CreateJobRequest `locationName:"CreateJobRequest" type:"structure" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataCreateJobInput `json:"-" xml:"-"`
@@ -267,10 +267,10 @@ type DescribeJobInput struct {
 	// 任务ID。创建批量处理任务（CreateJob）成功后返回，每个任务唯一。
 	JobId *string `location:"querystring" locationName:"jobId" type:"string" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
@@ -389,10 +389,10 @@ type ListJobsInput struct {
 	// 分页符。取上次响应返回的最后一个 JobId 作为 nextToken 传入，即可继续列举。
 	NextToken *string `location:"querystring" locationName:"nextToken" type:"string"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
@@ -493,10 +493,10 @@ type DeleteJobInput struct {
 	// 任务ID。创建批量处理任务（CreateJob）成功后返回，每个任务唯一。
 	JobId *string `location:"querystring" locationName:"jobId" type:"string" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
@@ -548,10 +548,10 @@ type UpdateJobPriorityInput struct {
 	// 取值范围：0-2147483647
 	Priority *int64 `location:"querystring" locationName:"priority" type:"integer" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 

@@ -16,10 +16,10 @@ type ProcessObjectInput struct {
 	// 视频处理如 video/snapshot,t_10000,f_png,w_800,h_600|sys/saveas,b_<base64>,o_<base64>。
 	Process *string `type:"string"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataProcessObjectInput `json:"-" xml:"-"`
@@ -142,10 +142,10 @@ type AsyncProcessObjectInput struct {
 	// 视频处理如 video/convert,f_mp4,vcodec_h265,s_1920x1080,vb_2000000|sys/saveas,b_<base64>,o_<base64>|callback,url_<base64>。
 	Process *string `type:"string"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataAsyncProcessObjectInput `json:"-" xml:"-"`
@@ -237,10 +237,10 @@ type GetAsyncProcessInput struct {
 	// 异步任务ID。
 	ProcessId *string `location:"querystring" locationName:"processId" type:"string" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
@@ -384,10 +384,10 @@ type ListAsyncProcessInput struct {
 	// 分页token，用于获取下一页数据。
 	NextToken *string `location:"querystring" locationName:"nextToken" type:"string"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 

@@ -8,10 +8,10 @@ type PutPublicNetworkBlockInput struct {
 	// 公网访问控制规则的容器。
 	PublicNetworkBlockConfiguration *PublicNetworkBlockConfiguration `locationName:"PublicNetworkBlockConfiguration" type:"structure" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutPublicNetworkBlockInput `json:"-" xml:"-"`
@@ -70,10 +70,10 @@ func (c *S3) PutPublicNetworkBlockWithContext(ctx aws.Context, input *PutPublicN
 }
 
 type GetPublicNetworkBlockInput struct {
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
@@ -127,10 +127,10 @@ func (c *S3) GetPublicNetworkBlockWithContext(ctx aws.Context, input *GetPublicN
 }
 
 type DeletePublicNetworkBlockInput struct {
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 

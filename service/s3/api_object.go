@@ -67,7 +67,7 @@ type AppendObjectInput struct {
 	// Allows grantee to read the object data and its metadata.
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
 
-	// Gives the grantee READ, READ_ACP, and WRITE_ACP permissions on the object.
+	// Gives the grantee full control permissions on the object.
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
 	// The Server-side encryption algorithm used when storing this object in KS3, eg: AES256.
@@ -85,10 +85,10 @@ type AppendObjectInput struct {
 	// Progress callback function
 	ProgressFn aws.ProgressFunc `location:"function"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataAppendObjectInput `json:"-" xml:"-"`

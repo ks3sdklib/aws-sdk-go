@@ -98,10 +98,18 @@ func unmarshalStruct(value reflect.Value, data interface{}, tag reflect.StructTa
 		return unmarshalAny(value.FieldByName(payload), data, field.Tag)
 	}
 
+	var catchAll []reflect.StructField
+	matched := make(map[string]bool, t.NumField())
 	for i := 0; i < t.NumField(); i++ {
 		field := t.Field(i)
 		if c := field.Name[0:1]; strings.ToLower(c) == c {
 			continue // ignore unexported fields
+		}
+
+		// locationName:"-" 标记通配字段，兜底接收其余未匹配的 key（如动态存储类型）
+		if field.Tag.Get("locationName") == "-" {
+			catchAll = append(catchAll, field)
+			continue
 		}
 
 		// figure out what this field is called
@@ -109,11 +117,27 @@ func unmarshalStruct(value reflect.Value, data interface{}, tag reflect.StructTa
 		if locName := field.Tag.Get("locationName"); locName != "" {
 			name = locName
 		}
+		matched[name] = true
 
 		member := value.FieldByName(field.Name)
 		err := unmarshalAny(member, mapData[name], field.Tag)
 		if err != nil {
 			return err
+		}
+	}
+
+	if len(catchAll) > 0 {
+		rest := make(map[string]interface{}, len(mapData))
+		for k, v := range mapData {
+			if !matched[k] {
+				rest[k] = v
+			}
+		}
+		for _, field := range catchAll {
+			member := value.FieldByName(field.Name)
+			if err := unmarshalAny(member, rest, field.Tag); err != nil {
+				return err
+			}
 		}
 	}
 	return nil

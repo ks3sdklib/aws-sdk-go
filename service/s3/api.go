@@ -9,7 +9,6 @@ import (
 	"github.com/ks3sdklib/aws-sdk-go/internal/crc"
 	"hash"
 	"io"
-	"net/http"
 	"net/url"
 	"os"
 	"time"
@@ -925,10 +924,10 @@ type GeneratePresignedUrlInput struct {
 	// Deprecated, use ExtendQueryParams instead.
 	Parameters map[string]*string `location:"extendQueryParams" type:"map"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataGeneratePresignedUrlInput `json:"-" xml:"-"`
@@ -1059,31 +1058,6 @@ func (c *S3) GeneratePresignedUrl(input *GeneratePresignedUrlInput) (url string,
 	req.Sign()
 
 	return req.HTTPRequest.URL.String(), nil
-}
-
-// GeneratePresignedUrlInput generates a presigned url for the object
-// Deprecated: Use GeneratePresignedUrl instead.
-func (c *S3) GeneratePresignedUrlInput(input *GeneratePresignedUrlInput) (url string) {
-	opGeneratePresigned := &aws.Operation{
-		HTTPMethod: string(input.HTTPMethod),
-		HTTPPath:   "/{Bucket}/{Key+}",
-	}
-	output := &GeneratePresignedUrlOutput{}
-	req := c.newRequest(opGeneratePresigned, input, output)
-	now := time.Now().Unix()
-	if c.Config.SignerVersion == "V4" || c.Config.SignerVersion == "V4_UNSIGNED_PAYLOAD_SIGNER" {
-		req.ExpireTime = input.Expires
-	} else {
-		req.ExpireTime = input.Expires + now
-	}
-	req.Sign()
-	return req.HTTPRequest.URL.String()
-}
-
-func (c *S3) PutObjectPreassignedInput(input *PutObjectInput) (*http.Request, error) {
-	req, _ := c.PutObjectRequest(input)
-	err := req.Sign()
-	return req.HTTPRequest, err
 }
 
 // PutObjectACLRequest generates a request for the PutObjectACL operation.
@@ -1239,10 +1213,10 @@ type AbortMultipartUploadInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataAbortMultipartUploadInput `json:"-" xml:"-"`
@@ -1346,10 +1320,10 @@ type CompleteMultipartUploadInput struct {
 	// 如果有多个ETag，则与所有ETag均不同即可上传成功。
 	IfNoneMatch *string `location:"header" locationName:"If-None-Match" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataCompleteMultipartUploadInput `json:"-" xml:"-"`
@@ -1493,17 +1467,11 @@ type CopyObjectInput struct {
 	// The date and time at which the object is no longer cacheable.
 	Expires *time.Time `location:"header" locationName:"Expires" type:"timestamp" timestampFormat:"rfc822"`
 
-	// Gives the grantee READ, READ_ACP, and WRITE_ACP permissions on the object.
+	// Gives the grantee full control permissions on the object.
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
 	// Allows grantee to read the object data and its metadata.
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
-
-	// Allows grantee to read the object ACL.
-	GrantReadACP *string `location:"header" locationName:"x-amz-grant-read-acp" type:"string"`
-
-	// Allows grantee to write the ACL for the applicable object.
-	GrantWriteACP *string `location:"header" locationName:"x-amz-grant-write-acp" type:"string"`
 
 	// A map of metadata to store with the object in S3.
 	Metadata map[string]*string `location:"headers" locationName:"x-amz-meta-" type:"map"`
@@ -1560,10 +1528,10 @@ type CopyObjectInput struct {
 	// Specifies whether the object is forbidden to overwrite.
 	ForbidOverwrite *bool `location:"header" locationName:"x-amz-forbid-overwrite" type:"boolean"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataCopyObjectInput `json:"-" xml:"-"`
@@ -1671,21 +1639,14 @@ type CreateBucketInput struct {
 
 	CreateBucketConfiguration *CreateBucketConfiguration `locationName:"CreateBucketConfiguration" type:"structure" xmlURI:"http://s3.amazonaws.com/doc/2006-03-01/"`
 
-	// Allows grantee the read, write, read ACP, and write ACP permissions on the
-	// bucket.
+	// Allows grantee the read and write permissions on the bucket.
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
 	// Allows grantee to list the objects in the bucket.
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
 
-	// Allows grantee to read the bucket ACL.
-	GrantReadACP *string `location:"header" locationName:"x-amz-grant-read-acp" type:"string"`
-
 	// Allows grantee to create, overwrite, and delete any object in the bucket.
 	GrantWrite *string `location:"header" locationName:"x-amz-grant-write" type:"string"`
-
-	// Allows grantee to write the ACL for the applicable bucket.
-	GrantWriteACP *string `location:"header" locationName:"x-amz-grant-write-acp" type:"string"`
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
@@ -1694,10 +1655,10 @@ type CreateBucketInput struct {
 	// Specify the bucket visit type.
 	BucketVisitType *string `location:"header" locationName:"x-amz-bucket-visit-type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	MetadataCreateBucketInput `json:"-" xml:"-"`
@@ -1751,17 +1712,11 @@ type CreateMultipartUploadInput struct {
 	// The date and time at which the object is no longer cacheable.
 	Expires *time.Time `location:"header" locationName:"Expires" type:"timestamp" timestampFormat:"rfc822"`
 
-	// Gives the grantee READ, READ_ACP, and WRITE_ACP permissions on the object.
+	// Gives the grantee full control permissions on the object.
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
 	// Allows grantee to read the object data and its metadata.
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
-
-	// Allows grantee to read the object ACL.
-	GrantReadACP *string `location:"header" locationName:"x-amz-grant-read-acp" type:"string"`
-
-	// Allows grantee to write the ACL for the applicable object.
-	GrantWriteACP *string `location:"header" locationName:"x-amz-grant-write-acp" type:"string"`
 
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
@@ -1805,10 +1760,10 @@ type CreateMultipartUploadInput struct {
 	// Specifies whether the object is forbidden to overwrite.
 	ForbidOverwrite *bool `location:"header" locationName:"x-amz-forbid-overwrite" type:"boolean"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataCreateMultipartUploadInput `json:"-" xml:"-"`
@@ -1874,10 +1829,10 @@ type DeleteBucketInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataDeleteBucketInput `json:"-" xml:"-"`
@@ -1918,10 +1873,10 @@ type DeleteObjectInput struct {
 	// 如果有多个ETag，则只要有一个匹配即可删除成功。
 	IfMatch *string `location:"header" locationName:"If-Match" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataDeleteObjectInput `json:"-" xml:"-"`
@@ -1975,10 +1930,10 @@ type DeleteObjectsInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataDeleteObjectsInput `json:"-" xml:"-"`
@@ -2043,10 +1998,10 @@ type GetBucketACLInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataGetBucketACLInput `json:"-" xml:"-"`
@@ -2078,10 +2033,10 @@ type GetBucketLocationInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataGetBucketLocationInput `json:"-" xml:"-"`
@@ -2115,10 +2070,10 @@ type GetObjectACLInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataGetObjectACLInput `json:"-" xml:"-"`
@@ -2226,10 +2181,10 @@ type GetObjectInput struct {
 	// Progress callback function
 	ProgressFn aws.ProgressFunc `location:"function"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataGetObjectInput `json:"-" xml:"-"`
@@ -2378,10 +2333,10 @@ type HeadBucketInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataHeadBucketInput `json:"-" xml:"-"`
@@ -2449,10 +2404,10 @@ type HeadObjectInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataHeadObjectInput `json:"-" xml:"-"`
@@ -2606,10 +2561,10 @@ type ListMultipartUploadsInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataListMultipartUploadsInput `json:"-" xml:"-"`
@@ -2697,10 +2652,10 @@ type ListObjectsInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataListObjectsInput `json:"-" xml:"-"`
@@ -2781,10 +2736,10 @@ type ListObjectsV2Input struct {
 	// 请求的内容类型。
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// 设置扩展请求头。如果现有字段不支持设置您需要的请求头，可以通过此字段设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置您需要的查询参数，可以通过此字段设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataListObjectsV2Input `json:"-" xml:"-"`
@@ -2862,10 +2817,10 @@ type ListPartsInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataListPartsInput `json:"-" xml:"-"`
@@ -3035,28 +2990,21 @@ type PutBucketACLInput struct {
 
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Allows grantee the read, write, read ACP, and write ACP permissions on the
-	// bucket.
+	// Allows grantee the read and write permissions on the bucket.
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
 	// Allows grantee to list the objects in the bucket.
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
 
-	// Allows grantee to read the bucket ACL.
-	GrantReadACP *string `location:"header" locationName:"x-amz-grant-read-acp" type:"string"`
-
 	// Allows grantee to create, overwrite, and delete any object in the bucket.
 	GrantWrite *string `location:"header" locationName:"x-amz-grant-write" type:"string"`
 
-	// Allows grantee to write the ACL for the applicable bucket.
-	GrantWriteACP *string `location:"header" locationName:"x-amz-grant-write-acp" type:"string"`
-
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutBucketACLInput `json:"-" xml:"-"`
@@ -3086,30 +3034,23 @@ type PutObjectACLInput struct {
 
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Allows grantee the read, write, read ACP, and write ACP permissions on the
-	// bucket.
+	// Allows grantee the read and write permissions on the bucket.
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
 	// Allows grantee to list the objects in the bucket.
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
 
-	// Allows grantee to read the bucket ACL.
-	GrantReadACP *string `location:"header" locationName:"x-amz-grant-read-acp" type:"string"`
-
 	// Allows grantee to create, overwrite, and delete any object in the bucket.
 	GrantWrite *string `location:"header" locationName:"x-amz-grant-write" type:"string"`
-
-	// Allows grantee to write the ACL for the applicable bucket.
-	GrantWriteACP *string `location:"header" locationName:"x-amz-grant-write-acp" type:"string"`
 
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutObjectACLInput `json:"-" xml:"-"`
@@ -3164,17 +3105,11 @@ type PutObjectInput struct {
 	// The date and time at which the object is no longer cacheable.
 	Expires *time.Time `location:"header" locationName:"Expires" type:"timestamp" timestampFormat:"rfc822"`
 
-	// Gives the grantee READ, READ_ACP, and WRITE_ACP permissions on the object.
+	// Gives the grantee full control permissions on the object.
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
 	// Allows grantee to read the object data and its metadata.
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
-
-	// Allows grantee to read the object ACL.
-	GrantReadACP *string `location:"header" locationName:"x-amz-grant-read-acp" type:"string"`
-
-	// Allows grantee to write the ACL for the applicable object.
-	GrantWriteACP *string `location:"header" locationName:"x-amz-grant-write-acp" type:"string"`
 
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
@@ -3245,10 +3180,10 @@ type PutObjectInput struct {
 	// Progress callback function
 	ProgressFn aws.ProgressFunc `location:"function"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutObjectInput `json:"-" xml:"-"`
@@ -3287,17 +3222,11 @@ type PutReaderInput struct {
 	// The date and time at which the object is no longer cacheable.
 	Expires *time.Time `location:"header" locationName:"Expires" type:"timestamp" timestampFormat:"rfc822"`
 
-	// Gives the grantee READ, READ_ACP, and WRITE_ACP permissions on the object.
+	// Gives the grantee full control permissions on the object.
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
 	// Allows grantee to read the object data and its metadata.
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
-
-	// Allows grantee to read the object ACL.
-	GrantReadACP *string `location:"header" locationName:"x-amz-grant-read-acp" type:"string"`
-
-	// Allows grantee to write the ACL for the applicable object.
-	GrantWriteACP *string `location:"header" locationName:"x-amz-grant-write-acp" type:"string"`
 
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
@@ -3358,10 +3287,10 @@ type PutReaderInput struct {
 	// Progress callback function
 	ProgressFn aws.ProgressFunc `location:"function"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutObjectInput `json:"-" xml:"-"`
@@ -3423,10 +3352,10 @@ type RestoreObjectInput struct {
 	// 解冻请求信息。
 	RestoreRequest *RestoreRequest `locationName:"RestoreRequest" type:"structure"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataRestoreObjectInput `json:"-" xml:"-"`
@@ -3532,10 +3461,10 @@ type UploadPartCopyInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataUploadPartCopyInput `json:"-" xml:"-"`
@@ -3624,10 +3553,10 @@ type UploadPartInput struct {
 	// Progress callback function
 	ProgressFn aws.ProgressFunc `location:"function"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataUploadPartInput `json:"-" xml:"-"`
@@ -3739,17 +3668,11 @@ type FetchObjectInput struct {
 	// The date and time at which the object is no longer cacheable.
 	Expires *time.Time `location:"header" locationName:"Expires" type:"timestamp" timestampFormat:"rfc822"`
 
-	// Gives the grantee READ, READ_ACP, and WRITE_ACP permissions on the object.
+	// Gives the grantee full control permissions on the object.
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
 	// Allows grantee to read the object data and its metadata.
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
-
-	// Allows grantee to read the object ACL.
-	GrantReadACP *string `location:"header" locationName:"x-amz-grant-read-acp" type:"string"`
-
-	// Allows grantee to write the ACL for the applicable object.
-	GrantWriteACP *string `location:"header" locationName:"x-amz-grant-write-acp" type:"string"`
 
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
@@ -3798,10 +3721,10 @@ type FetchObjectInput struct {
 	// Note: Key and Value need to be URL-encoded first. If an item does not have "=", the Value is considered to be an empty string.
 	Tagging *string `location:"header" locationName:"x-amz-tagging" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataFetchObjectInput `json:"-" xml:"-"`

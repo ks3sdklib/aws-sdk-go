@@ -17,10 +17,10 @@ type SelectObjectContentInput struct {
 	// 查询请求配置。
 	SelectRequest *SelectRequest `locationName:"SelectRequest" type:"structure" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataSelectObjectContentInput `json:"-" xml:"-"`

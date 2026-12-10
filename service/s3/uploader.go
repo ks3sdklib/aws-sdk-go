@@ -90,7 +90,7 @@ type UploadFileInput struct {
 	// Allows grantee to read the object data and its metadata.
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
 
-	// Gives the grantee READ, READ_ACP, and WRITE_ACP permissions on the object.
+	// Gives the grantee full control permissions on the object.
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
 	// The Server-side encryption algorithm used when storing this object in KS3, eg: AES256.
@@ -680,7 +680,7 @@ type UploadReaderInput struct {
 	// Allows grantee to read the object data and its metadata.
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
 
-	// Gives the grantee READ, READ_ACP, and WRITE_ACP permissions on the object.
+	// Gives the grantee full control permissions on the object.
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
 	// The Server-side encryption algorithm used when storing this object in KS3, eg: AES256.

@@ -191,3 +191,44 @@ func TestUnmarshalNestedMapAndList(t *testing.T) {
 		t.Errorf("M[arr] = %#v, want [1 two]", out.M["arr"])
 	}
 }
+
+// capacityBucket 模拟容量接口的桶结构：固定字段 + 动态存储类型 key。
+type capacityBucket struct {
+	Name           *string                      `locationName:"Name" type:"string"`
+	StartTime      *string                      `locationName:"StartTime" type:"string"`
+	EndTime        *string                      `locationName:"EndTime" type:"string"`
+	StorageClasses map[string]*storageClassSize `locationName:"-" type:"map"`
+}
+
+type storageClassSize struct {
+	TotalSize *string `locationName:"TotalSize" type:"string"`
+	AddSize   *string `locationName:"AddSize" type:"string"`
+	DelSize   *string `locationName:"DelSize" type:"string"`
+}
+
+// TestUnmarshalCatchAllMap 验证 locationName:"-" 通配字段收集未匹配的动态 key（如动态存储类型）。
+func TestUnmarshalCatchAllMap(t *testing.T) {
+	src := `{
+		"Name": "b1",
+		"StartTime": "2025-11-01 00:00:00",
+		"EndTime": "2025-11-01 23:59:59",
+		"STANDARD": {"TotalSize": "100", "AddSize": "10", "DelSize": "5"},
+		"STANDARD_IA": {"TotalSize": "200", "AddSize": "20", "DelSize": "15"}
+	}`
+	var out capacityBucket
+	if err := UnmarshalJSON(&out, bytes.NewReader([]byte(src))); err != nil {
+		t.Fatalf("UnmarshalJSON failed: %v", err)
+	}
+	if out.Name == nil || *out.Name != "b1" {
+		t.Errorf("Name = %v, want b1", out.Name)
+	}
+	if len(out.StorageClasses) != 2 {
+		t.Fatalf("StorageClasses len = %d, want 2", len(out.StorageClasses))
+	}
+	if sc := out.StorageClasses["STANDARD"]; sc == nil || sc.TotalSize == nil || *sc.TotalSize != "100" {
+		t.Errorf("STANDARD = %#v, want TotalSize 100", out.StorageClasses["STANDARD"])
+	}
+	if sc := out.StorageClasses["STANDARD_IA"]; sc == nil || sc.DelSize == nil || *sc.DelSize != "15" {
+		t.Errorf("STANDARD_IA = %#v, want DelSize 15", out.StorageClasses["STANDARD_IA"])
+	}
+}

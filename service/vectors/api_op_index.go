@@ -25,10 +25,10 @@ type CreateIndexInput struct {
 	// 元数据配置，可选。
 	MetadataConfiguration *MetadataConfiguration `json:"metadataConfiguration,omitempty" type:"structure" locationName:"metadataConfiguration"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
@@ -99,10 +99,10 @@ type GetIndexInput struct {
 	// 索引 ARN（与 VectorBucketName + IndexName 二选一，二者互斥）。
 	IndexArn *string `json:"indexArn,omitempty" type:"string" locationName:"indexArn"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
@@ -197,10 +197,10 @@ type ListIndexesInput struct {
 	// 向量桶 ARN（与 VectorBucketName 二选一，二者互斥）。
 	VectorBucketArn *string `json:"vectorBucketArn,omitempty" type:"string" locationName:"vectorBucketArn"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
@@ -263,10 +263,10 @@ type DeleteIndexInput struct {
 	// 索引 ARN（与 VectorBucketName + IndexName 二选一，二者互斥）。
 	IndexArn *string `json:"indexArn,omitempty" type:"string" locationName:"indexArn"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 

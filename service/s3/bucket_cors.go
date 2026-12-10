@@ -11,10 +11,10 @@ type PutBucketCORSInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutBucketCORSInput `json:"-" xml:"-"`
@@ -86,10 +86,10 @@ type GetBucketCORSInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
@@ -150,10 +150,10 @@ type DeleteBucketCORSInput struct {
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// Additional request headers not covered by other fields.
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// Additional query params not covered by other fields.
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
