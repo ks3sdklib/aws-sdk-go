@@ -11,7 +11,7 @@ import (
 
 	"github.com/ks3sdklib/aws-sdk-go/aws"
 	"github.com/ks3sdklib/aws-sdk-go/internal/apierr"
-	"github.com/ks3sdklib/aws-sdk-go/internal/protocol/json/jsonutil"
+	"github.com/ks3sdklib/aws-sdk-go/internal/protocol/jsonutil"
 )
 
 // htmlTitleRegexp 匹配 HTML 错误页的 <title>。

@@ -6,7 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
-	"github.com/ks3sdklib/aws-sdk-go/internal/protocol/xml/xmlutil"
+	"github.com/ks3sdklib/aws-sdk-go/internal/protocol/xmlutil"
 	"go/format"
 	"io"
 	"os"

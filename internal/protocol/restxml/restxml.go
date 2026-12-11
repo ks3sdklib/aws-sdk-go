@@ -1,9 +1,5 @@
-// Package restxml provides RESTful XML serialisation of AWS
-// requests and responses.
+// Package restxml provides RESTful XML serialisation of requests and responses.
 package restxml
-
-//go:generate go run ../../fixtures/protocol/generate.go ../../fixtures/protocol/input/rest-xml.json build_test.go
-//go:generate go run ../../fixtures/protocol/generate.go ../../fixtures/protocol/output/rest-xml.json unmarshal_test.go
 
 import (
 	"bytes"
@@ -13,7 +9,7 @@ import (
 	"github.com/ks3sdklib/aws-sdk-go/internal/apierr"
 	"github.com/ks3sdklib/aws-sdk-go/internal/protocol/query"
 	"github.com/ks3sdklib/aws-sdk-go/internal/protocol/rest"
-	"github.com/ks3sdklib/aws-sdk-go/internal/protocol/xml/xmlutil"
+	"github.com/ks3sdklib/aws-sdk-go/internal/protocol/xmlutil"
 	"io/ioutil"
 )
 
