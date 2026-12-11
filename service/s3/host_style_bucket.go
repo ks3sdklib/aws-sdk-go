@@ -11,29 +11,25 @@ import (
 var reDomain = regexp.MustCompile(`^[a-z0-9][a-z0-9\.\-\_]{1,61}[a-z0-9]$`)
 var reIPAddress = regexp.MustCompile(`^(\d+\.){3}\d+$`)
 
-// dnsCompatibleBucketName returns true if the bucket name is DNS compatible.
-// Buckets created outside the classic region MUST be DNS compatible.
+// dnsCompatibleBucketName 判断存储桶名称是否符合 DNS 规范。
 func dnsCompatibleBucketName(bucket string) bool {
 	return reDomain.MatchString(bucket) &&
 		!reIPAddress.MatchString(bucket) &&
 		!strings.Contains(bucket, "..")
 }
 
-// hostStyleBucketName returns true if the request should put the bucket in
-// the host. This is false if S3ForcePathStyle is explicitly set or if the
-// bucket is not DNS compatible.
+// hostStyleBucketName 判断是否应将桶名放入 host 中。
 func hostStyleBucketName(r *aws.Request, bucket string) bool {
 	if r.Config.S3ForcePathStyle {
 		return false
 	}
 
-	// Bucket might be DNS compatible but dots in the hostname will fail
-	// certificate validation, so do not use host-style.
+	// HTTPS 下桶名含点会导致证书校验失败，故不使用域名风格。
 	if r.HTTPRequest.URL.Scheme == "https" && strings.Contains(bucket, ".") {
 		return false
 	}
 
-	// Use host-style if the bucket is DNS compatible
+	// 桶名符合 DNS 规范时使用域名风格。
 	return dnsCompatibleBucketName(bucket)
 }
 

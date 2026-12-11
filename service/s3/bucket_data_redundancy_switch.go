@@ -6,29 +6,25 @@ import (
 )
 
 type PutBucketDataRedundancySwitchInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
-	// The bucket data redundancy type.
-	// Valid value: LRS丨ZRS
-	// LRS: local redundancy storage
-	// ZRS: zone redundancy storage
+	// 存储桶的数据冗余类型，取值 LRS（本地冗余存储）、ZRS（同城冗余存储）。
 	DataRedundancyType *string `location:"header" locationName:"x-amz-data-redundancy-type" type:"string" required:"true"`
 
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type PutBucketDataRedundancySwitchOutput struct {
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutBucketDataRedundancySwitchRequest generates a request for the PutBucketDataRedundancySwitch operation.
 func (c *S3) PutBucketDataRedundancySwitchRequest(input *PutBucketDataRedundancySwitchInput) (req *aws.Request, output *PutBucketDataRedundancySwitchOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketDataRedundancySwitch",
@@ -46,7 +42,7 @@ func (c *S3) PutBucketDataRedundancySwitchRequest(input *PutBucketDataRedundancy
 	return
 }
 
-// PutBucketDataRedundancySwitch sets the data redundancy type for the bucket.
+// PutBucketDataRedundancySwitch 设置存储桶的数据冗余类型。
 func (c *S3) PutBucketDataRedundancySwitch(input *PutBucketDataRedundancySwitchInput) (*PutBucketDataRedundancySwitchOutput, error) {
 	req, out := c.PutBucketDataRedundancySwitchRequest(input)
 	err := req.Send()
@@ -61,31 +57,31 @@ func (c *S3) PutBucketDataRedundancySwitchWithContext(ctx aws.Context, input *Pu
 }
 
 type GetBucketDataRedundancySwitchInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type GetBucketDataRedundancySwitchOutput struct {
-	// The bucket data redundancy switch configuration.
+	// 存储桶数据冗余开关配置。
 	DataRedundancySwitch *DataRedundancySwitch `locationName:"DataRedundancySwitch" type:"structure"`
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetBucketDataRedundancySwitchOutput `json:"-" xml:"-"`
 }
 
 type DataRedundancySwitch struct {
-	// The bucket data redundancy type.
+	// 存储桶的数据冗余类型。
 	DataRedundancyType *string `locationName:"DataRedundancyType" type:"string"`
-	// Time when zone redundancy is enabled.
+	// 同城冗余开启时间。
 	SwitchTime *time.Time `locationName:"SwitchTime" type:"timestamp" timestampFormat:"iso8601"`
 }
 
@@ -93,7 +89,6 @@ type metadataGetBucketDataRedundancySwitchOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"DataRedundancySwitch"`
 }
 
-// GetBucketDataRedundancySwitchRequest generates a request for the GetBucketDataRedundancySwitch operation.
 func (c *S3) GetBucketDataRedundancySwitchRequest(input *GetBucketDataRedundancySwitchInput) (req *aws.Request, output *GetBucketDataRedundancySwitchOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketDataRedundancySwitch",
@@ -111,7 +106,7 @@ func (c *S3) GetBucketDataRedundancySwitchRequest(input *GetBucketDataRedundancy
 	return
 }
 
-// GetBucketDataRedundancySwitch gets the data redundancy switch configuration for the bucket.
+// GetBucketDataRedundancySwitch 获取存储桶的数据冗余开关配置。
 func (c *S3) GetBucketDataRedundancySwitch(input *GetBucketDataRedundancySwitchInput) (*GetBucketDataRedundancySwitchOutput, error) {
 	req, out := c.GetBucketDataRedundancySwitchRequest(input)
 	err := req.Send()

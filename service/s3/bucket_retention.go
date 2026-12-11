@@ -5,7 +5,51 @@ import (
 	"time"
 )
 
-// PutBucketRetentionRequest generates a request for the PutBucketRetention operation.
+type PutBucketRetentionInput struct {
+	// 存储桶名称。
+	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
+
+	RetentionConfiguration *BucketRetentionConfiguration `locationName:"RetentionConfiguration" type:"structure"`
+
+	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
+
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
+	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
+
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
+	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
+
+	metadataPutBucketRetentionInput `json:"-" xml:"-"`
+}
+
+type metadataPutBucketRetentionInput struct {
+	SDKShapeTraits bool `type:"structure" payload:"RetentionConfiguration"`
+
+	AutoFillMD5 bool
+}
+
+type BucketRetentionConfiguration struct {
+	// 是否启用回收站的多版本功能。请求未携带此参数时，默认启用多版本。
+	EnableMultipleVersion *bool `locationName:"EnableMultipleVersion" type:"boolean"`
+
+	// 回收站规则，包含一条具体的回收站规则。
+	Rule *RetentionRule `locationName:"Rule" type:"structure" required:"true"`
+}
+
+type RetentionRule struct {
+	// 回收站的启用状态，不区分大小写，取值 Enabled/Disabled。Enabled 表示启用回收站，Disabled 表示禁用回收站。
+	Status *string `locationName:"Status" type:"string" required:"true"`
+
+	// 对象进入回收站后多少天被彻底删除，取值范围 1-365；未设置时对象将永久保留在回收站中。
+	Days *int64 `locationName:"Days" type:"integer"`
+}
+
+type PutBucketRetentionOutput struct {
+	Metadata map[string]*string `location:"headers"  type:"map"`
+
+	StatusCode *int64 `location:"statusCode" type:"integer"`
+}
+
 func (c *S3) PutBucketRetentionRequest(input *PutBucketRetentionInput) (req *aws.Request, output *PutBucketRetentionOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketRetention",
@@ -24,7 +68,7 @@ func (c *S3) PutBucketRetentionRequest(input *PutBucketRetentionInput) (req *aws
 	return
 }
 
-// PutBucketRetention sets the retention configuration on a bucket.
+// PutBucketRetention 设置桶的回收站配置。
 func (c *S3) PutBucketRetention(input *PutBucketRetentionInput) (*PutBucketRetentionOutput, error) {
 	req, out := c.PutBucketRetentionRequest(input)
 	err := req.Send()
@@ -38,55 +82,31 @@ func (c *S3) PutBucketRetentionWithContext(ctx aws.Context, input *PutBucketRete
 	return out, err
 }
 
-type PutBucketRetentionInput struct {
+type GetBucketRetentionInput struct {
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	RetentionConfiguration *BucketRetentionConfiguration `locationName:"RetentionConfiguration" type:"structure"`
-
-	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
-
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
-
-	metadataPutBucketRetentionInput `json:"-" xml:"-"`
 }
 
-type metadataPutBucketRetentionInput struct {
-	SDKShapeTraits bool `type:"structure" payload:"RetentionConfiguration"`
+type GetBucketRetentionOutput struct {
+	RetentionConfiguration *BucketRetentionConfiguration `locationName:"RetentionConfiguration" type:"structure"`
 
-	AutoFillMD5 bool
-}
-
-type BucketRetentionConfiguration struct {
-	// Whether to enable multiple versions in the recycle bin. When the request does not carry this parameter,
-	// multiple versions are enabled by default.
-	EnableMultipleVersion *bool `locationName:"EnableMultipleVersion" type:"boolean"`
-
-	// A container that contains a specific rule for the recycle bin.
-	Rule *RetentionRule `locationName:"Rule" type:"structure" required:"true"`
-}
-
-type RetentionRule struct {
-	// The open status of the recycle bin is not case-sensitive.
-	// Valid values: Enabled, Disabled. Enabled indicates enabling the recycle bin, Disabled indicates disabling the recycle bin.
-	Status *string `locationName:"Status" type:"string" required:"true"`
-
-	// Specify how many days after the object enters the recycle bin to be completely deleted.
-	// When Days is not set, the object will be permanently retained in the recycle bin after deletion.
-	// Value range: 1-365
-	Days *int64 `locationName:"Days" type:"integer"`
-}
-
-type PutBucketRetentionOutput struct {
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
 	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataGetBucketRetentionOutput `json:"-" xml:"-"`
 }
 
-// GetBucketRetentionRequest generates a request for the GetBucketRetention operation.
+type metadataGetBucketRetentionOutput struct {
+	SDKShapeTraits bool `type:"structure" payload:"RetentionConfiguration"`
+}
+
 func (c *S3) GetBucketRetentionRequest(input *GetBucketRetentionInput) (req *aws.Request, output *GetBucketRetentionOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketRetention",
@@ -106,7 +126,7 @@ func (c *S3) GetBucketRetentionRequest(input *GetBucketRetentionInput) (req *aws
 	return
 }
 
-// GetBucketRetention gets the retention configuration for the bucket.
+// GetBucketRetention 获取桶的回收站配置。
 func (c *S3) GetBucketRetention(input *GetBucketRetentionInput) (*GetBucketRetentionOutput, error) {
 	req, out := c.GetBucketRetentionRequest(input)
 	err := req.Send()
@@ -120,31 +140,96 @@ func (c *S3) GetBucketRetentionWithContext(ctx aws.Context, input *GetBucketRete
 	return out, err
 }
 
-type GetBucketRetentionInput struct {
+type ListRetentionInput struct {
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Additional request headers not covered by other fields.
+	// 指定列举桶内对象时的起始 Key。
+	Marker *string `location:"querystring" locationName:"marker" type:"string"`
+
+	// 指定响应中返回的最大 Key 数量。响应可能返回更少的 Key，但不会超过此值。
+	MaxKeys *int64 `location:"querystring" locationName:"max-keys" type:"integer"`
+
+	// 仅返回以指定前缀开头的 Key。
+	Prefix *string `location:"querystring" locationName:"prefix" type:"string"`
+
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
-type GetBucketRetentionOutput struct {
-	RetentionConfiguration *BucketRetentionConfiguration `locationName:"RetentionConfiguration" type:"structure"`
+type ListRetentionOutput struct {
+	// 回收站对象列表信息。
+	ListRetentionResult *ListRetentionResult `locationName:"ListRetentionResult" type:"structure"`
 
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
-	metadataGetBucketRetentionInput `json:"-" xml:"-"`
+	metadataListRetentionOutput `json:"-" xml:"-"`
 }
 
-type metadataGetBucketRetentionInput struct {
-	SDKShapeTraits bool `type:"structure" payload:"RetentionConfiguration"`
+type metadataListRetentionOutput struct {
+	SDKShapeTraits bool `type:"structure" payload:"ListRetentionResult"`
 }
 
-// ListRetentionRequest generates a request for the ListRetention operation.
+type ListRetentionResult struct {
+	// 存储桶名称。
+	Name *string `type:"string"`
+
+	// 本次列举请求指定的 Key 前缀。
+	Prefix *string `type:"string"`
+
+	// 返回对象的最大数量，默认为 1000。
+	MaxKeys *int64 `type:"integer"`
+
+	// 本次列举的起始位置（起始 Key）。
+	Marker *string `type:"string"`
+
+	// 下次列举的起始位置。可作为下一次 ListRetention 请求的 marker 参数。
+	NextMarker *string `type:"string"`
+
+	// 是否已被截断。当对象列表的记录数超过设定上限时，返回结果会被截断。
+	IsTruncated *bool `type:"boolean"`
+
+	// 对象 Key 的编码方式。
+	EncodingType *string `type:"string"`
+
+	// 列举出的对象列表。
+	Contents []*RetentionObject `type:"list" flattened:"true"`
+}
+
+type RetentionObject struct {
+	// 对象 Key。
+	Key *string `type:"string"`
+
+	// 对象大小，单位：字节。
+	Size *int64 `type:"integer"`
+
+	// 对象的实体标签 ETag，上传对象时生成，用于标识对象内容。
+	ETag *string `type:"string"`
+
+	// 对象最后修改时间。
+	LastModified *time.Time `type:"timestamp" timestampFormat:"iso8601"`
+
+	// 桶拥有者信息。
+	Owner *Owner `type:"structure"`
+
+	// 对象使用的存储类型。
+	StorageClass *string `type:"string"`
+
+	// 对象在回收站中的删除 ID。
+	RetentionId *string `type:"string"`
+
+	// 对象进入回收站的时间。
+	RecycleTime *time.Time `type:"timestamp" timestampFormat:"iso8601"`
+
+	// 对象从回收站被彻底删除的时间。
+	EstimatedClearTime *time.Time `type:"timestamp" timestampFormat:"iso8601"`
+}
+
 func (c *S3) ListRetentionRequest(input *ListRetentionInput) (req *aws.Request, output *ListRetentionOutput) {
 	op := &aws.Operation{
 		Name:       "ListRetention",
@@ -162,7 +247,7 @@ func (c *S3) ListRetentionRequest(input *ListRetentionInput) (req *aws.Request, 
 	return
 }
 
-// ListRetention lists the objects in the recycle bin.
+// ListRetention 列出回收站中的对象。
 func (c *S3) ListRetention(input *ListRetentionInput) (*ListRetentionOutput, error) {
 	req, out := c.ListRetentionRequest(input)
 	err := req.Send()
@@ -176,100 +261,32 @@ func (c *S3) ListRetentionWithContext(ctx aws.Context, input *ListRetentionInput
 	return out, err
 }
 
-type ListRetentionInput struct {
-	// The name of the bucket.
+type RecoverObjectInput struct {
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Specifies the key to start with when listing objects in a bucket.
-	Marker *string `location:"querystring" locationName:"marker" type:"string"`
+	// 对象 Key。
+	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
-	// Sets the maximum number of keys returned in the response. The response might
-	// contain fewer keys but will never contain more.
-	MaxKeys *int64 `location:"querystring" locationName:"max-keys" type:"integer"`
+	// 从回收站恢复对象时若桶内已存在同名对象是否覆盖，true 为覆盖，被覆盖的桶内对象将进入回收站。
+	RetentionOverwrite *bool `location:"header" locationName:"x-kss-retention-overwrite" type:"boolean"`
 
-	// Limits the response to keys that begin with the specified prefix.
-	Prefix *string `location:"querystring" locationName:"prefix" type:"string"`
+	// 指定要恢复对象的删除 ID。不传该请求头时，默认仅恢复最新版本。
+	RetentionId *string `location:"header" locationName:"x-kss-retention-id" type:"string"`
 
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
-type ListRetentionOutput struct {
-	// A container that lists information about the list of objects in the recycle bin.
-	ListRetentionResult *ListRetentionResult `locationName:"ListRetentionResult" type:"structure"`
-
+type RecoverObjectOutput struct {
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
 	StatusCode *int64 `location:"statusCode" type:"integer"`
-
-	metadataListRetentionOutput `json:"-" xml:"-"`
 }
 
-type metadataListRetentionOutput struct {
-	SDKShapeTraits bool `type:"structure" payload:"ListRetentionResult"`
-}
-
-type ListRetentionResult struct {
-	// The name of the bucket.
-	Name *string `type:"string"`
-
-	// Specify the prefix of the Key when requesting this List.
-	Prefix *string `type:"string"`
-
-	// The maximum number of objects returned is 1000 by default.
-	MaxKeys *int64 `type:"integer"`
-
-	// Specify the starting position of the object in the target bucket.
-	Marker *string `type:"string"`
-
-	// The starting point for the next listed file. Users can use this value as a marker parameter
-	// for the next List Retention.
-	NextMarker *string `type:"string"`
-
-	// Whether it has been truncated. If the number of records in the Object list exceeds the set
-	// maximum value, it will be truncated.
-	IsTruncated *bool `type:"boolean"`
-
-	// The encoding method for Object names.
-	EncodingType *string `type:"string"`
-
-	// List of Objects Listed.
-	Contents []*RetentionObject `type:"list" flattened:"true"`
-}
-
-type RetentionObject struct {
-	// The key of the object.
-	Key *string `type:"string"`
-
-	// The size of the object is measured in bytes.
-	Size *int64 `type:"integer"`
-
-	// The entity label of an object, ETag, is generated when uploading an object to identify its content.
-	ETag *string `type:"string"`
-
-	// The last time the object was modified.
-	LastModified *time.Time `type:"timestamp" timestampFormat:"iso8601"`
-
-	// The owner information of this bucket.
-	Owner *Owner `type:"structure"`
-
-	// The class of storage used to store the object.
-	StorageClass *string `type:"string"`
-
-	// The version ID of the object.
-	RetentionId *string `type:"string"`
-
-	// The time when the object was moved to the recycle bin.
-	RecycleTime *time.Time `type:"timestamp" timestampFormat:"iso8601"`
-
-	// The time when an object is completely deleted from the recycle bin.
-	EstimatedClearTime *time.Time `type:"timestamp" timestampFormat:"iso8601"`
-}
-
-// RecoverObjectRequest generates a request for the RecoverObject operation.
 func (c *S3) RecoverObjectRequest(input *RecoverObjectInput) (req *aws.Request, output *RecoverObjectOutput) {
 	op := &aws.Operation{
 		Name:       "RecoverObject",
@@ -287,7 +304,7 @@ func (c *S3) RecoverObjectRequest(input *RecoverObjectInput) (req *aws.Request, 
 	return
 }
 
-// RecoverObject recovers the object from the recycle bin.
+// RecoverObject 从回收站恢复对象。
 func (c *S3) RecoverObject(input *RecoverObjectInput) (*RecoverObjectOutput, error) {
 	req, out := c.RecoverObjectRequest(input)
 	err := req.Send()
@@ -301,36 +318,29 @@ func (c *S3) RecoverObjectWithContext(ctx aws.Context, input *RecoverObjectInput
 	return out, err
 }
 
-type RecoverObjectInput struct {
-	// The name of the bucket.
+type ClearObjectInput struct {
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// The key of the object.
+	// 对象 Key。
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
-	// Does it support overwriting when an object with the same name exists in the bucket after being
-	// recovered from the recycle bin. When the value is true, it indicates overwriting, and the overwritten
-	// objects in the bucket will enter the recycle bin.
-	RetentionOverwrite *bool `location:"header" locationName:"x-kss-retention-overwrite" type:"boolean"`
+	// 指定被删除对象的删除 ID。
+	RetentionId *string `location:"header" locationName:"x-kss-retention-id" type:"string" required:"true"`
 
-	// Specify the deletion ID of the recovered object. When the request header is not included,
-	// only the latest version is restored by default.
-	RetentionId *string `location:"header" locationName:"x-kss-retention-id" type:"string"`
-
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
-type RecoverObjectOutput struct {
+type ClearObjectOutput struct {
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// ClearObjectRequest generates a request for the ClearObject operation.
 func (c *S3) ClearObjectRequest(input *ClearObjectInput) (req *aws.Request, output *ClearObjectOutput) {
 	op := &aws.Operation{
 		Name:       "ClearObject",
@@ -348,7 +358,7 @@ func (c *S3) ClearObjectRequest(input *ClearObjectInput) (req *aws.Request, outp
 	return
 }
 
-// ClearObject clears the object from the recycle bin.
+// ClearObject 从回收站中彻底删除对象。
 func (c *S3) ClearObject(input *ClearObjectInput) (*ClearObjectOutput, error) {
 	req, out := c.ClearObjectRequest(input)
 	err := req.Send()
@@ -360,27 +370,4 @@ func (c *S3) ClearObjectWithContext(ctx aws.Context, input *ClearObjectInput) (*
 	req.SetContext(ctx)
 	err := req.Send()
 	return out, err
-}
-
-type ClearObjectInput struct {
-	// The name of the bucket.
-	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
-
-	// The key of the object.
-	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
-
-	// Specify the deletion ID of the deleted object.
-	RetentionId *string `location:"header" locationName:"x-kss-retention-id" type:"string" required:"true"`
-
-	// Additional request headers not covered by other fields.
-	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
-
-	// Additional query params not covered by other fields.
-	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
-}
-
-type ClearObjectOutput struct {
-	Metadata map[string]*string `location:"headers"  type:"map"`
-
-	StatusCode *int64 `location:"statusCode" type:"integer"`
 }

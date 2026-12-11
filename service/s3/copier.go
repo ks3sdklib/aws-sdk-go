@@ -16,131 +16,126 @@ import (
 )
 
 type CopyFileInput struct {
-	// The name of the bucket.
+	// 目标存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Object key of the object.
+	// 目标对象 Key。
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
-	// The name of the source bucket.
+	// 复制源存储桶名称。
 	SourceBucket *string `location:"uri" locationName:"SourceBucket" type:"string" required:"true"`
 
-	// Object key of the source object.
+	// 复制源对象 Key。
 	SourceKey *string `location:"uri" locationName:"SourceKey" type:"string" required:"true"`
 
-	// The size of each part.
+	// 每个分块的大小。
 	PartSize *int64 `type:"integer"`
 
-	// The number of tasks to upload the file.
+	// 复制文件的并发任务数。
 	TaskNum *int64 `type:"integer"`
 
-	// Whether to enable checkpoint.
+	// 是否启用断点续传。
 	EnableCheckpoint *bool `type:"boolean"`
 
-	// The directory to store the checkpoint file.
+	// 断点续传记录文件的存放目录。
 	CheckpointDir *string `type:"string"`
 
-	// The checkpoint file path.
+	// 断点续传记录文件路径。
 	CheckpointFile *string `type:"string"`
 
-	// The canned ACL to apply to the object.
+	// 对象的预定义 ACL。
 	ACL *string `location:"header" locationName:"x-amz-acl" type:"string"`
 
-	// Specifies caching behavior along the request/reply chain.
+	// 指定请求/响应链路上的缓存行为。
 	CacheControl *string `location:"header" locationName:"Cache-Control" type:"string"`
 
-	// Specifies presentational information for the object.
+	// 指定对象的呈现方式（如内联显示或以附件下载）。
 	ContentDisposition *string `location:"header" locationName:"Content-Disposition" type:"string"`
 
-	// Specifies what content encodings have been applied to the object and thus
-	// what decoding mechanisms must be applied to obtain the media-type referenced
-	// by the Content-Type header field.
+	// 指定已应用于对象的内容编码。
 	ContentEncoding *string `location:"header" locationName:"Content-Encoding" type:"string"`
 
-	// A standard MIME type describing the format of the object data.
+	// 描述对象数据格式的标准 MIME 类型。
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// The date and time at which the object is no longer cacheable.
+	// 对象不再可被缓存的时间。
 	Expires *time.Time `location:"header" locationName:"Expires" type:"timestamp" timestampFormat:"rfc822"`
 
-	// A map of metadata to store with the object in S3.
+	// 随对象一起存储的元数据。
 	Metadata map[string]*string `location:"headers" locationName:"x-amz-meta-" type:"map"`
 
-	// Specifies whether the metadata is copied from the source object or replaced
-	// with metadata provided in the request.
+	// 指定元数据来源：COPY（复制源对象的元数据）或 REPLACE（使用请求中提供的元数据）。
 	MetadataDirective *string `location:"header" locationName:"x-amz-metadata-directive" type:"string"`
 
-	// The type of storage to use for the object. Defaults to 'STANDARD'.
+	// 对象的存储类型，默认为 STANDARD。
 	StorageClass *string `location:"header" locationName:"x-amz-storage-class" type:"string"`
 
-	// Specifies the object tag of the object. Multiple tags can be set at the same time, such as: TagA=A&TagB=B.
-	// Note: Key and Value need to be URL-encoded first. If an item does not have "=", the Value is considered to be an empty string.
+	// 指定对象标签，如 TagA=A&TagB=B；Key、Value 需先做 URL 编码，无 "=" 时 Value 视为空字符串。
 	Tagging *string `location:"header" locationName:"x-amz-tagging" type:"string"`
 
-	// Specifies how to set the object tag of the target object.
-	// Default value: COPY
-	// Valid values:
-	// COPY (default value): Copies the object tag of the source object to the target object.
-	// REPLACE: Ignores the object tag of the source object and directly uses the object tag specified in the request.
+	// 指定目标对象标签的设置方式，取值 COPY（默认，复制源标签）/REPLACE（使用请求标签）。
 	TaggingDirective *string `location:"header" locationName:"x-amz-tagging-directive" type:"string"`
 
-	// Specifies whether the object is forbidden to overwrite.
+	// 指定是否禁止覆盖同名对象。
 	ForbidOverwrite *bool `location:"header" locationName:"x-amz-forbid-overwrite" type:"boolean"`
 
-	// Allows grantee to read the object data and its metadata.
+	// 授予被授权者读取对象数据及其元数据的权限。
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
 
-	// Gives the grantee full control permissions on the object.
+	// 授予被授权者对对象的完全控制权限。
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
-	// Copies the object if its entity tag (ETag) matches the specified tag.
+	// 授予被授权者写入对象的权限。
+	GrantWrite *string `location:"header" locationName:"x-amz-grant-write" type:"string"`
+
+	// 当对象的 ETag 与指定值匹配时才复制。
 	CopySourceIfMatch *string `location:"header" locationName:"x-amz-copy-source-if-match" type:"string"`
 
-	// Copies the object if it has been modified since the specified time.
+	// 当对象在指定时间之后被修改过时才复制。
 	CopySourceIfModifiedSince *time.Time `location:"header" locationName:"x-amz-copy-source-if-modified-since" type:"timestamp" timestampFormat:"rfc822"`
 
-	// Copies the object if its entity tag (ETag) is different from the specified ETag.
+	// 当对象的 ETag 与指定值不同时才复制。
 	CopySourceIfNoneMatch *string `location:"header" locationName:"x-amz-copy-source-if-none-match" type:"string"`
 
-	// Copies the object if it hasn't been modified since the specified time.
+	// 当对象在指定时间之后未被修改过时才复制。
 	CopySourceIfUnmodifiedSince *time.Time `location:"header" locationName:"x-amz-copy-source-if-unmodified-since" type:"timestamp" timestampFormat:"rfc822"`
 
-	// Specifies the decryption algorithm used to decrypt the data source object. Valid value: AES256.
+	// 指定解密源对象时使用的算法（如 AES256）。
 	CopySourceSSECustomerAlgorithm *string `location:"header" locationName:"x-amz-copy-source-server-side-encryption-customer-algorithm" type:"string"`
 
-	// The base64-encoded encryption key used for KS3 decryption specified by the user.
-	// Its value must be the same as the key used when the data source object was created.
+	// 经 base64 编码的 KS3 解密密钥，须与创建源对象时使用的密钥相同。
 	CopySourceSSECustomerKey *string `location:"header" locationName:"x-amz-copy-source-server-side-encryption-customer-key" type:"string"`
 
-	// Specifies the 128-bit MD5 digest of the encryption key according to RFC 1321.
-	// If the server encrypted with a user-provided encryption key, when decryption is requested,
-	// the response will include this header to provide data consistency verification information
-	// for the user-provided encryption key.
+	// 加密密钥的 128 位 MD5 摘要（按 RFC 1321 计算）。
 	CopySourceSSECustomerKeyMD5 *string `location:"header" locationName:"x-amz-copy-source-server-side-encryption-customer-key-MD5" type:"string"`
 
-	// The Server-side encryption algorithm used when storing this object in KS3, eg: AES256.
+	// 在 KS3 中存储该对象时使用的服务端加密算法（如 AES256、SM4）。
 	ServerSideEncryption *string `location:"header" locationName:"x-amz-server-side-encryption" type:"string"`
 
-	// Specifies the algorithm to use to when encrypting the object, eg: AES256.
+	// 指定加密对象时使用的算法（如 AES256、SM4）。
 	SSECustomerAlgorithm *string `location:"header" locationName:"x-amz-server-side-encryption-customer-algorithm" type:"string"`
 
-	// Specifies the customer-provided encryption key for KS3 to use in encrypting data.
+	// 指定客户提供的加密密钥，供 KS3 加密数据时使用。
 	SSECustomerKey *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key" type:"string"`
 
-	// Specifies the 128-bit MD5 digest of the encryption key according to RFC 1321.
+	// 加密密钥的 128 位 MD5 摘要（按 RFC 1321 计算）。
 	SSECustomerKeyMD5 *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key-MD5" type:"string"`
 
-	// Progress callback function
+	// 进度回调函数。
 	ProgressFn aws.ProgressFunc `location:"function"`
 }
 
 type CopyFileOutput struct {
+	// 存储桶名称。
 	Bucket *string
 
+	// 对象 Key。
 	Key *string
 
+	// 对象的 ETag。
 	ETag *string
 
+	// 对象的 CRC64 校验值。
 	ChecksumCRC64ECMA *string
 }
 
@@ -206,6 +201,7 @@ func (c *S3) buildUploadFileRequest(ctx context.Context, request *CopyFileInput)
 		ForbidOverwrite:      request.ForbidOverwrite,
 		GrantRead:            request.GrantRead,
 		GrantFullControl:     request.GrantFullControl,
+		GrantWrite:           request.GrantWrite,
 		ServerSideEncryption: request.ServerSideEncryption,
 		SSECustomerAlgorithm: request.SSECustomerAlgorithm,
 		SSECustomerKey:       request.SSECustomerKey,
@@ -437,6 +433,7 @@ func (c *Copier) copyObject() (*CopyFileOutput, error) {
 		ForbidOverwrite:                request.ForbidOverwrite,
 		GrantRead:                      request.GrantRead,
 		GrantFullControl:               request.GrantFullControl,
+		GrantWrite:                     request.GrantWrite,
 		CopySourceIfMatch:              request.CopySourceIfMatch,
 		CopySourceIfNoneMatch:          request.CopySourceIfNoneMatch,
 		CopySourceIfModifiedSince:      request.CopySourceIfModifiedSince,
@@ -667,7 +664,7 @@ func (c *Copier) setError(err error) {
 
 func (c *Copier) getMultipartUploadParts() *CompletedMultipartUpload {
 	partETags := c.copyCheckpoint.PartETagList
-	// 按照PartNumber排序
+	// 按照 PartNumber 排序
 	sort.Sort(CompletedParts(partETags))
 	return &CompletedMultipartUpload{
 		Parts: partETags,
@@ -732,6 +729,7 @@ func (c *Copier) initUploadId() (string, error) {
 		ForbidOverwrite:      request.ForbidOverwrite,
 		GrantRead:            request.GrantRead,
 		GrantFullControl:     request.GrantFullControl,
+		GrantWrite:           request.GrantWrite,
 		ServerSideEncryption: request.ServerSideEncryption,
 		SSECustomerAlgorithm: request.SSECustomerAlgorithm,
 		SSECustomerKey:       request.SSECustomerKey,
@@ -803,33 +801,32 @@ func (c *Copier) isUploadIdValid() bool {
 	return true
 }
 
-// CopyDirInput 目录复制输入参数。
 type CopyDirInput struct {
 	// 源存储桶名称，必填。
 	SourceBucket *string `type:"string" required:"true"`
 
-	// 源对象名称前缀，列举源对象以此开头。默认为""。
-	SourcePrefix *string `type:"string"`
-
 	// 目标存储桶名称，必填。
 	Bucket *string `type:"string" required:"true"`
 
-	// 目标对象名称前缀，目标Key为 Prefix + 源Key去除SourcePrefix后的部分。默认为""。
+	// 源对象 Key 前缀，列举源对象以此开头。默认为""。
+	SourcePrefix *string `type:"string"`
+
+	// 目标对象 Key 前缀，目标 Key 为 Prefix + 源 Key 去除 SourcePrefix 后的部分。默认为""。
 	Prefix *string `type:"string"`
 
-	// 分块大小，默认5MB。
+	// 分块大小，默认 5MB。
 	PartSize *int64 `type:"integer"`
 
-	// 文件并发数，即同时复制的文件数，默认3。
+	// 文件并发数，即同时复制的文件数，默认 3。
 	Jobs *int64 `type:"integer"`
 
-	// 块并发数，即单文件分块复制并发数，默认3。
+	// 块并发数，即单文件分块复制并发数，默认 3。
 	Parallel *int64 `type:"integer"`
 
-	// 目录复制跳过策略，默认Never不跳过。可选值：IfExists/IfSizeEquals/IfNewer/IfNewerAndSizeEquals/IfCrc64Equals。
+	// 目录复制跳过策略，默认 Never 不跳过。可选值：IfExists/IfSizeEquals/IfNewer/IfNewerAndSizeEquals/IfCrc64Equals。
 	SkipRule *string `type:"string"`
 
-	// 是否不记录复制成功文件详情，默认记录。大目录复制时设为true可节省内存。
+	// 是否不记录复制成功文件详情，默认记录。大目录复制时设为 true 可节省内存。
 	IgnoreSuccessFiles *bool `type:"boolean"`
 
 	// 是否启用断点续传，默认不启用。
@@ -838,89 +835,87 @@ type CopyDirInput struct {
 	// 断点续传记录文件的存放目录。
 	CheckpointDir *string `type:"string"`
 
-	// 对象的预设ACL。
+	// 对象的预定义 ACL。
 	ACL *string `location:"header" locationName:"x-amz-acl" type:"string"`
 
-	// 指定请求/响应链上的缓存行为。
+	// 指定请求/响应链路上的缓存行为。
 	CacheControl *string `location:"header" locationName:"Cache-Control" type:"string"`
 
-	// 指定对象的展示信息。
+	// 指定对象的呈现方式（如内联显示或以附件下载）。
 	ContentDisposition *string `location:"header" locationName:"Content-Disposition" type:"string"`
 
 	// 指定已应用于对象的内容编码。
 	ContentEncoding *string `location:"header" locationName:"Content-Encoding" type:"string"`
 
-	// 描述对象数据格式的标准MIME类型。
+	// 描述对象数据格式的标准 MIME 类型。
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// 存储在KS3中的对象元数据。
+	// 存储在 KS3 中的对象元数据。
 	Metadata map[string]*string `location:"headers" locationName:"x-amz-meta-" type:"map"`
 
-	// 指定元数据是复制源对象的还是用请求中提供的元数据替换。
+	// 指定元数据来源：COPY（复制源对象的元数据）或 REPLACE（使用请求中提供的元数据）。
 	MetadataDirective *string `location:"header" locationName:"x-amz-metadata-directive" type:"string"`
 
-	// 对象的存储类型，默认为STANDARD。
+	// 对象的存储类型，默认为 STANDARD。
 	StorageClass *string `location:"header" locationName:"x-amz-storage-class" type:"string"`
 
-	// 指定对象标签。
+	// 指定对象标签，如 TagA=A&TagB=B；Key、Value 需先做 URL 编码，无 "=" 时 Value 视为空字符串。
 	Tagging *string `location:"header" locationName:"x-amz-tagging" type:"string"`
 
-	// 指定目标对象标签的设置方式，默认COPY。
+	// 指定目标对象标签的设置方式，默认 COPY。
 	TaggingDirective *string `location:"header" locationName:"x-amz-tagging-directive" type:"string"`
 
-	// 服务端加密算法，如AES256。
+	// 在 KS3 中存储该对象时使用的服务端加密算法（如 AES256、SM4）。
 	ServerSideEncryption *string `location:"header" locationName:"x-amz-server-side-encryption" type:"string"`
 
-	// 目标对象加密算法。
+	// 指定加密对象时使用的算法（如 AES256、SM4）。
 	SSECustomerAlgorithm *string `location:"header" locationName:"x-amz-server-side-encryption-customer-algorithm" type:"string"`
 
-	// 目标对象加密密钥。
+	// 指定客户提供的加密密钥，供 KS3 加密数据时使用。
 	SSECustomerKey *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key" type:"string"`
 
-	// 目标对象加密密钥的MD5摘要。
+	// 目标对象加密密钥的 128 位 MD5 摘要（按 RFC 1321 计算）。
 	SSECustomerKeyMD5 *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key-MD5" type:"string"`
 
-	// 源对象解密算法。
+	// 指定解密源对象时使用的算法（如 AES256）。
 	CopySourceSSECustomerAlgorithm *string `location:"header" locationName:"x-amz-copy-source-server-side-encryption-customer-algorithm" type:"string"`
 
-	// 源对象解密密钥。
+	// 经 base64 编码的 KS3 解密密钥，须与创建源对象时使用的密钥相同。
 	CopySourceSSECustomerKey *string `location:"header" locationName:"x-amz-copy-source-server-side-encryption-customer-key" type:"string"`
 
-	// 源对象解密密钥的MD5摘要。
+	// 源对象解密密钥的 128 位 MD5 摘要（按 RFC 1321 计算）。
 	CopySourceSSECustomerKeyMD5 *string `location:"header" locationName:"x-amz-copy-source-server-side-encryption-customer-key-MD5" type:"string"`
 
 	// 目录复制进度回调，每次文件完成时调用。
 	ProgressFn DirProgressFunc `location:"function"`
 }
 
-// CopyDir 复制KS3目录。
+// CopyDir 复制 KS3 目录。
 func (c *S3) CopyDir(request *CopyDirInput) (*DirResult, error) {
 	return c.CopyDirWithContext(context.Background(), request)
 }
 
-// CopyDirWithContext 复制KS3目录，支持上下文取消。
 func (c *S3) CopyDirWithContext(ctx context.Context, request *CopyDirInput) (*DirResult, error) {
 	return newDirCopier(c, ctx, request).copyDir()
 }
 
-// CopyDirAcrossRegion 跨区域复制KS3目录。
+// CopyDirAcrossRegion 跨区域复制 KS3 目录。
 func (c *S3) CopyDirAcrossRegion(request *CopyDirInput, dstClient *S3) (*DirResult, error) {
 	return c.CopyDirAcrossRegionWithContext(context.Background(), request, dstClient)
 }
 
-// CopyDirAcrossRegionWithContext 跨区域复制KS3目录，支持上下文取消。
 func (c *S3) CopyDirAcrossRegionWithContext(ctx context.Context, request *CopyDirInput, dstClient *S3) (*DirResult, error) {
 	return newDirCopier(c, ctx, request, dstClient).copyDir()
 }
 
 // DirCopier 目录复制实现。
 type DirCopier struct {
-	srcClient   *S3           // 源端KS3客户端。
-	dstClient   *S3           // 目标端KS3客户端，跨区域时使用。
+	srcClient   *S3             // 源端 KS3 客户端。
+	dstClient   *S3             // 目标端 KS3 客户端，跨区域时使用。
 	context     context.Context // 上下文，用于取消。
-	request     *CopyDirInput // 复制输入参数。
-	producerErr error         // 生产者错误。
-	done        chan struct{} // 生产者完成信号。
+	request     *CopyDirInput   // 复制输入参数。
+	producerErr error           // 生产者错误。
+	done        chan struct{}   // 生产者完成信号。
 
 	*TransferManager
 }
@@ -1044,7 +1039,7 @@ func (d *DirCopier) listSourceObjects(fileCh chan<- dirFileInfo) error {
 			if strings.HasSuffix(srcKey, "/") {
 				continue
 			}
-			// 计算目标Key
+			// 计算目标 Key
 			dstKey := srcKey
 			if sourcePrefix != "" && strings.HasPrefix(srcKey, sourcePrefix) {
 				dstKey = keyPrefix + srcKey[len(sourcePrefix):]
@@ -1137,7 +1132,7 @@ func (d *DirCopier) shouldSkipCopy(fi dirFileInfo) bool {
 		return false
 	}
 
-	// Head目标对象判断是否已存在
+	// Head 目标对象判断是否已存在
 	dstClient := d.srcClient
 	if d.dstClient != nil {
 		dstClient = d.dstClient
@@ -1167,7 +1162,7 @@ func (d *DirCopier) shouldSkipCopy(fi dirFileInfo) bool {
 		if dstCrc == "" {
 			return false
 		}
-		// Head源对象取CRC64
+		// Head 源对象取 CRC64
 		srcResp, srcErr := d.srcClient.HeadObjectWithContext(d.context, &HeadObjectInput{
 			Bucket: d.request.SourceBucket,
 			Key:    aws.String(fi.objectKey),

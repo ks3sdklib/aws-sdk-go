@@ -1013,7 +1013,7 @@ func (s *Ks3utilCommandSuite) TestRequesterQos(c *C) {
 				{
 					UserType: aws.String("User"),
 					Krn:      aws.String("12345678/user1"),
-					Quotas: []*s3.BucketQosQuota{
+					Quotas: []*s3.RequesterQosQuota{
 						{
 							StorageMedium:                   aws.String(s3.StorageMediumNormal),
 							ExtranetUploadBandwidth:         aws.Long(1),
@@ -1030,7 +1030,7 @@ func (s *Ks3utilCommandSuite) TestRequesterQos(c *C) {
 				{
 					UserType: aws.String("Role"),
 					Krn:      aws.String("12345678/role1"),
-					Quotas: []*s3.BucketQosQuota{
+					Quotas: []*s3.RequesterQosQuota{
 						{
 							StorageMedium:                   aws.String(s3.StorageMediumNormal),
 							ExtranetUploadBandwidth:         aws.Long(1),
@@ -1222,7 +1222,6 @@ func (s *Ks3utilCommandSuite) TestBucketVpcAccessBlock(c *C) {
 }
 
 func (s *Ks3utilCommandSuite) TestBucketQuota(c *C) {
-	c.Skip("Skip TestBucketQuota")
 	// 设置桶配额
 	_, err := client.PutBucketQuota(&s3.PutBucketQuotaInput{
 		Bucket: aws.String(bucket),
@@ -1572,7 +1571,6 @@ func (s *Ks3utilCommandSuite) TestBucketArchiveDirectRead(c *C) {
 }
 
 func (s *Ks3utilCommandSuite) TestBucketHttp2(c *C) {
-	c.Skip("Skip TestBucketHttp2")
 	// 开启HTTP/2
 	_, err := client.PutBucketHttp2(&s3.PutBucketHttp2Input{
 		Bucket: aws.String(bucket),

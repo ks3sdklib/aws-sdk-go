@@ -8,7 +8,7 @@ type PutBucketQosInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 桶流控配置的容器。
+	// 桶流控配置。
 	BucketQosConfiguration *BucketQosConfiguration `locationName:"BucketQosConfiguration" type:"structure" required:"true"`
 
 	// 扩展请求头，用于设置其它字段未覆盖的请求头。
@@ -33,50 +33,48 @@ type BucketQosConfiguration struct {
 }
 
 type BucketQosQuota struct {
-	// 指定需要进行流控的存储介质类型，取值 Extreme/Normal（默认）。
-	// Extreme：SSD 存储介质；Normal（默认）：HDD 存储介质。
+	// 指定需要进行流控的存储介质类型：Extreme 表示 SSD 存储介质，Normal（默认）表示 HDD 存储介质。
 	StorageMedium *string `locationName:"StorageMedium" type:"string"`
 
-	// 外网上传带宽，单位 Gbps，值必须是正整数。
+	// 外网上传带宽，单位：Gbps，值必须是正整数。
 	ExtranetUploadBandwidth *int64 `locationName:"ExtranetUploadBandwidth" type:"integer"`
 
-	// 内网上传带宽，单位 Gbps，值必须是正整数。
+	// 内网上传带宽，单位：Gbps，值必须是正整数。
 	IntranetUploadBandwidth *int64 `locationName:"IntranetUploadBandwidth" type:"integer"`
 
-	// 外网下载带宽，单位 Gbps，值必须是正整数。
+	// 外网下载带宽，单位：Gbps，值必须是正整数。
 	ExtranetDownloadBandwidth *int64 `locationName:"ExtranetDownloadBandwidth" type:"integer"`
 
-	// 内网下载带宽，单位 Gbps，值必须是正整数。
+	// 内网下载带宽，单位：Gbps，值必须是正整数。
 	IntranetDownloadBandwidth *int64 `locationName:"IntranetDownloadBandwidth" type:"integer"`
 
-	// 预留的外网上传带宽，单位 Gbps，值必须是正整数。
+	// 预留的外网上传带宽，单位：Gbps，值必须是正整数。
 	OccupyExtranetUploadBandwidth *int64 `locationName:"OccupyExtranetUploadBandwidth" type:"integer"`
 
-	// 预留的内网上传带宽，单位 Gbps，值必须是正整数。
+	// 预留的内网上传带宽，单位：Gbps，值必须是正整数。
 	OccupyIntranetUploadBandwidth *int64 `locationName:"OccupyIntranetUploadBandwidth" type:"integer"`
 
-	// 预留的外网下载带宽，单位 Gbps，值必须是正整数。
+	// 预留的外网下载带宽，单位：Gbps，值必须是正整数。
 	OccupyExtranetDownloadBandwidth *int64 `locationName:"OccupyExtranetDownloadBandwidth" type:"integer"`
 
-	// 预留的内网下载带宽，单位 Gbps，值必须是正整数。
+	// 预留的内网下载带宽，单位：Gbps，值必须是正整数。
 	OccupyIntranetDownloadBandwidth *int64 `locationName:"OccupyIntranetDownloadBandwidth" type:"integer"`
 
-	// 外网上行+下行总带宽，单位 Gbps，值必须是正整数。
+	// 外网上行+下行总带宽，单位：Gbps，值必须是正整数。
 	ExtranetTotalBandwidth *int64 `locationName:"ExtranetTotalBandwidth" type:"integer"`
 
-	// 内网上行+下行总带宽，单位 Gbps，值必须是正整数。
+	// 内网上行+下行总带宽，单位：Gbps，值必须是正整数。
 	IntranetTotalBandwidth *int64 `locationName:"IntranetTotalBandwidth" type:"integer"`
 }
 
 type PutBucketQosOutput struct {
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutBucketQosRequest 设置桶流控配置操作的请求。
 func (c *S3) PutBucketQosRequest(input *PutBucketQosInput) (req *aws.Request, output *PutBucketQosOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketQos",
@@ -120,13 +118,13 @@ type GetBucketQosInput struct {
 }
 
 type GetBucketQosOutput struct {
-	// 桶流控配置的容器。
+	// 桶流控配置。
 	BucketQosConfiguration *BucketQosConfiguration `locationName:"BucketQosConfiguration" type:"structure"`
 
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetBucketQosOutput `json:"-" xml:"-"`
@@ -136,7 +134,6 @@ type metadataGetBucketQosOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"BucketQosConfiguration"`
 }
 
-// GetBucketQosRequest 获取桶流控配置操作的请求。
 func (c *S3) GetBucketQosRequest(input *GetBucketQosInput) (req *aws.Request, output *GetBucketQosOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketQos",
@@ -163,57 +160,6 @@ func (c *S3) GetBucketQos(input *GetBucketQosInput) (*GetBucketQosOutput, error)
 
 func (c *S3) GetBucketQosWithContext(ctx aws.Context, input *GetBucketQosInput) (*GetBucketQosOutput, error) {
 	req, out := c.GetBucketQosRequest(input)
-	req.SetContext(ctx)
-	err := req.Send()
-	return out, err
-}
-
-type DeleteBucketQosInput struct {
-	// 存储桶名称。
-	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
-
-	// 扩展请求头，用于设置其它字段未覆盖的请求头。
-	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
-
-	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
-	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
-}
-
-type DeleteBucketQosOutput struct {
-	// http响应头。
-	Metadata map[string]*string `location:"headers" type:"map"`
-
-	// http响应状态码。
-	StatusCode *int64 `location:"statusCode" type:"integer"`
-}
-
-// DeleteBucketQosRequest 删除桶流控配置操作的请求。
-func (c *S3) DeleteBucketQosRequest(input *DeleteBucketQosInput) (req *aws.Request, output *DeleteBucketQosOutput) {
-	op := &aws.Operation{
-		Name:       "DeleteBucketQos",
-		HTTPMethod: "DELETE",
-		HTTPPath:   "/{Bucket}?bucketqos",
-	}
-
-	if input == nil {
-		input = &DeleteBucketQosInput{}
-	}
-
-	req = c.newRequest(op, input, output)
-	output = &DeleteBucketQosOutput{}
-	req.Data = output
-	return
-}
-
-// DeleteBucketQos 删除桶流控配置。
-func (c *S3) DeleteBucketQos(input *DeleteBucketQosInput) (*DeleteBucketQosOutput, error) {
-	req, out := c.DeleteBucketQosRequest(input)
-	err := req.Send()
-	return out, err
-}
-
-func (c *S3) DeleteBucketQosWithContext(ctx aws.Context, input *DeleteBucketQosInput) (*DeleteBucketQosOutput, error) {
-	req, out := c.DeleteBucketQosRequest(input)
 	req.SetContext(ctx)
 	err := req.Send()
 	return out, err
@@ -246,10 +192,10 @@ type ListBucketQosOutput struct {
 	// 本次返回结果是否被截断。
 	IsTruncated *bool `locationName:"IsTruncated" type:"boolean"`
 
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
@@ -262,34 +208,33 @@ type BucketQosTotalBandwidthSummary struct {
 }
 
 type AccountBandwidthLimit struct {
-	// 账号级别内网下载带宽限速值，单位 Gbps。
+	// 账号级别内网下载带宽限速值，单位：Gbps。
 	IntranetDownloadBandwidth *int64 `locationName:"IntranetDownloadBandwidth" type:"integer"`
 
-	// 账号级别内网上传带宽限速值，单位 Gbps。
+	// 账号级别内网上传带宽限速值，单位：Gbps。
 	IntranetUploadBandwidth *int64 `locationName:"IntranetUploadBandwidth" type:"integer"`
 
-	// 账号级别外网下载带宽限速值，单位 Gbps。
+	// 账号级别外网下载带宽限速值，单位：Gbps。
 	ExtranetDownloadBandwidth *int64 `locationName:"ExtranetDownloadBandwidth" type:"integer"`
 
-	// 账号级别外网上传带宽限速值，单位 Gbps。
+	// 账号级别外网上传带宽限速值，单位：Gbps。
 	ExtranetUploadBandwidth *int64 `locationName:"ExtranetUploadBandwidth" type:"integer"`
 }
 
 type OccupyBandwidth struct {
-	// 预留内网下载带宽，单位 Gbps。
+	// 预留内网下载带宽，单位：Gbps。
 	OccupyIntranetDownloadBandwidth *int64 `locationName:"OccupyIntranetDownloadBandwidth" type:"integer"`
 
-	// 预留内网上传带宽，单位 Gbps。
+	// 预留内网上传带宽，单位：Gbps。
 	OccupyIntranetUploadBandwidth *int64 `locationName:"OccupyIntranetUploadBandwidth" type:"integer"`
 
-	// 预留外网下载带宽，单位 Gbps。
+	// 预留外网下载带宽，单位：Gbps。
 	OccupyExtranetDownloadBandwidth *int64 `locationName:"OccupyExtranetDownloadBandwidth" type:"integer"`
 
-	// 预留外网上传带宽，单位 Gbps。
+	// 预留外网上传带宽，单位：Gbps。
 	OccupyExtranetUploadBandwidth *int64 `locationName:"OccupyExtranetUploadBandwidth" type:"integer"`
 }
 
-// ListBucketQosRequest 列举桶流控配置操作的请求。
 func (c *S3) ListBucketQosRequest(input *ListBucketQosInput) (req *aws.Request, output *ListBucketQosOutput) {
 	op := &aws.Operation{
 		Name:       "ListBucketQos",
@@ -316,6 +261,56 @@ func (c *S3) ListBucketQos(input *ListBucketQosInput) (*ListBucketQosOutput, err
 
 func (c *S3) ListBucketQosWithContext(ctx aws.Context, input *ListBucketQosInput) (*ListBucketQosOutput, error) {
 	req, out := c.ListBucketQosRequest(input)
+	req.SetContext(ctx)
+	err := req.Send()
+	return out, err
+}
+
+type DeleteBucketQosInput struct {
+	// 存储桶名称。
+	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
+
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
+	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
+
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
+	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
+}
+
+type DeleteBucketQosOutput struct {
+	// HTTP 响应头。
+	Metadata map[string]*string `location:"headers" type:"map"`
+
+	// HTTP 响应状态码。
+	StatusCode *int64 `location:"statusCode" type:"integer"`
+}
+
+func (c *S3) DeleteBucketQosRequest(input *DeleteBucketQosInput) (req *aws.Request, output *DeleteBucketQosOutput) {
+	op := &aws.Operation{
+		Name:       "DeleteBucketQos",
+		HTTPMethod: "DELETE",
+		HTTPPath:   "/{Bucket}?bucketqos",
+	}
+
+	if input == nil {
+		input = &DeleteBucketQosInput{}
+	}
+
+	req = c.newRequest(op, input, output)
+	output = &DeleteBucketQosOutput{}
+	req.Data = output
+	return
+}
+
+// DeleteBucketQos 删除桶流控配置。
+func (c *S3) DeleteBucketQos(input *DeleteBucketQosInput) (*DeleteBucketQosOutput, error) {
+	req, out := c.DeleteBucketQosRequest(input)
+	err := req.Send()
+	return out, err
+}
+
+func (c *S3) DeleteBucketQosWithContext(ctx aws.Context, input *DeleteBucketQosInput) (*DeleteBucketQosOutput, error) {
+	req, out := c.DeleteBucketQosRequest(input)
 	req.SetContext(ctx)
 	err := req.Send()
 	return out, err

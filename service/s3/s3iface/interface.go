@@ -1,11 +1,9 @@
-// Package s3iface provides an interface for the Amazon Simple Storage Service.
 package s3iface
 
 import (
 	"github.com/ks3sdklib/aws-sdk-go/service/s3"
 )
 
-// S3API is the interface type for s3.S3.
 type S3API interface {
 	AbortMultipartUpload(*s3.AbortMultipartUploadInput) (*s3.AbortMultipartUploadOutput, error)
 
@@ -18,6 +16,8 @@ type S3API interface {
 	CompleteBucketWorm(*s3.CompleteBucketWormInput) (*s3.CompleteBucketWormOutput, error)
 
 	CopyObject(*s3.CopyObjectInput) (*s3.CopyObjectOutput, error)
+
+	FetchObject(*s3.FetchObjectInput) (*s3.FetchObjectOutput, error)
 
 	CreateBucket(*s3.CreateBucketInput) (*s3.CreateBucketOutput, error)
 
@@ -32,6 +32,8 @@ type S3API interface {
 	DeleteBucketCORS(*s3.DeleteBucketCORSInput) (*s3.DeleteBucketCORSOutput, error)
 
 	DeleteBucketLifecycle(*s3.DeleteBucketLifecycleInput) (*s3.DeleteBucketLifecycleOutput, error)
+
+	DeleteBucketMirror(*s3.DeleteBucketMirrorInput) (*s3.DeleteBucketMirrorOutput, error)
 
 	DeleteBucketNotification(*s3.DeleteBucketNotificationInput) (*s3.DeleteBucketNotificationOutput, error)
 
@@ -65,6 +67,8 @@ type S3API interface {
 
 	DeleteObject(*s3.DeleteObjectInput) (*s3.DeleteObjectOutput, error)
 
+	DeleteObjectTagging(*s3.DeleteObjectTaggingInput) (*s3.DeleteObjectTaggingOutput, error)
+
 	DeleteObjects(*s3.DeleteObjectsInput) (*s3.DeleteObjectsOutput, error)
 
 	DeleteJob(*s3.DeleteJobInput) (*s3.DeleteJobOutput, error)
@@ -84,6 +88,8 @@ type S3API interface {
 	GetBucketLocation(*s3.GetBucketLocationInput) (*s3.GetBucketLocationOutput, error)
 
 	GetBucketLogging(*s3.GetBucketLoggingInput) (*s3.GetBucketLoggingOutput, error)
+
+	GetBucketMirror(*s3.GetBucketMirrorInput) (*s3.GetBucketMirrorOutput, error)
 
 	GetBucketNotification(*s3.GetBucketNotificationInput) (*s3.GetBucketNotificationOutput, error)
 
@@ -135,6 +141,8 @@ type S3API interface {
 
 	GetObjectACL(*s3.GetObjectACLInput) (*s3.GetObjectACLOutput, error)
 
+	GetObjectTagging(*s3.GetObjectTaggingInput) (*s3.GetObjectTaggingOutput, error)
+
 	InitiateBucketWorm(*s3.InitiateBucketWormInput) (*s3.InitiateBucketWormOutput, error)
 
 	HeadBucket(*s3.HeadBucketInput) (*s3.HeadBucketOutput, error)
@@ -168,6 +176,8 @@ type S3API interface {
 	PutBucketAccessMonitor(*s3.PutBucketAccessMonitorInput) (*s3.PutBucketAccessMonitorOutput, error)
 
 	PutBucketLogging(*s3.PutBucketLoggingInput) (*s3.PutBucketLoggingOutput, error)
+
+	PutBucketMirror(*s3.PutBucketMirrorInput) (*s3.PutBucketMirrorOutput, error)
 
 	PutBucketNotification(*s3.PutBucketNotificationInput) (*s3.PutBucketNotificationOutput, error)
 
@@ -214,6 +224,8 @@ type S3API interface {
 	PutObjectMigration(*s3.PutObjectMigrationInput) (*s3.PutObjectMigrationOutput, error)
 
 	PutObjectACL(*s3.PutObjectACLInput) (*s3.PutObjectACLOutput, error)
+
+	PutObjectTagging(*s3.PutObjectTaggingInput) (*s3.PutObjectTaggingOutput, error)
 
 	PutObjectDataRedundancyTransition(*s3.PutObjectDataRedundancyTransitionInput) (*s3.PutObjectDataRedundancyTransitionOutput, error)
 

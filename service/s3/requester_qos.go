@@ -8,7 +8,7 @@ type PutRequesterQosInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 请求者流控配置的容器。
+	// 请求者流控配置。
 	RequesterQosConfiguration *RequesterQosConfiguration `locationName:"RequesterQosConfiguration" type:"structure" required:"true"`
 
 	// 扩展请求头，用于设置其它字段未覆盖的请求头。
@@ -40,6 +40,36 @@ type RequesterQosTotalBandwidthSummary struct {
 	RequesterOccupyBandwidth *OccupyBandwidth `locationName:"RequesterOccupyBandwidth" type:"structure"`
 }
 
+// RequesterQosQuota 请求者流控的带宽配额。总带宽限速仅桶流控支持，故不含总带宽字段。
+type RequesterQosQuota struct {
+	// 存储介质类型，取值 Extreme（SSD）/Normal（默认，HDD）。
+	StorageMedium *string `locationName:"StorageMedium" type:"string"`
+
+	// 外网上传带宽，单位：Gbps，值必须是正整数。
+	ExtranetUploadBandwidth *int64 `locationName:"ExtranetUploadBandwidth" type:"integer"`
+
+	// 内网上传带宽，单位：Gbps，值必须是正整数。
+	IntranetUploadBandwidth *int64 `locationName:"IntranetUploadBandwidth" type:"integer"`
+
+	// 外网下载带宽，单位：Gbps，值必须是正整数。
+	ExtranetDownloadBandwidth *int64 `locationName:"ExtranetDownloadBandwidth" type:"integer"`
+
+	// 内网下载带宽，单位：Gbps，值必须是正整数。
+	IntranetDownloadBandwidth *int64 `locationName:"IntranetDownloadBandwidth" type:"integer"`
+
+	// 预留的外网上传带宽，单位：Gbps，值必须是正整数。
+	OccupyExtranetUploadBandwidth *int64 `locationName:"OccupyExtranetUploadBandwidth" type:"integer"`
+
+	// 预留的内网上传带宽，单位：Gbps，值必须是正整数。
+	OccupyIntranetUploadBandwidth *int64 `locationName:"OccupyIntranetUploadBandwidth" type:"integer"`
+
+	// 预留的外网下载带宽，单位：Gbps，值必须是正整数。
+	OccupyExtranetDownloadBandwidth *int64 `locationName:"OccupyExtranetDownloadBandwidth" type:"integer"`
+
+	// 预留的内网下载带宽，单位：Gbps，值必须是正整数。
+	OccupyIntranetDownloadBandwidth *int64 `locationName:"OccupyIntranetDownloadBandwidth" type:"integer"`
+}
+
 type RequesterQosRule struct {
 	// 需要进行流控的账号类型，取值 User/Role。
 	UserType *string `locationName:"UserType" type:"string" required:"true"`
@@ -48,18 +78,17 @@ type RequesterQosRule struct {
 	Krn *string `locationName:"Krn" type:"string" required:"true"`
 
 	// 设置访问账号的流控配额。
-	Quotas []*BucketQosQuota `locationName:"Quota" type:"list" flattened:"true" required:"true"`
+	Quotas []*RequesterQosQuota `locationName:"Quota" type:"list" flattened:"true" required:"true"`
 }
 
 type PutRequesterQosOutput struct {
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutRequesterQosRequest 设置请求者流控配置操作的请求。
 func (c *S3) PutRequesterQosRequest(input *PutRequesterQosInput) (req *aws.Request, output *PutRequesterQosOutput) {
 	op := &aws.Operation{
 		Name:       "PutRequesterQos",
@@ -106,13 +135,13 @@ type GetRequesterQosInput struct {
 }
 
 type GetRequesterQosOutput struct {
-	// 请求者流控配置的容器。
+	// 请求者流控配置。
 	RequesterQosConfiguration *RequesterQosConfiguration `locationName:"RequesterQosConfiguration" type:"structure"`
 
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetRequesterQosOutput `json:"-" xml:"-"`
@@ -122,7 +151,6 @@ type metadataGetRequesterQosOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"RequesterQosConfiguration"`
 }
 
-// GetRequesterQosRequest 获取请求者流控配置操作的请求。
 func (c *S3) GetRequesterQosRequest(input *GetRequesterQosInput) (req *aws.Request, output *GetRequesterQosOutput) {
 	op := &aws.Operation{
 		Name:       "GetRequesterQos",
@@ -166,14 +194,13 @@ type DeleteRequesterQosInput struct {
 }
 
 type DeleteRequesterQosOutput struct {
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// DeleteRequesterQosRequest 删除请求者流控配置操作的请求。
 func (c *S3) DeleteRequesterQosRequest(input *DeleteRequesterQosInput) (req *aws.Request, output *DeleteRequesterQosOutput) {
 	op := &aws.Operation{
 		Name:       "DeleteRequesterQos",

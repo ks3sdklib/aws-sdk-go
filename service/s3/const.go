@@ -1,6 +1,6 @@
 package s3
 
-// HTTP headers
+// HTTP 请求头
 const (
 	HTTPHeaderAcceptEncoding            string = "Accept-Encoding"
 	HTTPHeaderAuthorization                    = "Authorization"
@@ -26,14 +26,14 @@ const (
 	HTTPHeaderAmzBucketVisitType               = "X-Amz-Bucket-Visit-Type"
 )
 
-// ACL
+// 访问控制列表
 const (
 	ACLPrivate         string = "private"
 	ACLPublicRead      string = "public-read"
 	ACLPublicReadWrite string = "public-read-write"
 )
 
-// StorageClass
+// 存储类型
 const (
 	StorageClassExtremePL3      string = "EXTREME_PL3"
 	StorageClassExtremePL2      string = "EXTREME_PL2"
@@ -46,7 +46,7 @@ const (
 	StorageClassDeepColdArchive string = "DEEP_COLD_ARCHIVE"
 )
 
-// BucketType
+// 桶类型
 const (
 	BucketTypeExtremePL3      string = "EXTREME_PL3"
 	BucketTypeExtremePL2      string = "EXTREME_PL2"
@@ -110,7 +110,7 @@ const (
 	PublicNetworkBlockTypeExcludeConsole       string = "ExcludeConsole"
 )
 
-// RestoreTier - Restore request tier options
+// RestoreTier - 解冻请求的优先级选项
 const (
 	RestoreTierExpedited string = "Expedited"
 	RestoreTierStandard  string = "Standard"

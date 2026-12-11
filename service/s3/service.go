@@ -8,18 +8,18 @@ import (
 	"strings"
 )
 
-// S3 is a client for Amazon S3.
+// S3 客户端。
 type S3 struct {
 	*aws.Service
 }
 
-// Used for custom service initialization logic
+// 用于自定义服务初始化逻辑。
 var initService func(*aws.Service)
 
-// Used for custom request initialization logic
+// 用于自定义请求初始化逻辑。
 var initRequest func(*aws.Request)
 
-// New returns a new S3 client.
+// New 返回一个新的 S3 客户端。
 func New(config *aws.Config) *S3 {
 	service := &aws.Service{
 		Config:      aws.DefaultConfig.Merge(config),
@@ -28,7 +28,6 @@ func New(config *aws.Config) *S3 {
 	}
 	service.Initialize()
 
-	// Handlers
 	if service.Config.SignerVersion == "V4" || service.Config.SignerVersion == "V4_UNSIGNED_PAYLOAD_SIGNER" {
 		service.Handlers.Sign.PushBack(v4.Sign)
 	} else {
@@ -40,7 +39,6 @@ func New(config *aws.Config) *S3 {
 	service.Handlers.UnmarshalMeta.PushBack(body.UnmarshalMeta)
 	service.Handlers.UnmarshalError.PushBack(body.UnmarshalError)
 
-	// Run custom service initialization if present
 	if initService != nil {
 		initService(service)
 	}
@@ -48,8 +46,6 @@ func New(config *aws.Config) *S3 {
 	return &S3{service}
 }
 
-// newRequest creates a new request for a S3 operation and runs any
-// custom request initialization.
 func (c *S3) newRequest(op *aws.Operation, params, data interface{}) *aws.Request {
 	r := aws.NewRequest(c.Service, op, params, data)
 	if r.Config.DomainMode {
@@ -60,7 +56,7 @@ func (c *S3) newRequest(op *aws.Operation, params, data interface{}) *aws.Reques
 	} else {
 		updateHostWithBucket(r)
 	}
-	// Run custom request initialization if present
+	// 存在自定义请求初始化逻辑时执行。
 	if initRequest != nil {
 		initRequest(r)
 	}

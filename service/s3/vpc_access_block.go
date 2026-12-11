@@ -6,13 +6,13 @@ import (
 )
 
 type PutVpcAccessBlockInput struct {
-	// Vpc access block configuration container.
+	// VPC 访问控制配置。
 	VpcAccessBlockConfiguration *VpcAccessBlockConfiguration `locationName:"VpcAccessBlockConfiguration" type:"structure" required:"true"`
 
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutVpcAccessBlockInput `json:"-" xml:"-"`
@@ -25,49 +25,48 @@ type metadataPutVpcAccessBlockInput struct {
 }
 
 type VpcAccessBlockConfiguration struct {
-	// Set up VPC to access the KS3 public Region rules container.
+	// VPC 访问控制规则列表。
 	Rules []*VpcAccessBlockRule `locationName:"Rule" type:"list" flattened:"true" required:"true"`
 }
 
 type VpcAccessBlockRule struct {
-	// The unique identifier of a Rule. The ID cannot be repeated in a rule.
+	// 规则的唯一标识，规则 ID 不可重复。
 	RuleID *string `locationName:"RuleID" type:"string" required:"true"`
 
-	// Region to which the VPC belongs.
+	// VPC 所属地域。
 	Region *string `locationName:"Region" type:"string" required:"true"`
 
-	// Set the VPC ID of the container.
+	// VPC 信息，包含不允许访问该地域资源的 VPC ID 列表。
 	VPC *VPC `locationName:"VPC" type:"structure"`
 
-	// Set the bucket's container.
+	// 存储桶访问配置，包含允许访问的存储桶名称列表。
 	BucketAllowAccess *BucketAllowAccess `locationName:"BucketAllowAccess" type:"structure"`
 
-	// Whether to enable this rule.
+	// 是否启用该规则。
 	Status *string `locationName:"Status" type:"string" required:"true"`
 
-	// Creation time.
+	// 创建时间。
 	CreationDate *time.Time `locationName:"CreationDate" type:"timestamp" timestampFormat:"iso8601"`
 }
 
 type VPC struct {
-	// List of VPC IDs that are not allowed to access resources in this Region.
+	// 不允许访问该地域资源的 VPC ID 列表。
 	IDs []string `locationName:"ID" type:"list" flattened:"true"`
 }
 
 type BucketAllowAccess struct {
-	// List of Bucket names that are allowed to be accessed.
+	// 允许访问的存储桶名称列表。
 	Names []string `locationName:"Name" type:"list" flattened:"true"`
 }
 
 type PutVpcAccessBlockOutput struct {
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutVpcAccessBlockRequest generates a request for the PutVpcAccessBlock operation.
 func (c *S3) PutVpcAccessBlockRequest(input *PutVpcAccessBlockInput) (req *aws.Request, output *PutVpcAccessBlockOutput) {
 	op := &aws.Operation{
 		Name:       "PutVpcAccessBlock",
@@ -86,7 +85,7 @@ func (c *S3) PutVpcAccessBlockRequest(input *PutVpcAccessBlockInput) (req *aws.R
 	return
 }
 
-// PutVpcAccessBlock sets vpc access block configuration.
+// PutVpcAccessBlock 设置 VPC 访问控制配置。
 func (c *S3) PutVpcAccessBlock(input *PutVpcAccessBlockInput) (*PutVpcAccessBlockOutput, error) {
 	req, out := c.PutVpcAccessBlockRequest(input)
 	err := req.Send()
@@ -101,21 +100,21 @@ func (c *S3) PutVpcAccessBlockWithContext(ctx aws.Context, input *PutVpcAccessBl
 }
 
 type GetVpcAccessBlockInput struct {
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type GetVpcAccessBlockOutput struct {
-	// Vpc access block configuration container.
+	// VPC 访问控制配置。
 	VpcAccessBlockConfiguration *VpcAccessBlockConfiguration `locationName:"VpcAccessBlockConfiguration" type:"structure"`
 
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetVpcAccessBlockOutput `json:"-" xml:"-"`
@@ -125,7 +124,6 @@ type metadataGetVpcAccessBlockOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"VpcAccessBlockConfiguration"`
 }
 
-// GetVpcAccessBlockRequest generates a request for the GetVpcAccessBlock operation.
 func (c *S3) GetVpcAccessBlockRequest(input *GetVpcAccessBlockInput) (req *aws.Request, output *GetVpcAccessBlockOutput) {
 	op := &aws.Operation{
 		Name:       "GetVpcAccessBlock",
@@ -143,7 +141,7 @@ func (c *S3) GetVpcAccessBlockRequest(input *GetVpcAccessBlockInput) (req *aws.R
 	return
 }
 
-// GetVpcAccessBlock gets vpc access block configuration.
+// GetVpcAccessBlock 获取 VPC 访问控制配置。
 func (c *S3) GetVpcAccessBlock(input *GetVpcAccessBlockInput) (*GetVpcAccessBlockOutput, error) {
 	req, out := c.GetVpcAccessBlockRequest(input)
 	err := req.Send()
@@ -158,22 +156,21 @@ func (c *S3) GetVpcAccessBlockWithContext(ctx aws.Context, input *GetVpcAccessBl
 }
 
 type DeleteVpcAccessBlockInput struct {
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type DeleteVpcAccessBlockOutput struct {
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// DeleteVpcAccessBlockRequest generates a request for the DeleteVpcAccessBlock operation.
 func (c *S3) DeleteVpcAccessBlockRequest(input *DeleteVpcAccessBlockInput) (req *aws.Request, output *DeleteVpcAccessBlockOutput) {
 	op := &aws.Operation{
 		Name:       "DeleteVpcAccessBlock",
@@ -191,7 +188,7 @@ func (c *S3) DeleteVpcAccessBlockRequest(input *DeleteVpcAccessBlockInput) (req 
 	return
 }
 
-// DeleteVpcAccessBlock deletes vpc access block configuration.
+// DeleteVpcAccessBlock 删除 VPC 访问控制配置。
 func (c *S3) DeleteVpcAccessBlock(input *DeleteVpcAccessBlockInput) (*DeleteVpcAccessBlockOutput, error) {
 	req, out := c.DeleteVpcAccessBlockRequest(input)
 	err := req.Send()

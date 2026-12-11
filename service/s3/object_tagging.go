@@ -11,7 +11,7 @@ type PutObjectTaggingInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 对象的Key。
+	// 对象 Key。
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
 	// 标签配置。
@@ -34,10 +34,10 @@ type metadataPutObjectTaggingInput struct {
 }
 
 type Tag struct {
-	// 标签键，最大128字节。
+	// 标签键，最大 128 字节。
 	Key *string `type:"string" required:"true"`
 
-	// 标签值，最大256字节。
+	// 标签值，最大 256 字节。
 	Value *string `type:"string"`
 
 	metadataTag `json:"-" xml:"-"`
@@ -80,20 +80,19 @@ type metadataTagging struct {
 }
 
 type PutObjectTaggingOutput struct {
-	metadataPutObjectTaggingOutput `json:"-" xml:"-"`
-
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataPutObjectTaggingOutput `json:"-" xml:"-"`
 }
 
 type metadataPutObjectTaggingOutput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// PutObjectTaggingRequest 设置对象标签操作的请求。
 func (c *S3) PutObjectTaggingRequest(input *PutObjectTaggingInput) (req *aws.Request, output *PutObjectTaggingOutput) {
 	op := &aws.Operation{
 		Name:       "PutObjectTagging",
@@ -129,7 +128,7 @@ type GetObjectTaggingInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 对象的Key。
+	// 对象 Key。
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
 	// 请求的内容类型。
@@ -152,20 +151,19 @@ type GetObjectTaggingOutput struct {
 	// 标签配置。
 	Tagging *Tagging `locationName:"Tagging" type:"structure"`
 
-	metadataGetObjectTaggingOutput `json:"-" xml:"-"`
-
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataGetObjectTaggingOutput `json:"-" xml:"-"`
 }
 
 type metadataGetObjectTaggingOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"Tagging"`
 }
 
-// GetObjectTaggingRequest 获取对象标签操作的请求。
 func (c *S3) GetObjectTaggingRequest(input *GetObjectTaggingInput) (req *aws.Request, output *GetObjectTaggingOutput) {
 	op := &aws.Operation{
 		Name:       "GetObjectTagging",
@@ -201,7 +199,7 @@ type DeleteObjectTaggingInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 对象的Key。
+	// 对象 Key。
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
 	// 请求的内容类型。
@@ -221,20 +219,19 @@ type metadataDeleteObjectTaggingInput struct {
 }
 
 type DeleteObjectTaggingOutput struct {
-	metadataDeleteObjectTaggingOutput `json:"-" xml:"-"`
-
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataDeleteObjectTaggingOutput `json:"-" xml:"-"`
 }
 
 type metadataDeleteObjectTaggingOutput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// DeleteObjectTaggingRequest 删除对象标签操作的请求。
 func (c *S3) DeleteObjectTaggingRequest(input *DeleteObjectTaggingInput) (req *aws.Request, output *DeleteObjectTaggingOutput) {
 	op := &aws.Operation{
 		Name:       "DeleteObjectTagging",

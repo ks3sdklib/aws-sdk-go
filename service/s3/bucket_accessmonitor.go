@@ -5,16 +5,16 @@ import (
 )
 
 type PutBucketAccessMonitorInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Bucket access monitor configuration.
+	// 存储桶访问追踪配置。
 	AccessMonitorConfiguration *AccessMonitorConfiguration `locationName:"AccessMonitorConfiguration" type:"structure" required:"true"`
 
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutBucketAccessMonitorInput `json:"-" xml:"-"`
@@ -25,23 +25,19 @@ type metadataPutBucketAccessMonitorInput struct {
 }
 
 type AccessMonitorConfiguration struct {
-	// Specifies whether to enable access tracking for the bucket. The value range is as follows:
-	// Enabled: After the bucket enables access tracking, the access tracking enable time is used as the default
-	// last access time for all objects in the bucket.
-	// Disabled: The access tracking status of the bucket can be changed to Disabled only when the bucket does not
-	// have a lifecycle rule based on the last access time matching rule.
+	// 是否启用访问追踪，取值 Enabled（以访问追踪启用时间作为桶内所有对象的默认最后访问时间）、
+	// Disabled（仅当桶内不存在匹配最后访问时间的生命周期规则时可改为 Disabled）。
 	Status *string `locationName:"Status" type:"string" required:"true"`
 }
 
 type PutBucketAccessMonitorOutput struct {
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutBucketAccessMonitorRequest generates a request for the PutBucketAccessMonitor operation.
 func (c *S3) PutBucketAccessMonitorRequest(input *PutBucketAccessMonitorInput) (req *aws.Request, output *PutBucketAccessMonitorOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketAccessMonitor",
@@ -59,7 +55,7 @@ func (c *S3) PutBucketAccessMonitorRequest(input *PutBucketAccessMonitorInput) (
 	return
 }
 
-// PutBucketAccessMonitor sets bucket access monitor configuration.
+// PutBucketAccessMonitor 设置存储桶访问追踪配置。
 func (c *S3) PutBucketAccessMonitor(input *PutBucketAccessMonitorInput) (*PutBucketAccessMonitorOutput, error) {
 	req, out := c.PutBucketAccessMonitorRequest(input)
 	err := req.Send()
@@ -74,24 +70,24 @@ func (c *S3) PutBucketAccessMonitorWithContext(ctx aws.Context, input *PutBucket
 }
 
 type GetBucketAccessMonitorInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type GetBucketAccessMonitorOutput struct {
-	// Bucket access monitor configuration.
+	// 存储桶访问追踪配置。
 	AccessMonitorConfiguration *AccessMonitorConfiguration `locationName:"AccessMonitorConfiguration" type:"structure"`
 
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetBucketAccessMonitorOutput `json:"-" xml:"-"`
@@ -101,7 +97,6 @@ type metadataGetBucketAccessMonitorOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"AccessMonitorConfiguration"`
 }
 
-// GetBucketAccessMonitorRequest generates a request for the GetBucketAccessMonitor operation.
 func (c *S3) GetBucketAccessMonitorRequest(input *GetBucketAccessMonitorInput) (req *aws.Request, output *GetBucketAccessMonitorOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketAccessMonitor",
@@ -119,7 +114,7 @@ func (c *S3) GetBucketAccessMonitorRequest(input *GetBucketAccessMonitorInput) (
 	return
 }
 
-// GetBucketAccessMonitor gets bucket access monitor configuration.
+// GetBucketAccessMonitor 获取存储桶访问追踪配置。
 func (c *S3) GetBucketAccessMonitor(input *GetBucketAccessMonitorInput) (*GetBucketAccessMonitorOutput, error) {
 	req, out := c.GetBucketAccessMonitorRequest(input)
 	err := req.Send()

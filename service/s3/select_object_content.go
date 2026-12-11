@@ -6,12 +6,11 @@ import (
 	"github.com/ks3sdklib/aws-sdk-go/aws"
 )
 
-// SelectObjectContentInput 对象内容查询的输入参数
 type SelectObjectContentInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 对象键。
+	// 对象 Key。
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
 	// 查询请求配置。
@@ -30,9 +29,9 @@ type metadataSelectObjectContentInput struct {
 	SDKShapeTraits bool `type:"structure" payload:"SelectRequest"`
 }
 
-// SelectRequest 对象内容查询请求配置
+// SelectRequest 对象内容查询请求配置。
 type SelectRequest struct {
-	// SQL 查询表达式，最大 16KB(UTF-8 字节)。
+	// SQL 查询表达式，最大 16KB（UTF-8 字节）。
 	Expression *string `locationName:"Expression" type:"string" required:"true"`
 
 	// 表达式类型，固定取值 SQL。
@@ -45,7 +44,7 @@ type SelectRequest struct {
 	OutputSerialization *OutputSerialization `locationName:"OutputSerialization" type:"structure" required:"true"`
 }
 
-// InputSerialization 输入序列化配置
+// InputSerialization 输入序列化配置。
 type InputSerialization struct {
 	// CSV 输入格式配置，与 JSON 二选一。
 	CSV *CSVInputOptions `locationName:"CSV" type:"structure"`
@@ -54,9 +53,9 @@ type InputSerialization struct {
 	JSON *JSONInputOptions `locationName:"JSON" type:"structure"`
 }
 
-// CSVInputOptions CSV 输入格式配置
+// CSVInputOptions CSV 输入格式配置。
 type CSVInputOptions struct {
-	// 表头信息，NONE(无表头)/USE(有表头且用于检索)/IGNORE(有表头但不用于检索)。
+	// 表头信息，NONE（无表头）/USE（有表头且用于检索）/IGNORE（有表头但不用于检索）。
 	FileHeaderInfo *string `locationName:"FileHeaderInfo" type:"string"`
 
 	// 记录分隔符，默认 \n。
@@ -75,13 +74,13 @@ type CSVInputOptions struct {
 	Comments *string `locationName:"Comments" type:"string"`
 }
 
-// JSONInputOptions JSON 输入格式配置
+// JSONInputOptions JSON 输入格式配置。
 type JSONInputOptions struct {
-	// JSON 文件类型，DOCUMENT(单个独立对象)/LINES(每行一个独立对象)。
+	// JSON 文件类型，DOCUMENT（单个独立对象）/LINES（每行一个独立对象）。
 	Type *string `locationName:"Type" type:"string" required:"true"`
 }
 
-// OutputSerialization 输出序列化配置
+// OutputSerialization 输出序列化配置。
 type OutputSerialization struct {
 	// CSV 输出格式配置，与 JSON 二选一。
 	CSV *CSVOutputOptions `locationName:"CSV" type:"structure"`
@@ -90,9 +89,9 @@ type OutputSerialization struct {
 	JSON *JSONOutputOptions `locationName:"JSON" type:"structure"`
 }
 
-// CSVOutputOptions CSV 输出格式配置
+// CSVOutputOptions CSV 输出格式配置。
 type CSVOutputOptions struct {
-	// 输出是否用引用符转义，ALWAYS(总是)/ASNEEDED(默认，按需)。
+	// 输出是否用引用符转义，ALWAYS（总是）/ASNEEDED（默认，按需）。
 	QuoteFields *string `locationName:"QuoteFields" type:"string"`
 
 	// 记录分隔符，默认 \n。
@@ -108,21 +107,20 @@ type CSVOutputOptions struct {
 	QuoteEscapeCharacter *string `locationName:"QuoteEscapeCharacter" type:"string"`
 }
 
-// JSONOutputOptions JSON 输出格式配置
+// JSONOutputOptions JSON 输出格式配置。
 type JSONOutputOptions struct {
 	// 记录分隔符，默认 \n。
 	RecordDelimiter *string `locationName:"RecordDelimiter" type:"string"`
 }
 
-// SelectObjectContentOutput 对象内容查询的输出参数
 type SelectObjectContentOutput struct {
 	// 查询结果流，读取后须关闭。
 	Body io.ReadCloser `type:"blob"`
 
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataSelectObjectContentOutput `json:"-" xml:"-"`
@@ -132,7 +130,6 @@ type metadataSelectObjectContentOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"Body"`
 }
 
-// SelectObjectContentRequest 对象内容查询操作的请求。
 func (c *S3) SelectObjectContentRequest(input *SelectObjectContentInput) (req *aws.Request, output *SelectObjectContentOutput) {
 	op := &aws.Operation{
 		Name:       "SelectObjectContent",
@@ -162,7 +159,6 @@ func (c *S3) SelectObjectContent(input *SelectObjectContentInput) (*SelectObject
 	return out, err
 }
 
-// SelectObjectContentWithContext 对指定对象执行 SQL 查询，支持传入上下文。
 func (c *S3) SelectObjectContentWithContext(ctx aws.Context, input *SelectObjectContentInput) (*SelectObjectContentOutput, error) {
 	req, out := c.SelectObjectContentRequest(input)
 	req.SetContext(ctx)

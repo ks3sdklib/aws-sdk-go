@@ -42,20 +42,19 @@ const (
 	CheckpointMagic = "B62CAE41-F268-4EC5-839D-FBE475E3FA02"
 )
 
-// ------------------------------------ UploadCheckpoint ------------------------------------
-
+// UploadCheckpoint 上传的断点续传记录。
 type UploadCheckpoint struct {
 	Magic                  string
 	MD5                    string
-	CpFilePath             string           // checkpoint file full path
-	UploadFilePath         string           // Local file path
-	UploadFileSize         int64            // Local file size
-	UploadFileLastModified string           // Local file last modified time
-	BucketName             string           // Bucket name
-	ObjectKey              string           // Object key
-	PartSize               int64            // Part size
-	UploadId               string           // Upload ID
-	PartETagList           []*CompletedPart // Completed parts
+	CpFilePath             string           // 断点续传记录文件的完整路径。
+	UploadFilePath         string           // 本地文件路径。
+	UploadFileSize         int64            // 本地文件大小。
+	UploadFileLastModified string           // 本地文件最后修改时间。
+	BucketName             string           // 存储桶名称。
+	ObjectKey              string           // 对象 Key。
+	PartSize               int64            // 分块大小。
+	UploadId               string           // 分块上传 ID。
+	PartETagList           []*CompletedPart // 已完成的分块。
 }
 
 func newUploadCheckpoint(u *Uploader) (*UploadCheckpoint, error) {
@@ -113,7 +112,7 @@ func generateUploadCpFilePath(request *UploadFileInput) (string, error) {
 	return cpFilePath, nil
 }
 
-// load checkpoint from local file
+// 从本地文件加载断点记录。
 func (cp *UploadCheckpoint) load() error {
 	if cp.CpFilePath == "" {
 		return nil
@@ -211,19 +210,18 @@ func (cp *UploadCheckpoint) remove() error {
 	return os.Remove(cp.CpFilePath)
 }
 
-// ------------------------------------ DownloadCheckpoint ------------------------------------
-
+// DownloadCheckpoint 下载的断点续传记录。
 type DownloadCheckpoint struct {
 	Magic              string
 	MD5                string
-	CpFilePath         string           // checkpoint file full path
-	DownloadFilePath   string           // Local file path
-	BucketName         string           // Bucket name
-	ObjectKey          string           // Object key
-	ObjectSize         int64            // Object size
-	ObjectLastModified string           // Object last modified
-	PartSize           int64            // Part size
-	PartETagList       []*CompletedPart // Completed parts
+	CpFilePath         string           // 断点续传记录文件的完整路径。
+	DownloadFilePath   string           // 本地文件路径。
+	BucketName         string           // 存储桶名称。
+	ObjectKey          string           // 对象 Key。
+	ObjectSize         int64            // 对象大小。
+	ObjectLastModified string           // 对象最后修改时间。
+	PartSize           int64            // 分块大小。
+	PartETagList       []*CompletedPart // 已完成的分块。
 }
 
 func newDownloadCheckpoint(d *Downloader) (*DownloadCheckpoint, error) {
@@ -270,7 +268,7 @@ func generateDownloadCpFilePath(request *DownloadFileInput) (string, error) {
 	return cpFilePath, nil
 }
 
-// load checkpoint from local file
+// 从本地文件加载断点记录。
 func (cp *DownloadCheckpoint) load() error {
 	if cp.CpFilePath == "" {
 		return nil
@@ -361,21 +359,20 @@ func (cp *DownloadCheckpoint) remove() error {
 	return os.Remove(cp.CpFilePath)
 }
 
-// ------------------------------------ CopyCheckpoint ------------------------------------
-
+// CopyCheckpoint 复制的断点续传记录。
 type CopyCheckpoint struct {
 	Magic                 string
 	MD5                   string
-	CpFilePath            string           // checkpoint file full path
-	BucketName            string           // Bucket name
-	ObjectKey             string           // Object key
-	SrcBucketName         string           // Source bucket name
-	SrcObjectKey          string           // Source object key
-	SrcObjectSize         int64            // Source object size
-	SrcObjectLastModified string           // Source object last modified time
-	PartSize              int64            // Part size
-	UploadId              string           // Upload ID
-	PartETagList          []*CompletedPart // Completed parts
+	CpFilePath            string           // 断点续传记录文件的完整路径。
+	BucketName            string           // 存储桶名称。
+	ObjectKey             string           // 对象 Key。
+	SrcBucketName         string           // 源存储桶名称。
+	SrcObjectKey          string           // 源对象 Key。
+	SrcObjectSize         int64            // 源对象大小。
+	SrcObjectLastModified string           // 源对象最后修改时间。
+	PartSize              int64            // 分块大小。
+	UploadId              string           // 分块上传 ID。
+	PartETagList          []*CompletedPart // 已完成的分块。
 }
 
 func newCopyCheckpoint(c *Copier) (*CopyCheckpoint, error) {
@@ -424,7 +421,7 @@ func generateCopyCpFilePath(request *CopyFileInput) (string, error) {
 	return cpFilePath, nil
 }
 
-// load checkpoint from local file
+// 从本地文件加载断点记录。
 func (cp *CopyCheckpoint) load() error {
 	if cp.CpFilePath == "" {
 		return nil

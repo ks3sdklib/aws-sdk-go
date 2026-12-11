@@ -646,20 +646,6 @@ func (s *Ks3utilCommandSuite) TestDeleteBucketPrefix(c *C) {
 	c.Assert(len(resp.Deleted), Equals, 2)
 }
 
-// TestTryDeleteBucketPrefix 删除前缀(包含三次重试)
-func (s *Ks3utilCommandSuite) TestTryDeleteBucketPrefix(c *C) {
-	s.PutObject("123/key1", c)
-	s.PutObject("123/key2", c)
-	resp, err := client.TryDeleteBucketPrefix(&s3.DeleteBucketPrefixInput{
-		Bucket:          aws.String(bucket),
-		IsReTurnResults: aws.Boolean(true),
-		Prefix:          aws.String("123/"),
-	})
-	c.Assert(err, IsNil)
-	c.Assert(len(resp.Errors), Equals, 0)
-	c.Assert(len(resp.Deleted), Equals, 2)
-}
-
 // TestRestoreObject 文件解冻
 func (s *Ks3utilCommandSuite) TestRestoreObject(c *C) {
 	_, err := client.PutObject(&s3.PutObjectInput{

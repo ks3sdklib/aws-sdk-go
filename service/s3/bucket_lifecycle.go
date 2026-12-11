@@ -6,19 +6,20 @@ import (
 )
 
 type PutBucketLifecycleInput struct {
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
 	LifecycleConfiguration *LifecycleConfiguration `locationName:"LifecycleConfiguration" type:"structure"`
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Specifies whether lifecycle rules allow prefix overlap.
+	// 指定生命周期规则是否允许前缀重叠。
 	AllowSameActionOverlap *bool `location:"header" locationName:"x-amz-allow-same-action-overlap" type:"boolean"`
 
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutBucketLifecycleInput `json:"-" xml:"-"`
@@ -31,28 +32,27 @@ type metadataPutBucketLifecycleInput struct {
 }
 
 type LifecycleConfiguration struct {
+	// 生命周期规则列表。
 	Rules []*LifecycleRule `locationName:"Rule" type:"list" flattened:"true" required:"true"`
 }
 
 type LifecycleRule struct {
-	// Unique identifier for the rule. The value cannot be longer than 255 characters.
+	// 规则唯一标识，不能超过 255 个字符。
 	ID *string `type:"string"`
 
-	// If 'Enabled', the rule is currently being applied. If 'Disabled', the rule
-	// is not currently being applied.
+	// 规则状态。Enabled 表示规则当前生效，Disabled 表示规则当前未生效。
 	Status *string `type:"string" required:"true"`
 
-	// Specifies the prefix, each Rule can only have one Filter, and the prefixes of different
-	// Rules cannot conflict.
+	// 规则匹配条件，每条 Rule 只能有一个 Filter，且不同 Rule 的前缀不能冲突。
 	Filter *LifecycleFilter `type:"structure"`
 
-	// Specifies the time when the object is deleted
+	// 指定对象过期删除的时间。
 	Expiration *LifecycleExpiration `type:"structure"`
 
-	// Specifies when an object transitions to a specified storage class.
+	// 指定对象转换为指定存储类型的时间。
 	Transitions []*Transition `locationName:"Transition" type:"list" flattened:"true"`
 
-	// Specifies the expiration time for multipart uploads.
+	// 指定未完成分片上传的过期时间。
 	AbortIncompleteMultipartUpload *AbortIncompleteMultipartUpload `type:"structure"`
 }
 
@@ -64,13 +64,13 @@ type LifecycleFilter struct {
 	// 逻辑与条件，当存在多个筛选条件时使用。
 	And *And `locationName:"And" type:"structure"`
 
-	// 筛选条件，指定规则所适用的对象的大小必须大于某值（不包括等于），单位：Bytes。
+	// 筛选条件，指定规则所适用的对象的大小必须大于某值（不包括等于），单位：字节。
 	ObjectSizeGreaterThan *int64 `type:"integer"`
 
-	// 筛选条件，指定规则所适用的对象的大小必须小于某值（不包括等于），单位：Bytes。
+	// 筛选条件，指定规则所适用的对象的大小必须小于某值（不包括等于），单位：字节。
 	ObjectSizeLessThan *int64 `type:"integer"`
 
-	// 包含多个Not取反规则的容器，单个Filter下最多一个Nots节点。
+	// Not 取反规则列表，单个 Filter 下最多一个 Nots 节点。
 	Nots *Nots `locationName:"Nots" type:"structure"`
 }
 
@@ -83,74 +83,62 @@ type And struct {
 	Tags []*Tag `locationName:"Tag" type:"list" flattened:"true"`
 }
 
-// Nots 包含多个Not取反规则的容器。
+// Nots Not 取反规则列表。
 type Nots struct {
-	// 取反规则列表，单个Nots下至少存在1个Not，不同Not之间为或的关系。
+	// 取反规则列表，单个 Nots 下至少存在 1 个 Not，不同 Not 之间为或的关系。
 	NotList []*Not `locationName:"Not" type:"list" flattened:"true"`
 }
 
-// Not 取反规则，如果Object满足该条件，则跳过本条规则的匹配。
+// Not 取反规则，如果对象满足该条件，则跳过本条规则的匹配。
 type Not struct {
-	// 本条排除规则所适用的Object前缀。
+	// 本条排除规则所适用的对象前缀。
 	Prefix *string `type:"string"`
 
-	// 本条排除规则所适用的Object标签，至多一个。
+	// 本条排除规则所适用的对象标签，至多一个。
 	Tag *Tag `locationName:"Tag" type:"structure"`
 }
 
 type LifecycleExpiration struct {
-	// Indicates at what date the object is to be moved or deleted. Should be in
-	// GMT ISO 8601 Format.
+	// 指定对象过期删除的日期，ISO 8601 格式。
 	Date *time.Time `type:"timestamp" timestampFormat:"iso8601"`
 
-	// Indicates the lifetime, in days, of the objects that are subject to the rule.
-	// The value must be a non-zero positive integer.
+	// 规则适用对象的存活天数，必须为非零正整数。
 	Days *int64 `type:"integer"`
 }
 
 type Transition struct {
-	// Indicates at what date the object is to be moved or deleted. Should be in
-	// GMT ISO 8601 Format.
+	// 指定对象转换存储类型的日期，ISO 8601 格式。
 	Date *time.Time `type:"timestamp" timestampFormat:"iso8601"`
 
-	// Specifies the number of days after the object is last modified or accessed that the lifecycle rule takes effect.
-	// When the value of IsAccessTime in the request is true, this parameter indicates that the lifecycle rule takes
-	// effect based on the last access time of the object. When IsAccessTime is not set in the request or is set to false,
-	// this parameter indicates that the lifecycle rule takes effect based on the last modification time of the object.
-	// This parameter is mutually exclusive with Date.
+	// 对象最后修改或访问后经过多少天规则生效，IsAccessTime 为 true 时基于最后访问时间，
+	// 否则基于最后修改时间；与 Date 互斥。
 	Days *int64 `type:"integer"`
 
-	// The class of storage used to store the object.
+	// 对象的目标存储类型。
 	StorageClass *string `type:"string"`
 
-	// Specifies whether to use the last access time matching rule.
-	// true: indicates that the last access time of the object is used for matching.
-	// false: indicates that the last modification time of the object is used for matching.
+	// 是否使用最后访问时间匹配规则，true 为最后访问时间，false 为最后修改时间。
 	IsAccessTime *bool `type:"boolean"`
 
-	// Specifies whether to convert the object to the source storage type when accessed again after the object is
-	// converted to another storage type. This is only valid when IsAccessTime is set to true.
-	// true: Indicates that the object is converted to the source storage type when accessed again.
-	// false: Indicates that the object is still the target storage type when accessed again.
+	// 对象转为其它存储类型后再次被访问时是否转回标准存储，仅 IsAccessTime 为 true 时有效。
 	ReturnToStdWhenVisit *bool `type:"boolean"`
 }
 
 type AbortIncompleteMultipartUpload struct {
-	// Relative expiration time: The expiration time in days after the last modified time
+	// 自分片上传开始后经过的天数，超过该天数仍未完成的分片上传将被删除，取值范围 1-10000。
 	DaysAfterInitiation *int64 `type:"integer"`
-	// objects created before the date will be expired
+	// 在此日期之前发起、仍未完成的分片上传将被终止。
 	Date *string `type:"string"`
 }
 
 type PutBucketLifecycleOutput struct {
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutBucketLifecycleRequest generates a request for the PutBucketLifecycle operation.
 func (c *S3) PutBucketLifecycleRequest(input *PutBucketLifecycleInput) (req *aws.Request, output *PutBucketLifecycleOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketLifecycle",
@@ -169,8 +157,7 @@ func (c *S3) PutBucketLifecycleRequest(input *PutBucketLifecycleInput) (req *aws
 	return
 }
 
-// PutBucketLifecycle Sets lifecycle configuration for your bucket. If a lifecycle configuration
-// exists, it replaces it.
+// PutBucketLifecycle 设置桶的生命周期配置，若已存在配置则覆盖。
 func (c *S3) PutBucketLifecycle(input *PutBucketLifecycleInput) (*PutBucketLifecycleOutput, error) {
 	req, out := c.PutBucketLifecycleRequest(input)
 	err := req.Send()
@@ -185,32 +172,32 @@ func (c *S3) PutBucketLifecycleWithContext(ctx aws.Context, input *PutBucketLife
 }
 
 type GetBucketLifecycleInput struct {
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type GetBucketLifecycleOutput struct {
 	Rules []*LifecycleRule `locationName:"Rule" type:"list" flattened:"true"`
 
-	metadataGetBucketLifecycleOutput `json:"-" xml:"-"`
-
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
 	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataGetBucketLifecycleOutput `json:"-" xml:"-"`
 }
 
 type metadataGetBucketLifecycleOutput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// GetBucketLifecycleRequest generates a request for the GetBucketLifecycle operation.
 func (c *S3) GetBucketLifecycleRequest(input *GetBucketLifecycleInput) (req *aws.Request, output *GetBucketLifecycleOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketLifecycle",
@@ -228,7 +215,7 @@ func (c *S3) GetBucketLifecycleRequest(input *GetBucketLifecycleInput) (req *aws
 	return
 }
 
-// GetBucketLifecycle Returns the lifecycle configuration information set on the bucket.
+// GetBucketLifecycle 获取桶上设置的生命周期配置信息。
 func (c *S3) GetBucketLifecycle(input *GetBucketLifecycleInput) (*GetBucketLifecycleOutput, error) {
 	req, out := c.GetBucketLifecycleRequest(input)
 	err := req.Send()
@@ -243,14 +230,15 @@ func (c *S3) GetBucketLifecycleWithContext(ctx aws.Context, input *GetBucketLife
 }
 
 type DeleteBucketLifecycleInput struct {
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Additional request headers not covered by other fields.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Additional query params not covered by other fields.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
@@ -260,7 +248,6 @@ type DeleteBucketLifecycleOutput struct {
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// DeleteBucketLifecycleRequest generates a request for the DeleteBucketLifecycle operation.
 func (c *S3) DeleteBucketLifecycleRequest(input *DeleteBucketLifecycleInput) (req *aws.Request, output *DeleteBucketLifecycleOutput) {
 	op := &aws.Operation{
 		Name:       "DeleteBucketLifecycle",
@@ -278,7 +265,7 @@ func (c *S3) DeleteBucketLifecycleRequest(input *DeleteBucketLifecycleInput) (re
 	return
 }
 
-// DeleteBucketLifecycle Deletes the lifecycle configuration from the bucket.
+// DeleteBucketLifecycle 删除桶的生命周期配置。
 func (c *S3) DeleteBucketLifecycle(input *DeleteBucketLifecycleInput) (*DeleteBucketLifecycleOutput, error) {
 	req, out := c.DeleteBucketLifecycleRequest(input)
 	err := req.Send()

@@ -1,4 +1,3 @@
-// Package bill 提供 KS3 计量 API 客户端，使用独立的计量 endpoint 与 V4 头签名。
 package bill
 
 import (
@@ -23,10 +22,7 @@ type BillClient struct {
 	*aws.Service
 }
 
-// New 创建计量 API 客户端。
-//
-// Endpoint 为空时使用 DefaultEndpoint，Region 为空时使用 DefaultRegion；
-// 计量接口固定使用 V4 头签名（service name 为 ks3bill）。
+// New 创建计量 API 客户端，Endpoint/Region 为空时使用默认值，固定使用 V4 头签名。
 func New(config *aws.Config) *BillClient {
 	cfg := aws.DefaultConfig.Merge(config)
 	if cfg.Endpoint == "" {
@@ -63,8 +59,7 @@ func (c *BillClient) newRequest(op *aws.Operation, params, data interface{}) *aw
 	return req
 }
 
-// normalizeBillTime 将 8 位日期补全为 yyyyMMddHHmm：开始时间补 0000，结束时间补 2359。
-// 12 位的值原样返回，其他位数返回非法参数错误。
+// normalizeBillTime 将 8 位日期补全为 yyyyMMddHHmm，12 位原样返回，其他位数报错。
 func normalizeBillTime(t *string, start bool) (*string, error) {
 	if t == nil || aws.ToString(t) == "" {
 		return t, nil

@@ -8,7 +8,7 @@ type PutBucketPublicNetworkBlockInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 公网访问控制规则的容器。
+	// 阻止公网访问配置。
 	PublicNetworkBlockConfiguration *PublicNetworkBlockConfiguration `locationName:"BucketPublicNetworkBlockConfiguration" type:"structure" required:"true"`
 
 	// 扩展请求头，用于设置其它字段未覆盖的请求头。
@@ -25,14 +25,13 @@ type metadataPutBucketPublicNetworkBlockInput struct {
 }
 
 type PutBucketPublicNetworkBlockOutput struct {
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutBucketPublicNetworkBlockRequest generates a request for the PutBucketPublicNetworkBlock operation.
 func (c *S3) PutBucketPublicNetworkBlockRequest(input *PutBucketPublicNetworkBlockInput) (req *aws.Request, output *PutBucketPublicNetworkBlockOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketPublicNetworkBlock",
@@ -50,7 +49,7 @@ func (c *S3) PutBucketPublicNetworkBlockRequest(input *PutBucketPublicNetworkBlo
 	return
 }
 
-// PutBucketPublicNetworkBlock sets bucket public network block configuration.
+// PutBucketPublicNetworkBlock 设置桶的公网访问控制配置。
 func (c *S3) PutBucketPublicNetworkBlock(input *PutBucketPublicNetworkBlockInput) (*PutBucketPublicNetworkBlockOutput, error) {
 	req, out := c.PutBucketPublicNetworkBlockRequest(input)
 	err := req.Send()
@@ -76,13 +75,13 @@ type GetBucketPublicNetworkBlockInput struct {
 }
 
 type GetBucketPublicNetworkBlockOutput struct {
-	// 公网访问控制规则的容器。
+	// 公网访问控制规则。
 	PublicNetworkBlockConfiguration *PublicNetworkBlockConfiguration `locationName:"BucketPublicNetworkBlockConfiguration" type:"structure"`
 
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetBucketPublicNetworkBlockOutput `json:"-" xml:"-"`
@@ -92,7 +91,6 @@ type metadataGetBucketPublicNetworkBlockOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"PublicNetworkBlockConfiguration"`
 }
 
-// GetBucketPublicNetworkBlockRequest generates a request for the GetBucketPublicNetworkBlock operation.
 func (c *S3) GetBucketPublicNetworkBlockRequest(input *GetBucketPublicNetworkBlockInput) (req *aws.Request, output *GetBucketPublicNetworkBlockOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketPublicNetworkBlock",
@@ -110,7 +108,7 @@ func (c *S3) GetBucketPublicNetworkBlockRequest(input *GetBucketPublicNetworkBlo
 	return
 }
 
-// GetBucketPublicNetworkBlock gets bucket public network block configuration.
+// GetBucketPublicNetworkBlock 获取桶的公网访问控制配置。
 func (c *S3) GetBucketPublicNetworkBlock(input *GetBucketPublicNetworkBlockInput) (*GetBucketPublicNetworkBlockOutput, error) {
 	req, out := c.GetBucketPublicNetworkBlockRequest(input)
 	err := req.Send()
@@ -136,14 +134,13 @@ type DeleteBucketPublicNetworkBlockInput struct {
 }
 
 type DeleteBucketPublicNetworkBlockOutput struct {
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// DeleteBucketPublicNetworkBlockRequest generates a request for the DeleteBucketPublicNetworkBlock operation.
 func (c *S3) DeleteBucketPublicNetworkBlockRequest(input *DeleteBucketPublicNetworkBlockInput) (req *aws.Request, output *DeleteBucketPublicNetworkBlockOutput) {
 	op := &aws.Operation{
 		Name:       "DeleteBucketPublicNetworkBlock",
@@ -161,7 +158,7 @@ func (c *S3) DeleteBucketPublicNetworkBlockRequest(input *DeleteBucketPublicNetw
 	return
 }
 
-// DeleteBucketPublicNetworkBlock deletes bucket public network block configuration.
+// DeleteBucketPublicNetworkBlock 删除桶的公网访问控制配置。
 func (c *S3) DeleteBucketPublicNetworkBlock(input *DeleteBucketPublicNetworkBlockInput) (*DeleteBucketPublicNetworkBlockOutput, error) {
 	req, out := c.DeleteBucketPublicNetworkBlockRequest(input)
 	err := req.Send()

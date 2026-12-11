@@ -4,12 +4,11 @@ import (
 	"github.com/ks3sdklib/aws-sdk-go/aws"
 )
 
-// PutBucketLoggingInput 设置桶日志配置的输入参数
 type PutBucketLoggingInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 桶日志状态配置的容器。
+	// 桶日志状态配置。
 	BucketLoggingStatus *BucketLoggingStatus `locationName:"BucketLoggingStatus" type:"structure" required:"true" xmlURI:"http://s3.amazonaws.com/doc/2006-03-01/"`
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
@@ -27,7 +26,7 @@ type metadataPutBucketLoggingInput struct {
 	SDKShapeTraits bool `type:"structure" payload:"BucketLoggingStatus"`
 }
 
-// BucketLoggingStatus 桶日志状态配置的容器
+// BucketLoggingStatus 桶日志状态配置。
 type BucketLoggingStatus struct {
 	// 日志配置信息。
 	LoggingEnabled *LoggingEnabled `type:"structure"`
@@ -39,17 +38,16 @@ type metadataBucketLoggingStatus struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// LoggingEnabled 日志配置信息
+// LoggingEnabled 日志配置信息。
 type LoggingEnabled struct {
-	// 指定用于存储服务器访问日志的目标桶。
-	// 日志可投递到您拥有的任意桶，包括被记录的桶本身；多个桶的日志也可投递到同一目标桶，
-	// 此时需为每个源桶设置不同的 TargetPrefix，以便按 key 区分日志文件。
+	// 存储服务器访问日志的目标桶，可为任意桶（含被记录桶本身）；
+	// 多个源桶投递到同一目标桶时需为每个源桶设置不同的 TargetPrefix 以区分日志文件。
 	TargetBucket *string `type:"string"`
 
 	// 日志授权目标列表。
 	TargetGrants []*TargetGrant `locationNameList:"Grant" type:"list"`
 
-	// 指定日志文件 key 的前缀。
+	// 指定日志文件 Key 的前缀。
 	TargetPrefix *string `type:"string"`
 
 	metadataLoggingEnabled `json:"-" xml:"-"`
@@ -59,7 +57,7 @@ type metadataLoggingEnabled struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// TargetGrant 日志授权目标
+// TargetGrant 日志授权目标。
 type TargetGrant struct {
 	// 被授权人信息。
 	Grantee *Grantee `type:"structure"`
@@ -74,22 +72,20 @@ type metadataTargetGrant struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// PutBucketLoggingOutput 设置桶日志配置的输出参数
 type PutBucketLoggingOutput struct {
-	metadataPutBucketLoggingOutput `json:"-" xml:"-"`
-
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataPutBucketLoggingOutput `json:"-" xml:"-"`
 }
 
 type metadataPutBucketLoggingOutput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// PutBucketLoggingRequest 设置桶日志配置操作的请求。
 func (c *S3) PutBucketLoggingRequest(input *PutBucketLoggingInput) (req *aws.Request, output *PutBucketLoggingOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketLogging",
@@ -114,7 +110,6 @@ func (c *S3) PutBucketLogging(input *PutBucketLoggingInput) (*PutBucketLoggingOu
 	return out, err
 }
 
-// PutBucketLoggingWithContext 设置桶日志配置，支持传入上下文。
 func (c *S3) PutBucketLoggingWithContext(ctx aws.Context, input *PutBucketLoggingInput) (*PutBucketLoggingOutput, error) {
 	req, out := c.PutBucketLoggingRequest(input)
 	req.SetContext(ctx)
@@ -122,7 +117,6 @@ func (c *S3) PutBucketLoggingWithContext(ctx aws.Context, input *PutBucketLoggin
 	return out, err
 }
 
-// GetBucketLoggingInput 获取桶日志配置的输入参数
 type GetBucketLoggingInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
@@ -142,25 +136,23 @@ type metadataGetBucketLoggingInput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// GetBucketLoggingOutput 获取桶日志配置的输出参数
 type GetBucketLoggingOutput struct {
 	// 日志配置信息。
 	LoggingEnabled *LoggingEnabled `type:"structure"`
 
-	metadataGetBucketLoggingOutput `json:"-" xml:"-"`
-
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataGetBucketLoggingOutput `json:"-" xml:"-"`
 }
 
 type metadataGetBucketLoggingOutput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// GetBucketLoggingRequest 获取桶日志配置操作的请求。
 func (c *S3) GetBucketLoggingRequest(input *GetBucketLoggingInput) (req *aws.Request, output *GetBucketLoggingOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketLogging",
@@ -185,7 +177,6 @@ func (c *S3) GetBucketLogging(input *GetBucketLoggingInput) (*GetBucketLoggingOu
 	return out, err
 }
 
-// GetBucketLoggingWithContext 获取桶日志配置，支持传入上下文。
 func (c *S3) GetBucketLoggingWithContext(ctx aws.Context, input *GetBucketLoggingInput) (*GetBucketLoggingOutput, error) {
 	req, out := c.GetBucketLoggingRequest(input)
 	req.SetContext(ctx)

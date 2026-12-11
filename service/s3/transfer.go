@@ -18,14 +18,14 @@ import (
 // TaskResult 单个文件传输结果。
 type TaskResult struct {
 	Path string // 本地文件路径。
-	Key  string // 对象Key。
+	Key  string // 对象 Key。
 	Size int64  // 文件大小。
 }
 
 // FileError 单个文件传输失败记录。
 type FileError struct {
 	Path  string // 本地文件路径。
-	Key   string // 对象Key。
+	Key   string // 对象 Key。
 	Error error  // 失败原因。
 }
 
@@ -56,8 +56,8 @@ func (e *DirError) Error() string {
 
 // TransferManager 目录传输公共状态。
 type TransferManager struct {
-	result DirResult
-	mu        sync.Mutex
+	result     DirResult
+	mu         sync.Mutex
 	progressFn DirProgressFunc
 }
 
@@ -145,9 +145,9 @@ func (c *TransferManager) setResult() (*DirResult, error) {
 // dirFileInfo 目录中的单个文件信息。
 type dirFileInfo struct {
 	filePath     string    // 本地文件路径。
-	objectKey    string    // 对象Key。
-	objectSize   int64     // 文件大小，下载时从ListObjects填充。
-	lastModified time.Time  // 对象最后修改时间，下载时从ListObjects填充。
+	objectKey    string    // 对象 Key。
+	objectSize   int64     // 文件大小，下载时从 ListObjects 填充。
+	lastModified time.Time // 对象最后修改时间，下载时从 ListObjects 填充。
 }
 
 func computeLocalCrc64(filePath string) string {

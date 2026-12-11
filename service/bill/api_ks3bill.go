@@ -5,33 +5,33 @@ import (
 )
 
 type QueryKs3DataInput struct {
-	// 查询用量开始时间，格式 yyyyMMdd，如 20250901
+	// 查询用量开始时间，格式 yyyyMMdd，如 20250901。
 	StartTime *string `location:"querystring" locationName:"StartTime" type:"string" required:"true"`
 
-	// 查询用量结束时间，格式 yyyyMMdd，如 20250902
+	// 查询用量结束时间，格式 yyyyMMdd，如 20250902。
 	EndTime *string `location:"querystring" locationName:"EndTime" type:"string" required:"true"`
 
-	// 支持按天粒度查询，固定值：Day
+	// 支持按天粒度查询，固定值：Day。
 	DateType *string `location:"querystring" locationName:"DateType" type:"string"`
 
-	// 存储空间名称，最多支持同时查询5个存储桶的用量明细
+	// 存储空间名称，最多支持同时查询 5 个存储桶的用量明细。
 	BucketNames []string `location:"querystrings" locationName:"Bucketname" type:"list" required:"true"`
 
 	// 可以查询单个或多个计费项，如果不填，则查询除带宽外的所有计费项
 	// DataSize：存储量
 	// NetworkFlowUp：外网上行流量
 	// NetworkFlow：外网下行流量
-	// CDNFlow：CDN回源流量
+	// CDNFlow：CDN 回源流量
 	// ReplicationFlow：跨区域复制流量
-	// RequestsGet：GET类请求次数
-	// RequestsPut：PUT类请求次数
+	// RequestsGet：GET 类请求次数
+	// RequestsPut：PUT 类请求次数
 	// RestoreSize：数据取回量
 	// TagNum：对象标签数量
-	// BandwidthUp：上行带宽（不区分外网和CDN）
-	// BandwidthDown：下行带宽（不区分外网和CDN）
+	// BandwidthUp：上行带宽（不区分外网和 CDN）
+	// BandwidthDown：下行带宽（不区分外网和 CDN）
 	// NetBandwidthUp：外网上行带宽
 	// NetBandwidthDown：外网下行带宽
-	// CDNBandwidthDown：CDN回源带宽
+	// CDNBandwidthDown：CDN 回源带宽
 	// IntranetBandwidthUp：内网上行带宽
 	// IntranetBandwidthDown：内网下行带宽
 	// IntranetFlowUp：内网上行流量
@@ -41,13 +41,13 @@ type QueryKs3DataInput struct {
 }
 
 type QueryKs3DataOutput struct {
-	// 查询结果
+	// 查询结果。
 	Ks3DataResult *Ks3DataResult `locationName:"Ks3DataResult" type:"structure"`
 
-	// 响应头
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// HTTP 状态码
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataQueryKs3DataOutput `json:"-" xml:"-"`
@@ -58,117 +58,116 @@ type metadataQueryKs3DataOutput struct {
 }
 
 type Ks3DataResult struct {
-	// 响应码
+	// 响应码。
 	Code *string `locationName:"Code" type:"string"`
 
-	// 响应信息
+	// 响应信息。
 	Message *string `locationName:"Message" type:"string"`
 
-	// 包含一个或多个Bucket的容器
+	// 一个或多个桶的数据。
 	Data *Ks3Data `locationName:"Data" type:"structure"`
 
-	// 请求ID
+	// 请求 ID。
 	RequestId *string `locationName:"RequestId" type:"string"`
 }
 
 type Ks3Data struct {
-	// 包含一个或多个Bucket的列表
+	// 包含一个或多个桶的列表。
 	Buckets []*Ks3DataBucket `locationName:"Buckets" type:"list"`
 }
 
 type Ks3DataBucket struct {
-	// Bucket的名称
+	// 桶的名称。
 	Name *string `locationName:"Name" type:"string"`
 
-	// 数据开始时间
+	// 数据开始时间。
 	StartTime *string `locationName:"StartTime" type:"string"`
 
-	// 数据结束时间
+	// 数据结束时间。
 	EndTime *string `locationName:"EndTime" type:"string"`
 
-	// Bucket的标准存储量，单位是Bytes
+	// 桶的标准存储量，单位：字节。
 	StandardDataSize *string `locationName:"StandardDataSize" type:"string"`
 
-	// Bucket的低频存储量，单位是Bytes
+	// 桶的低频存储量，单位：字节。
 	StandardIADataSize *string `locationName:"StandardIADataSize" type:"string"`
 
-	// Bucket的归档存储量，单位是Bytes
+	// 桶的归档存储量，单位：字节。
 	ArchiveDataSize *string `locationName:"ArchiveDataSize" type:"string"`
 
-	// 标准存储的PUT请求次数
+	// 标准存储的 PUT 请求次数。
 	StandardPutRequest *string `locationName:"StandardPutRequest" type:"string"`
 
-	// 低频存储的PUT请求次数
+	// 低频存储的 PUT 请求次数。
 	StandardIAPutRequest *string `locationName:"StandardIAPutRequest" type:"string"`
 
-	// 归档存储的PUT请求次数
+	// 归档存储的 PUT 请求次数。
 	ArchivePutRequest *string `locationName:"ArchivePutRequest" type:"string"`
 
-	// 标准存储的GET请求次数
+	// 标准存储的 GET 请求次数。
 	StandardGetRequest *string `locationName:"StandardGetRequest" type:"string"`
 
-	// 低频存储的GET请求次数
+	// 低频存储的 GET 请求次数。
 	StandardIAGetRequest *string `locationName:"StandardIAGetRequest" type:"string"`
 
-	// 归档存储的GET请求次数
+	// 归档存储的 GET 请求次数。
 	ArchiveGetRequest *string `locationName:"ArchiveGetRequest" type:"string"`
 
-	// 外网下行流量，单位是Bytes
+	// 外网下行流量，单位：字节。
 	NetworkFlow *string `locationName:"NetworkFlow" type:"string"`
 
-	// CDN回源流量，单位是Bytes
+	// CDN 回源流量，单位：字节。
 	CDNFlow *string `locationName:"CDNFlow" type:"string"`
 
-	// 跨区域复制流量，单位是Bytes
+	// 跨区域复制流量，单位：字节。
 	ReplicationFlow *string `locationName:"ReplicationFlow" type:"string"`
 
-	// 外网上行带宽，不区分外网上行和CDN上行，单位是bps
+	// 外网上行带宽，不区分外网上行和 CDN 上行，单位：bps。
 	BandwidthUp []map[string]*string `locationName:"BandwidthUp" type:"list"`
 
-	// 外网下行带宽，不区分外网下行和CDN下行，单位是bps
+	// 外网下行带宽，不区分外网下行和 CDN 下行，单位：bps。
 	BandwidthDown []map[string]*string `locationName:"BandwidthDown" type:"list"`
 
-	// 外网下行带宽，单位是bps
+	// 外网下行带宽，单位：bps。
 	OuterBandwidthDown []map[string]*string `locationName:"OuterBandwidthDown" type:"list"`
 
-	// CDN回源带宽，单位是bps
+	// CDN 回源带宽，单位：bps。
 	CDNBandwidthDown []map[string]*string `locationName:"CDNBandwidthDown" type:"list"`
 
-	// 低频存储数据取回量，单位是Bytes
+	// 低频存储数据取回量，单位：字节。
 	StandardIAData *string `locationName:"StandardIAData" type:"string"`
 
-	// 外网上行带宽
+	// 外网上行带宽。
 	NetBandwidthUp []map[string]*string `locationName:"NetBandwidthUp" type:"list"`
 
-	// 外网下行带宽
+	// 外网下行带宽。
 	NetBandwidthDown []map[string]*string `locationName:"NetBandwidthDown" type:"list"`
 
-	// 外网上行流量
+	// 外网上行流量。
 	NetworkFlowUp *string `locationName:"NetworkFlowUp" type:"string"`
 
-	// 内网上行带宽
+	// 内网上行带宽。
 	IntranetBandwidthUp []map[string]*string `locationName:"IntranetBandwidthUp" type:"list"`
 
-	// 内网上行流量
+	// 内网上行流量。
 	IntranetFlowUp *string `locationName:"IntranetFlowUp" type:"string"`
 
-	// 内网下行带宽
+	// 内网下行带宽。
 	IntranetBandwidthDown []map[string]*string `locationName:"IntranetBandwidthDown" type:"list"`
 
-	// 内网下行流量
+	// 内网下行流量。
 	IntranetFlowDown *string `locationName:"IntranetFlowDown" type:"string"`
 
-	// 桶内的对象数量
+	// 桶内的对象数量。
 	ObjectNum *string `locationName:"ObjectNum" type:"string"`
 
-	// 归档存储解冻数据量，单位是Bytes
+	// 归档存储解冻数据量，单位：字节。
 	ArchiveData *string `locationName:"ArchiveData" type:"string"`
 
-	// 对象标签的数量
+	// 对象标签的数量。
 	TagNum *string `locationName:"TagNum" type:"string"`
 }
 
-// QueryKs3DataRequest generates a request for the QueryKs3Data operation.
 func (c *BillClient) QueryKs3DataRequest(input *QueryKs3DataInput) (req *aws.Request, output *QueryKs3DataOutput) {
 	op := &aws.Operation{
 		Name:       "QueryKs3Data",
@@ -189,7 +188,7 @@ func (c *BillClient) QueryKs3DataRequest(input *QueryKs3DataInput) (req *aws.Req
 	return
 }
 
-// QueryKs3Data 桶用量详情及业务分析查询
+// QueryKs3Data 桶用量详情及业务分析查询。
 func (c *BillClient) QueryKs3Data(input *QueryKs3DataInput) (*QueryKs3DataOutput, error) {
 	req, out := c.QueryKs3DataRequest(input)
 	err := req.Send()
@@ -204,34 +203,34 @@ func (c *BillClient) QueryKs3DataWithContext(ctx aws.Context, input *QueryKs3Dat
 }
 
 type QueryBucketRankInput struct {
-	// 查询用量开始时间，格式 yyyyMMdd，如 20250901
+	// 查询用量开始时间，格式 yyyyMMdd，如 20250901。
 	StartTime *string `location:"querystring" locationName:"StartTime" type:"string" required:"true"`
 
-	// 查询用量结束时间，格式 yyyyMMdd，如 20250902
+	// 查询用量结束时间，格式 yyyyMMdd，如 20250902。
 	EndTime *string `location:"querystring" locationName:"EndTime" type:"string" required:"true"`
 
-	// 支持按天粒度查询，固定值：Day
+	// 支持按天粒度查询，固定值：Day。
 	DateType *string `location:"querystring" locationName:"DateType" type:"string"`
 
 	// 可以查询单个或多个统计项，如果不填，则查询所有统计项
 	// DataSize：存储量
 	// Flow：外网下行流量
-	// RequestsGet：GET类请求次数
-	// RequestsPut：PUT类请求次数
+	// RequestsGet：GET 类请求次数
+	// RequestsPut：PUT 类请求次数
 	Ks3Products []string `location:"querystrings" locationName:"Ks3Product" type:"list"`
 
-	// TOP排序的Bucket数量，取值范围为[1-500]，默认值为200
+	// TOP 排序的桶数量，取值范围 [1-500]，默认 200。
 	Number *int64 `location:"querystring" locationName:"Number" type:"integer"`
 }
 
 type QueryBucketRankOutput struct {
-	// 查询结果
+	// 查询结果。
 	BucketRankResult *BucketRankResult `locationName:"BucketRankResult" type:"structure"`
 
-	// 响应头
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// HTTP 状态码
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataQueryBucketRankOutput `json:"-" xml:"-"`
@@ -242,34 +241,33 @@ type metadataQueryBucketRankOutput struct {
 }
 
 type BucketRankResult struct {
-	// 响应码
+	// 响应码。
 	Code *string `locationName:"Code" type:"string"`
 
-	// 响应信息
+	// 响应信息。
 	Message *string `locationName:"Message" type:"string"`
 
-	// 桶用量排序数据
+	// 桶用量排序数据。
 	Data *BucketRankData `locationName:"Data" type:"structure"`
 
-	// 请求ID
+	// 请求 ID。
 	RequestId *string `locationName:"RequestId" type:"string"`
 }
 
 type BucketRankData struct {
-	// Bucket的存储量，单位是Bytes
+	// 桶的存储量，单位：字节。
 	DataSize []map[string]*string `locationName:"DataSize" type:"list"`
 
-	// Bucket的外网下行流量，单位是Bytes
+	// 桶的外网下行流量，单位：字节。
 	Flow []map[string]*string `locationName:"Flow" type:"list"`
 
-	// Bucket的GET类请求次数，单位是次
+	// 桶的 GET 类请求次数，单位：次。
 	RequestsGet []map[string]*string `locationName:"RequestsGet" type:"list"`
 
-	// Bucket的PUT类请求次数，单位是次
+	// 桶的 PUT 类请求次数，单位：次。
 	RequestsPut []map[string]*string `locationName:"RequestsPut" type:"list"`
 }
 
-// QueryBucketRankRequest generates a request for the QueryBucketRank operation.
 func (c *BillClient) QueryBucketRankRequest(input *QueryBucketRankInput) (req *aws.Request, output *QueryBucketRankOutput) {
 	op := &aws.Operation{
 		Name:       "QueryBucketRank",
@@ -294,7 +292,7 @@ func (c *BillClient) QueryBucketRankRequest(input *QueryBucketRankInput) (req *a
 	return
 }
 
-// QueryBucketRank 桶用量排序查询
+// QueryBucketRank 桶用量排序查询。
 func (c *BillClient) QueryBucketRank(input *QueryBucketRankInput) (*QueryBucketRankOutput, error) {
 	req, out := c.QueryBucketRankRequest(input)
 	err := req.Send()
@@ -309,13 +307,13 @@ func (c *BillClient) QueryBucketRankWithContext(ctx aws.Context, input *QueryBuc
 }
 
 type QueryKs3CapacityInput struct {
-	// 查询用量开始时间，格式 yyyyMMdd，如 20250901
+	// 查询用量开始时间，格式 yyyyMMdd，如 20250901。
 	StartTime *string `location:"querystring" locationName:"StartTime" type:"string" required:"true"`
 
-	// 查询用量结束时间，格式 yyyyMMdd，如 20250902
+	// 查询用量结束时间，格式 yyyyMMdd，如 20250902。
 	EndTime *string `location:"querystring" locationName:"EndTime" type:"string" required:"true"`
 
-	// 支持按天粒度查询，固定值：Day
+	// 支持按天粒度查询，固定值：Day。
 	DateType *string `location:"querystring" locationName:"DateType" type:"string"`
 
 	// 查询类型
@@ -323,7 +321,7 @@ type QueryKs3CapacityInput struct {
 	// Account：按账号查询
 	SearchType *string `location:"querystring" locationName:"SearchType" type:"string"`
 
-	// 存储空间名称，SearchType 为 Bucket 时必填，最多支持同时查询5个存储桶
+	// 存储空间名称，SearchType 为 Bucket 时必填，最多支持同时查询 5 个存储桶。
 	BucketNames []string `location:"querystrings" locationName:"BucketName" type:"list"`
 
 	// 存储类型，默认 STANDARD
@@ -343,13 +341,13 @@ type QueryKs3CapacityInput struct {
 }
 
 type QueryKs3CapacityOutput struct {
-	// 查询结果
+	// 查询结果。
 	Ks3CapacityResult *Ks3CapacityResult `locationName:"Ks3CapacityResult" type:"structure"`
 
-	// 响应头
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// HTTP 状态码
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataQueryKs3CapacityOutput `json:"-" xml:"-"`
@@ -360,64 +358,63 @@ type metadataQueryKs3CapacityOutput struct {
 }
 
 type Ks3CapacityResult struct {
-	// 响应码
+	// 响应码。
 	Code *string `locationName:"Code" type:"string"`
 
-	// 响应信息
+	// 响应信息。
 	Message *string `locationName:"Message" type:"string"`
 
-	// 桶容量数据
+	// 桶容量数据。
 	Data *Ks3CapacityData `locationName:"Data" type:"structure"`
 
-	// 请求ID
+	// 请求 ID。
 	RequestId *string `locationName:"RequestId" type:"string"`
 }
 
 type Ks3CapacityData struct {
-	// 各桶的容量明细
+	// 各桶的容量明细。
 	Buckets []*Ks3CapacityBucket `locationName:"Buckets" type:"list"`
 
-	// 所有桶按时间粒度汇总的容量
+	// 所有桶按时间粒度汇总的容量。
 	Summary []*Ks3CapacitySummary `locationName:"Summary" type:"list"`
 }
 
 type Ks3CapacityBucket struct {
-	// Bucket的名称
+	// 桶的名称。
 	Name *string `locationName:"Name" type:"string"`
 
-	// 数据开始时间
+	// 数据开始时间。
 	StartTime *string `locationName:"StartTime" type:"string"`
 
-	// 数据结束时间
+	// 数据结束时间。
 	EndTime *string `locationName:"EndTime" type:"string"`
 
-	// 各存储类型的容量，key 为存储类型，如 STANDARD、STANDARD_IA、ARCHIVE
+	// 各存储类型的容量，key 为存储类型，如 STANDARD、STANDARD_IA、ARCHIVE。
 	StorageClasses map[string]*Ks3CapacitySize `locationName:"-" type:"map"`
 }
 
 type Ks3CapacitySummary struct {
-	// 数据开始时间
+	// 数据开始时间。
 	StartTime *string `locationName:"StartTime" type:"string"`
 
-	// 数据结束时间
+	// 数据结束时间。
 	EndTime *string `locationName:"EndTime" type:"string"`
 
-	// 各存储类型的容量，key 为存储类型，如 STANDARD、STANDARD_IA、ARCHIVE
+	// 各存储类型的容量，key 为存储类型，如 STANDARD、STANDARD_IA、ARCHIVE。
 	StorageClasses map[string]*Ks3CapacitySize `locationName:"-" type:"map"`
 }
 
 type Ks3CapacitySize struct {
-	// 总容量，单位是字节
+	// 总容量，单位：字节。
 	TotalSize *string `locationName:"TotalSize" type:"string"`
 
-	// 新增容量，单位是字节
+	// 新增容量，单位：字节。
 	AddSize *string `locationName:"AddSize" type:"string"`
 
-	// 删除容量，单位是字节
+	// 删除容量，单位：字节。
 	DelSize *string `locationName:"DelSize" type:"string"`
 }
 
-// QueryKs3CapacityRequest generates a request for the QueryKs3Capacity operation.
 func (c *BillClient) QueryKs3CapacityRequest(input *QueryKs3CapacityInput) (req *aws.Request, output *QueryKs3CapacityOutput) {
 	op := &aws.Operation{
 		Name:       "QueryKs3Capacity",
@@ -445,7 +442,7 @@ func (c *BillClient) QueryKs3CapacityRequest(input *QueryKs3CapacityInput) (req 
 	return
 }
 
-// QueryKs3Capacity 桶容量详情查询
+// QueryKs3Capacity 桶容量详情查询。
 func (c *BillClient) QueryKs3Capacity(input *QueryKs3CapacityInput) (*QueryKs3CapacityOutput, error) {
 	req, out := c.QueryKs3CapacityRequest(input)
 	err := req.Send()
@@ -460,30 +457,30 @@ func (c *BillClient) QueryKs3CapacityWithContext(ctx aws.Context, input *QueryKs
 }
 
 type QueryKs3TopDataInput struct {
-	// 查询用量开始时间，格式 yyyyMMdd，如 20250901
+	// 查询用量开始时间，格式 yyyyMMdd，如 20250901。
 	StartTime *string `location:"querystring" locationName:"StartTime" type:"string" required:"true"`
 
-	// 查询用量结束时间，格式 yyyyMMdd，如 20250902
+	// 查询用量结束时间，格式 yyyyMMdd，如 20250902。
 	EndTime *string `location:"querystring" locationName:"EndTime" type:"string" required:"true"`
 
-	// 支持按天粒度查询，固定值：Day
+	// 支持按天粒度查询，固定值：Day。
 	DateType *string `location:"querystring" locationName:"DateType" type:"string"`
 
-	// 存储空间名称，最多支持同时查询5个存储桶
+	// 存储空间名称，最多支持同时查询 5 个存储桶。
 	BucketNames []string `location:"querystrings" locationName:"Bucketname" type:"list" required:"true"`
 
-	// 流量统计维度，可选值：Object、Referer、IP、UA、Domain，返回TOP200数据
+	// 流量统计维度，可选值：Object、Referer、IP、UA、Domain，返回 TOP200 数据。
 	Transfers []string `location:"querystrings" locationName:"Transfer" type:"list"`
 
-	// 请求次数统计维度，可选值：Object、Referer、IP、UA、Domain，返回TOP200数据
+	// 请求次数统计维度，可选值：Object、Referer、IP、UA、Domain，返回 TOP200 数据。
 	Requests []string `location:"querystrings" locationName:"Request" type:"list"`
 
-	// TOP数据来源
+	// TOP 数据来源
 	// NetworkDown：外网下行 + 内网下行
-	// CDN：CDN回源
+	// CDN：CDN 回源
 	TopDataSource *string `location:"querystring" locationName:"TopDataSource" type:"string"`
 
-	// TOP数据存储类型
+	// TOP 数据存储类型
 	// Standard：标准存储
 	// Standard_IA：低频存储
 	// Archive：归档存储
@@ -491,13 +488,13 @@ type QueryKs3TopDataInput struct {
 }
 
 type QueryKs3TopDataOutput struct {
-	// 查询结果
+	// 查询结果。
 	Ks3TopDataResult *Ks3TopDataResult `locationName:"Ks3TopDataResult" type:"structure"`
 
-	// 响应头
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// HTTP 状态码
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataQueryKs3TopDataOutput `json:"-" xml:"-"`
@@ -508,46 +505,45 @@ type metadataQueryKs3TopDataOutput struct {
 }
 
 type Ks3TopDataResult struct {
-	// 响应码
+	// 响应码。
 	Code *string `locationName:"Code" type:"string"`
 
-	// 响应信息
+	// 响应信息。
 	Message *string `locationName:"Message" type:"string"`
 
-	// TOP用量数据
+	// TOP 用量数据
 	Data *Ks3TopData `locationName:"Data" type:"structure"`
 
-	// 请求ID
+	// 请求 ID。
 	RequestId *string `locationName:"RequestId" type:"string"`
 }
 
 type Ks3TopData struct {
-	// 包含一个或多个Bucket的列表
+	// 包含一个或多个桶的列表。
 	Buckets []*Ks3TopDataBucket `locationName:"Buckets" type:"list"`
 }
 
 type Ks3TopDataBucket struct {
-	// Bucket的名称
+	// 桶的名称。
 	Name *string `locationName:"Name" type:"string"`
 
-	// 数据开始时间
+	// 数据开始时间。
 	StartTime *string `locationName:"StartTime" type:"string"`
 
-	// 数据结束时间
+	// 数据结束时间。
 	EndTime *string `locationName:"EndTime" type:"string"`
 
-	// 流量TOP数据，key 为统计维度（Object、Referer、IP、UA、Domain），value 为该维度下的 TOP 数据项
+	// 流量 TOP 数据，key 为统计维度（Object、Referer、IP、UA、Domain），value 为该维度下的 TOP 数据项。
 	Transfer map[string][]Ks3TopItem `locationName:"Transfer" type:"map"`
 
-	// 请求次数TOP数据，key 为统计维度（Object、Referer、IP、UA、Domain），value 为该维度下的 TOP 数据项
+	// 请求次数 TOP 数据，key 为统计维度（Object、Referer、IP、UA、Domain），value 为该维度下的 TOP 数据项。
 	Request map[string][]Ks3TopItem `locationName:"Request" type:"map"`
 }
 
-// Ks3TopItem 单条TOP数据项，key 为维度名（object、referer、ip、ua、domain），
-// 另含 traffic（流量）或 times（请求次数）
+// Ks3TopItem 单条 TOP 数据项，key 为维度名（object、referer、ip、ua、domain），
+// 另含 traffic（流量）或 times（请求次数）。
 type Ks3TopItem map[string]*string
 
-// QueryKs3TopDataRequest generates a request for the QueryKs3TopData operation.
 func (c *BillClient) QueryKs3TopDataRequest(input *QueryKs3TopDataInput) (req *aws.Request, output *QueryKs3TopDataOutput) {
 	op := &aws.Operation{
 		Name:       "QueryKs3TopData",
@@ -568,7 +564,7 @@ func (c *BillClient) QueryKs3TopDataRequest(input *QueryKs3TopDataInput) (req *a
 	return
 }
 
-// QueryKs3TopData TOP用量查询
+// QueryKs3TopData TOP 用量查询。
 func (c *BillClient) QueryKs3TopData(input *QueryKs3TopDataInput) (*QueryKs3TopDataOutput, error) {
 	req, out := c.QueryKs3TopDataRequest(input)
 	err := req.Send()
