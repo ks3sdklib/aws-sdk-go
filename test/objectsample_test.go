@@ -295,6 +295,131 @@ func (s *Ks3utilCommandSuite) TestGetObjectByLimit(c *C) {
 	c.Assert(err, IsNil)
 }
 
+// TestPutObjectByClientLimit 客户端上传限速示例
+func (s *Ks3utilCommandSuite) TestPutObjectByClientLimit(c *C) {
+	// 测试结束后重置限速，避免影响其它用例
+	defer func() {
+		client.Config.UploadBandwidthLimit = nil
+		client.Config.DownloadBandwidthLimit = nil
+	}()
+
+	object := randLowStr(10)
+	createFile(object, 1024*1024*1) // 1MB大小的文件
+	defer os.Remove(object)
+
+	// LimitUploadBandwidth 限制上传速度 100KB/s
+	client.LimitUploadBandwidth(1024 * 100)
+	fd, _ := os.Open(object)
+	startTime := time.Now()
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   fd,
+	})
+	elapsed := time.Since(startTime)
+	c.Assert(err, IsNil)
+	fmt.Println("LimitUploadBandwidth elapsed:", elapsed)
+	c.Assert(elapsed >= 7*time.Second, Equals, true)
+
+	// LimitBandwidth 同时限制上传和下载速度 100KB/s（此处验证上传方向）
+	client.LimitBandwidth(1024 * 100)
+	fd, _ = os.Open(object)
+	startTime = time.Now()
+	_, err = client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   fd,
+	})
+	elapsed = time.Since(startTime)
+	c.Assert(err, IsNil)
+	fmt.Println("LimitBandwidth elapsed:", elapsed)
+	c.Assert(elapsed >= 7*time.Second, Equals, true)
+
+	// 分片并发上传，各分片共享同一上传限速器，总带宽受控
+	client.LimitUploadBandwidth(1024 * 100)
+	startTime = time.Now()
+	_, err = client.UploadFile(&s3.UploadFileInput{
+		Bucket:     aws.String(bucket),
+		Key:        aws.String(object),
+		UploadFile: aws.String(object),
+		PartSize:   aws.Long(256 * 1024),
+		TaskNum:    aws.Long(4),
+	})
+	elapsed = time.Since(startTime)
+	c.Assert(err, IsNil)
+	fmt.Println("UploadFile elapsed:", elapsed)
+	c.Assert(elapsed >= 7*time.Second, Equals, true)
+}
+
+// TestGetObjectByClientLimit 客户端下载限速示例
+func (s *Ks3utilCommandSuite) TestGetObjectByClientLimit(c *C) {
+	// 测试结束后重置限速，避免影响其它用例
+	defer func() {
+		client.Config.UploadBandwidthLimit = nil
+		client.Config.DownloadBandwidthLimit = nil
+	}()
+
+	object := randLowStr(10)
+	createFile(object, 1024*1024*1) // 1MB大小的文件
+	defer os.Remove(object)
+	// 上传源对象（不限速）
+	fd, _ := os.Open(object)
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   fd,
+	})
+	c.Assert(err, IsNil)
+
+	// LimitDownloadBandwidth 限制下载速度 100KB/s
+	client.LimitDownloadBandwidth(1024 * 100)
+	startTime := time.Now()
+	resp, err := client.GetObject(&s3.GetObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	// 限速发生在读取响应体时
+	_, err = io.Copy(io.Discard, resp.Body)
+	elapsed := time.Since(startTime)
+	resp.Body.Close()
+	c.Assert(err, IsNil)
+	fmt.Println("LimitDownloadBandwidth elapsed:", elapsed)
+	c.Assert(elapsed >= 7*time.Second, Equals, true)
+
+	// LimitBandwidth 同时限制上传和下载速度 100KB/s（此处验证下载方向）
+	client.LimitBandwidth(1024 * 100)
+	startTime = time.Now()
+	resp, err = client.GetObject(&s3.GetObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	_, err = io.Copy(io.Discard, resp.Body)
+	elapsed = time.Since(startTime)
+	resp.Body.Close()
+	c.Assert(err, IsNil)
+	fmt.Println("LimitBandwidth elapsed:", elapsed)
+	c.Assert(elapsed >= 7*time.Second, Equals, true)
+
+	// 分片并发下载，各分片共享同一下载限速器，总带宽受控
+	downloadFile := "./" + object + ".download"
+	defer os.Remove(downloadFile)
+	client.LimitDownloadBandwidth(1024 * 100)
+	startTime = time.Now()
+	_, err = client.DownloadFile(&s3.DownloadFileInput{
+		Bucket:       aws.String(bucket),
+		Key:          aws.String(object),
+		DownloadFile: aws.String(downloadFile),
+		PartSize:     aws.Long(256 * 1024),
+		TaskNum:      aws.Long(4),
+	})
+	elapsed = time.Since(startTime)
+	c.Assert(err, IsNil)
+	fmt.Println("DownloadFile elapsed:", elapsed)
+	c.Assert(elapsed >= 7*time.Second, Equals, true)
+}
+
 // TestGetObject 下载示例
 func (s *Ks3utilCommandSuite) TestGetObject(c *C) {
 	s.PutObject(key, c)
