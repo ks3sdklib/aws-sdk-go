@@ -1,6 +1,7 @@
 package aws
 
 import (
+	"context"
 	"io"
 	"sync"
 	"time"
@@ -36,10 +37,10 @@ func NewBandwidthLimiter(bytesPerSecond int64) *BandwidthLimiter {
 	}
 }
 
-// Wait 阻塞直到允许读取 n 个字节。
-func (l *BandwidthLimiter) Wait(n int64) {
+// Wait 阻塞直到允许读取 n 个字节；ctx 被取消时提前返回其错误。
+func (l *BandwidthLimiter) Wait(ctx context.Context, n int64) error {
 	if l == nil || l.rate <= 0 || n <= 0 {
-		return
+		return nil
 	}
 	l.mu.Lock()
 	now := time.Now()
@@ -57,20 +58,32 @@ func (l *BandwidthLimiter) Wait(n int64) {
 	}
 	l.mu.Unlock()
 	if wait > 0 {
-		time.Sleep(wait)
+		if ctx == nil {
+			time.Sleep(wait)
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(wait):
+		}
 	}
+	return nil
 }
 
 // bandwidthLimitedReadCloser 按限速器节流的读取器。
 type bandwidthLimitedReadCloser struct {
 	io.ReadCloser
 	limiter *BandwidthLimiter
+	ctx     context.Context
 }
 
 func (r *bandwidthLimitedReadCloser) Read(p []byte) (int, error) {
 	n, err := r.ReadCloser.Read(p)
 	if n > 0 {
-		r.limiter.Wait(int64(n))
+		if waitErr := r.limiter.Wait(r.ctx, int64(n)); waitErr != nil {
+			return n, waitErr
+		}
 	}
 	return n, err
 }
@@ -82,7 +95,7 @@ func (r *bandwidthLimitedReadCloser) Reset() {
 	}
 }
 
-// NewBandwidthLimitedReadCloser 用限速器包装读取器。
-func NewBandwidthLimitedReadCloser(rc io.ReadCloser, limiter *BandwidthLimiter) io.ReadCloser {
-	return &bandwidthLimitedReadCloser{ReadCloser: rc, limiter: limiter}
+// NewBandwidthLimitedReadCloser 用限速器包装读取器，ctx 用于中断限速等待。
+func NewBandwidthLimitedReadCloser(rc io.ReadCloser, limiter *BandwidthLimiter, ctx context.Context) io.ReadCloser {
+	return &bandwidthLimitedReadCloser{ReadCloser: rc, limiter: limiter, ctx: ctx}
 }

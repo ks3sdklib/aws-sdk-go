@@ -185,140 +185,6 @@ func (c *S3) PutObjectWithContext(ctx aws.Context, input *PutObjectInput) (*PutO
 	return out, err
 }
 
-type PutReaderInput struct {
-	// 存储桶名称。
-	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
-
-	// 对象 Key。
-	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
-
-	// 对象数据。
-	Body io.Reader `type:"blob"`
-
-	// 应用于对象的预定义 ACL。
-	ACL *string `location:"header" locationName:"x-amz-acl" type:"string"`
-
-	// 指定请求/响应链路上的缓存行为。
-	CacheControl *string `location:"header" locationName:"Cache-Control" type:"string"`
-
-	// 指定对象的呈现方式（如内联显示或以附件下载）。
-	ContentDisposition *string `location:"header" locationName:"Content-Disposition" type:"string"`
-
-	// 指定对象内容的编码方式（如 gzip），客户端需据此解码以还原媒体类型。
-	ContentEncoding *string `location:"header" locationName:"Content-Encoding" type:"string"`
-
-	// 对象内容使用的语言（如 zh-CN）。
-	ContentLanguage *string `location:"header" locationName:"Content-Language" type:"string"`
-
-	// 对象大小，单位：字节。
-	ContentLength *int64 `location:"header" locationName:"Content-Length" type:"integer"`
-
-	// 描述对象数据格式的标准 MIME 类型。
-	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
-
-	// 对象不再可被缓存的时间。
-	Expires *time.Time `location:"header" locationName:"Expires" type:"timestamp" timestampFormat:"rfc822"`
-
-	// 授予被授权者对对象的完全控制权限。
-	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
-
-	// 允许被授权者读取对象数据及其元数据。
-	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
-
-	// 授予被授权者写入对象的权限。
-	GrantWrite *string `location:"header" locationName:"x-amz-grant-write" type:"string"`
-
-	// 随对象一起存储的元数据。
-	Metadata map[string]*string `location:"headers" locationName:"x-amz-meta-" type:"map"`
-
-	// 指定对象标签，如 TagA=A&TagB=B；Key、Value 需先做 URL 编码，无 "=" 时 Value 视为空字符串。
-	Tagging *string `location:"header" locationName:"x-amz-tagging" type:"string"`
-
-	// 指定是否禁止覆盖同名对象。
-	ForbidOverwrite *bool `location:"header" locationName:"x-amz-forbid-overwrite" type:"boolean"`
-
-	// 指定加密对象时使用的算法（如 AES256、SM4）。
-	SSECustomerAlgorithm *string `location:"header" locationName:"x-amz-server-side-encryption-customer-algorithm" type:"string"`
-
-	// 使用用户指定的密钥进行服务端加密。
-	SSECustomerKey *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key" type:"string"`
-
-	// 加密密钥的 128 位 MD5 摘要（按 RFC 1321 计算）。
-	SSECustomerKeyMD5 *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key-MD5" type:"string"`
-
-	// 指定用于对象加密的 KMS 密钥 ID。
-	SSEKMSKeyID *string `location:"header" locationName:"x-amz-server-side-encryption-aws-kms-key-id" type:"string"`
-
-	// 在 KS3 中存储该对象时使用的服务端加密算法（如 AES256、SM4）。
-	ServerSideEncryption *string `location:"header" locationName:"x-amz-server-side-encryption" type:"string"`
-
-	// 对象的存储类型，默认为 STANDARD。
-	StorageClass *string `location:"header" locationName:"x-amz-storage-class" type:"string"`
-
-	// 对象的重定向地址，以 /、http:// 或 https:// 开头。
-	WebsiteRedirectLocation *string `location:"header" locationName:"x-amz-website-redirect-location" type:"string"`
-
-	ContentMaxLength *int64 `location:"header" locationName:"x-amz-content-maxlength" type:"integer"`
-
-	CallbackUrl *string `location:"header" locationName:"x-kss-callbackurl" type:"string"`
-
-	CallbackBody *string `location:"header" locationName:"x-kss-callbackbody" type:"string"`
-
-	// 单次请求的带宽限制，单位：bit。例如 10 * 1024 * 1024 * 8 表示 10MB/s。
-	TrafficLimit *int64 `location:"header" locationName:"x-kss-traffic-limit" type:"integer"`
-
-	ContentMD5 *string `location:"header" locationName:"Content-MD5" type:"string"`
-
-	// 进度回调函数。
-	ProgressFn aws.ProgressFunc `location:"function"`
-
-	// 扩展请求头，用于设置其它字段未覆盖的请求头。
-	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
-
-	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
-	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
-
-	metadataPutObjectInput `json:"-" xml:"-"`
-}
-
-func (c *S3) PutReaderRequest(input *PutReaderInput) (req *aws.Request, output *PutObjectOutput) {
-	op := &aws.Operation{
-		Name:       "PutObject",
-		HTTPMethod: "PUT",
-		HTTPPath:   "/{Bucket}/{Key+}",
-	}
-
-	if input == nil {
-		input = &PutReaderInput{}
-	}
-	input.Body = &Body{io.NopCloser(input.Body)}
-
-	req = c.newRequest(op, input, output)
-	if c.Config.CrcCheckEnabled {
-		req.Handlers.CheckCrc64.PushBack(CheckUploadCrc64)
-	}
-	if input.ProgressFn != nil {
-		req.ProgressFn = input.ProgressFn
-	}
-	output = &PutObjectOutput{}
-	req.Data = output
-	return
-}
-
-// PutReader 向桶中添加对象。
-func (c *S3) PutReader(input *PutReaderInput) (*PutObjectOutput, error) {
-	req, out := c.PutReaderRequest(input)
-	err := req.Send()
-	return out, err
-}
-
-func (c *S3) PutReaderWithContext(ctx aws.Context, input *PutReaderInput) (*PutObjectOutput, error) {
-	req, out := c.PutReaderRequest(input)
-	req.SetContext(ctx)
-	err := req.Send()
-	return out, err
-}
-
 type AppendObjectInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
@@ -680,7 +546,7 @@ type FetchObjectInput struct {
 	SourceUrl *string `location:"header" locationName:"x-kss-sourceurl" type:"string" required:"true"`
 
 	// 应用于对象的预定义 ACL。
-	ACL *string `location:"header" locationName:"x-amz-acl" type:"string"`
+	ACL *string `location:"header" locationName:"x-kss-acl" type:"string"`
 
 	// 指定请求/响应链路上的缓存行为。
 	CacheControl *string `location:"header" locationName:"Cache-Control" type:"string"`
@@ -1223,9 +1089,6 @@ type DeleteObjectInput struct {
 
 	// 对象 Key。
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
-
-	// 认证设备序列号、一个空格以及认证设备上显示的值的拼接。
-	MFA *string `location:"header" locationName:"x-amz-mfa" type:"string"`
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 

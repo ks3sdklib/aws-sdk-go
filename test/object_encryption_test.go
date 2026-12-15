@@ -13,7 +13,7 @@ import (
 var customerKey = "<encryption_key>"
 
 // PUT Object with SSE-S3
-func (s *Ks3utilCommandSuite) TestPutObjectWithSSE_S3(c *C) {
+func (s *KS3TestSuite) TestPutObjectWithSSE_S3(c *C) {
 	// 上传加密对象，SSE-S3
 	object := randLowStr(10)
 	createFile(object, 1024*1024*1)
@@ -51,7 +51,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectWithSSE_S3(c *C) {
 }
 
 // PUT Object with SSE-C
-func (s *Ks3utilCommandSuite) TestPutObjectWithSSE_C(c *C) {
+func (s *KS3TestSuite) TestPutObjectWithSSE_C(c *C) {
 	// 上传加密对象，SSE-C
 	object := randLowStr(10)
 	createFile(object, 1024*1024*1)
@@ -100,7 +100,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectWithSSE_C(c *C) {
 }
 
 // Copy Object with SSE-S3
-func (s *Ks3utilCommandSuite) TestCopyObjectWithSSE_S3(c *C) {
+func (s *KS3TestSuite) TestCopyObjectWithSSE_S3(c *C) {
 	// 上传加密对象，SSE-S3
 	object := randLowStr(10)
 	createFile(object, 1024*1024*1)
@@ -138,7 +138,7 @@ func (s *Ks3utilCommandSuite) TestCopyObjectWithSSE_S3(c *C) {
 }
 
 // Copy Object with SSE-C
-func (s *Ks3utilCommandSuite) TestCopyObjectWithSSE_C(c *C) {
+func (s *KS3TestSuite) TestCopyObjectWithSSE_C(c *C) {
 	// 上传加密对象，SSE-C
 	object := randLowStr(10)
 	createFile(object, 1024*1024*1)
@@ -179,7 +179,7 @@ func (s *Ks3utilCommandSuite) TestCopyObjectWithSSE_C(c *C) {
 }
 
 // Multipart Upload with SSE-S3
-func (s *Ks3utilCommandSuite) TestMultipartUploadWithSSE_S3(c *C) {
+func (s *KS3TestSuite) TestMultipartUploadWithSSE_S3(c *C) {
 	// 上传加密对象，SSE-S3
 	object := randLowStr(10)
 	createFile(object, 1024*1024*12)
@@ -242,7 +242,7 @@ func (s *Ks3utilCommandSuite) TestMultipartUploadWithSSE_S3(c *C) {
 }
 
 // Multipart Upload with SSE-C
-func (s *Ks3utilCommandSuite) TestMultipartUploadWithSSE_C(c *C) {
+func (s *KS3TestSuite) TestMultipartUploadWithSSE_C(c *C) {
 	// 上传加密对象，SSE-C
 	object := randLowStr(10)
 	createFile(object, 1024*1024*12)
@@ -313,7 +313,7 @@ func (s *Ks3utilCommandSuite) TestMultipartUploadWithSSE_C(c *C) {
 }
 
 // Append Object with SSE-S3
-func (s *Ks3utilCommandSuite) TestAppendObjectWithSSE_S3(c *C) {
+func (s *KS3TestSuite) TestAppendObjectWithSSE_S3(c *C) {
 	// 上传加密对象，SSE-S3
 	object := randLowStr(10)
 	createFile(object, 1024*1024*1)
@@ -352,7 +352,7 @@ func (s *Ks3utilCommandSuite) TestAppendObjectWithSSE_S3(c *C) {
 }
 
 // Append Object with SSE-C
-func (s *Ks3utilCommandSuite) TestAppendObjectWithSSE_C(c *C) {
+func (s *KS3TestSuite) TestAppendObjectWithSSE_C(c *C) {
 	// 上传加密对象，SSE-C
 	object := randLowStr(10)
 	createFile(object, 1024*1024*1)

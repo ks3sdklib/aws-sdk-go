@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/url"
 	"os"
+	"strings"
 )
 
 // GetBase64MD5Str 计算字符串 MD5 摘要的 Base64 编码值。
@@ -53,7 +54,12 @@ func BuildCopySource(bucket *string, key *string) string {
 	if bucket == nil || key == nil {
 		return ""
 	}
-	return "/" + *bucket + "/" + url.QueryEscape(*key)
+	// QueryEscape 将空格编码为 "+"、斜杠编码为 "%2F"，需还原为路径编码
+	escapedKey := strings.ReplaceAll(url.QueryEscape(*key), "+", "%20")
+	escapedKey = strings.ReplaceAll(escapedKey, "%2F", "/")
+	copySource := "/" + *bucket + "/" + escapedKey
+	// 连续斜杠只保留第一个作为分隔符，其余编码为 %2F
+	return strings.ReplaceAll(copySource, "//", "/%2F")
 }
 
 // GetCannedACL 获取访问控制权限。

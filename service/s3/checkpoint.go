@@ -104,7 +104,7 @@ func generateUploadCpFilePath(request *UploadFileInput) (string, error) {
 	if baseDir == "" {
 		dir = os.TempDir()
 	} else {
-		dir = filepath.Dir(baseDir)
+		dir = baseDir
 	}
 
 	cpFilePath := filepath.Join(dir, fmt.Sprintf("%v-%v%v", srcHash, destHash, CheckpointFileSuffixUploader))
@@ -122,23 +122,22 @@ func (cp *UploadCheckpoint) load() error {
 		return nil
 	}
 
-	// 读取断点文件
+	// 断点文件不可读或损坏时删除并从头开始，不影响任务本身
+	ucp := UploadCheckpoint{}
 	contents, err := os.ReadFile(cp.CpFilePath)
 	if err != nil {
-		return err
+		cp.remove()
+		return nil
 	}
-
-	ucp := UploadCheckpoint{}
 	if err = json.Unmarshal(contents, &ucp); err != nil {
-		return err
+		cp.remove()
+		return nil
 	}
 
-	// 判断断点文件是否有效
+	// 断点文件失效（本地文件已变化等）时删除并放弃续传，避免复用旧分片
 	if !cp.isValid(ucp) {
-		err := cp.remove()
-		if err != nil {
-			return err
-		}
+		cp.remove()
+		return nil
 	}
 
 	// 读取断点文件成功，将断点文件中的信息赋值给当前对象
@@ -260,7 +259,7 @@ func generateDownloadCpFilePath(request *DownloadFileInput) (string, error) {
 	if baseDir == "" {
 		dir = os.TempDir()
 	} else {
-		dir = filepath.Dir(baseDir)
+		dir = baseDir
 	}
 
 	cpFilePath := filepath.Join(dir, fmt.Sprintf("%v-%v%v", srcHash, destHash, CheckpointFileSuffixDownloader))
@@ -278,18 +277,19 @@ func (cp *DownloadCheckpoint) load() error {
 		return nil
 	}
 
-	// 读取断点文件
+	// 断点文件不可读或损坏时删除并从头开始，不影响任务本身
+	dcp := DownloadCheckpoint{}
 	contents, err := os.ReadFile(cp.CpFilePath)
 	if err != nil {
-		return err
+		cp.remove()
+		return nil
 	}
-
-	dcp := DownloadCheckpoint{}
 	if err = json.Unmarshal(contents, &dcp); err != nil {
-		return err
+		cp.remove()
+		return nil
 	}
 
-	// 判断断点文件是否有效
+	// 断点文件失效（下载文件已变化等）时删除并放弃续传，避免复用旧分片
 	if !cp.isValid(dcp) {
 		cp.remove()
 		return nil
@@ -413,7 +413,7 @@ func generateCopyCpFilePath(request *CopyFileInput) (string, error) {
 	if baseDir == "" {
 		dir = os.TempDir()
 	} else {
-		dir = filepath.Dir(baseDir)
+		dir = baseDir
 	}
 
 	cpFilePath := filepath.Join(dir, fmt.Sprintf("%v-%v%v", srcHash, destHash, CheckpointFileSuffixCopier))
@@ -431,23 +431,22 @@ func (cp *CopyCheckpoint) load() error {
 		return nil
 	}
 
-	// 读取断点文件
+	// 断点文件不可读或损坏时删除并从头开始，不影响任务本身
+	ccp := CopyCheckpoint{}
 	contents, err := os.ReadFile(cp.CpFilePath)
 	if err != nil {
-		return err
+		cp.remove()
+		return nil
 	}
-
-	ccp := CopyCheckpoint{}
 	if err = json.Unmarshal(contents, &ccp); err != nil {
-		return err
+		cp.remove()
+		return nil
 	}
 
-	// 判断断点文件是否有效
+	// 断点文件失效（源/目标对象已变化等）时删除并放弃续传，避免复用旧分片
 	if !cp.isValid(ccp) {
-		err := cp.remove()
-		if err != nil {
-			return err
-		}
+		cp.remove()
+		return nil
 	}
 
 	// 读取断点文件成功，将断点文件中的信息赋值给当前对象

@@ -60,11 +60,13 @@ func (t *Tagging) ToString() string {
 	}
 
 	var builder strings.Builder
-	for i := 0; i < len(t.TagSet); i++ {
-		if i > 0 {
+	for _, tag := range t.TagSet {
+		if tag == nil {
+			continue
+		}
+		if builder.Len() > 0 {
 			builder.WriteString("&")
 		}
-		tag := t.TagSet[i]
 		encodedKey := url.QueryEscape(aws.ToString(tag.Key))
 		encodedValue := url.QueryEscape(aws.ToString(tag.Value))
 		builder.WriteString(encodedKey)

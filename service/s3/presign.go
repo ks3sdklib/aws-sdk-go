@@ -76,13 +76,13 @@ type GeneratePresignedUrlOutput struct {
 
 // GeneratePresignedUrl 为对象生成预签名 URL。
 func (c *S3) GeneratePresignedUrl(input *GeneratePresignedUrlInput) (url string, err error) {
+	if input == nil {
+		input = &GeneratePresignedUrlInput{}
+	}
+
 	op := &aws.Operation{
 		HTTPMethod: string(input.HTTPMethod),
 		HTTPPath:   "/{Bucket}/{Key+}",
-	}
-
-	if input == nil {
-		input = &GeneratePresignedUrlInput{}
 	}
 
 	if input.ExtendHeaders == nil {
@@ -117,7 +117,10 @@ func (c *S3) GeneratePresignedUrl(input *GeneratePresignedUrlInput) (url string,
 	} else {
 		req.ExpireTime = input.Expires + time.Now().Unix()
 	}
-	req.Sign()
+
+	if err := req.Sign(); err != nil {
+		return "", err
+	}
 
 	return req.HTTPRequest.URL.String(), nil
 }

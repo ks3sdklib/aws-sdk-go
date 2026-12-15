@@ -24,11 +24,18 @@ type metadataPutBucketQosInput struct {
 	SDKShapeTraits bool `type:"structure" payload:"BucketQosConfiguration"`
 }
 
+// BucketQosConfiguration 桶流控配额配置。
 type BucketQosConfiguration struct {
-	// 桶名称，仅 ListBucketQos 响应返回。
+	// 桶流控配额列表。
+	Quotas []*BucketQosQuota `locationName:"Quota" type:"list" flattened:"true" required:"true"`
+}
+
+// ListBucketQosConfiguration ListBucketQos 响应中的单个桶流控配置。
+type ListBucketQosConfiguration struct {
+	// 桶名称。
 	BucketName *string `locationName:"BucketName" type:"string"`
 
-	// 设置桶流控配额。
+	// 桶流控配额列表。
 	Quotas []*BucketQosQuota `locationName:"Quota" type:"list" flattened:"true" required:"true"`
 }
 
@@ -184,7 +191,7 @@ type ListBucketQosOutput struct {
 	TotalBandwidthSummary *BucketQosTotalBandwidthSummary `locationName:"TotalBandwidthSummary" type:"structure"`
 
 	// 有流控规则的桶配置列表。
-	BucketQosConfigurations []*BucketQosConfiguration `locationName:"BucketQosConfiguration" type:"list" flattened:"true"`
+	BucketQosConfigurations []*ListBucketQosConfiguration `locationName:"BucketQosConfiguration" type:"list" flattened:"true"`
 
 	// 下一页分页令牌，全部列举完则不返回。
 	NextToken *string `locationName:"NextToken" type:"string"`

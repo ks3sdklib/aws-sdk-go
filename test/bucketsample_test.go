@@ -9,7 +9,7 @@ import (
 )
 
 // TestListBuckets 列举桶过滤
-func (s *Ks3utilCommandSuite) TestListBuckets(c *C) {
+func (s *KS3TestSuite) TestListBuckets(c *C) {
 	// 创建不同存储类型的测试桶
 	bucketName1 := commonNamePrefix + "list1-" + randLowStr(8)
 	bucketName2 := commonNamePrefix + "list2-" + randLowStr(8)
@@ -69,7 +69,7 @@ func (s *Ks3utilCommandSuite) TestListBuckets(c *C) {
 }
 
 // TestBucket 创建bucket
-func (s *Ks3utilCommandSuite) TestBucket(c *C) {
+func (s *KS3TestSuite) TestBucket(c *C) {
 	// 创建bucket
 	bucketName := commonNamePrefix + randLowStr(10)
 	_, err := client.CreateBucket(&s3.CreateBucketInput{
@@ -118,7 +118,7 @@ func (s *Ks3utilCommandSuite) TestBucket(c *C) {
 }
 
 // TestBucketAcl bucket acl
-func (s *Ks3utilCommandSuite) TestBucketAcl(c *C) {
+func (s *KS3TestSuite) TestBucketAcl(c *C) {
 	_, err := client.PutBucketACL(&s3.PutBucketACLInput{
 		Bucket: aws.String(bucket),
 		ACL:    aws.String(s3.ACLPublicRead),
@@ -133,7 +133,7 @@ func (s *Ks3utilCommandSuite) TestBucketAcl(c *C) {
 }
 
 // TestBucketLifecycle bucket lifecycle
-func (s *Ks3utilCommandSuite) TestBucketLifecycle(c *C) {
+func (s *KS3TestSuite) TestBucketLifecycle(c *C) {
 	// 设置桶访问追踪配置
 	_, err := client.PutBucketAccessMonitor(&s3.PutBucketAccessMonitorInput{
 		Bucket: aws.String(bucket),
@@ -364,7 +364,7 @@ func (s *Ks3utilCommandSuite) TestBucketLifecycle(c *C) {
 }
 
 // TestBucketCors bucket cors
-func (s *Ks3utilCommandSuite) TestBucketCors(c *C) {
+func (s *KS3TestSuite) TestBucketCors(c *C) {
 	// 配置CORS规则
 	corsConfiguration := &s3.CORSConfiguration{
 		Rules: []*s3.CORSRule{
@@ -434,7 +434,7 @@ func (s *Ks3utilCommandSuite) TestBucketCors(c *C) {
 }
 
 // TestSetBucketLog bucket log
-func (s *Ks3utilCommandSuite) TestSetBucketLog(c *C) {
+func (s *KS3TestSuite) TestSetBucketLog(c *C) {
 	logStatus := &s3.BucketLoggingStatus{
 		LoggingEnabled: &s3.LoggingEnabled{
 			TargetBucket: aws.String(bucket),
@@ -454,7 +454,7 @@ func (s *Ks3utilCommandSuite) TestSetBucketLog(c *C) {
 }
 
 // TestBucketMirror bucket mirror
-func (s *Ks3utilCommandSuite) TestBucketMirror(c *C) {
+func (s *KS3TestSuite) TestBucketMirror(c *C) {
 	bucketMirror := &s3.BucketMirror{
 		Version:          aws.String("V3"),   //回源类型
 		UseDefaultRobots: aws.Boolean(false), //是否使用默认的robots.txt，如果为true则会在bucket下生成一个robots.txt。
@@ -574,7 +574,7 @@ func (s *Ks3utilCommandSuite) TestBucketMirror(c *C) {
 }
 
 // TestBucketPolicy bucket policy
-func (s *Ks3utilCommandSuite) TestBucketPolicy(c *C) {
+func (s *KS3TestSuite) TestBucketPolicy(c *C) {
 	_, err := client.PutBucketPolicy(&s3.PutBucketPolicyInput{
 		Bucket: aws.String(bucket),
 		Policy: aws.String("{\"Statement\":[{\"Resource\":[\"krn:ksc:ks3:::" + bucket + "/中文22prefix\"],\"Action\":[\"ks3:AbortMultipartUpload\",\"ks3:DeleteObject\"],\"Principal\":{\"KSC\":[\"*\"]},\"Effect\":\"Allow\"}]}"), //项目ID
@@ -595,7 +595,7 @@ func (s *Ks3utilCommandSuite) TestBucketPolicy(c *C) {
 var bucketTimeout = time.Microsecond * 10
 
 // TestPutBucketPolicyWithContext 通过 context 超时取消桶策略写入（WithContext 版）。
-func (s *Ks3utilCommandSuite) TestPutBucketPolicyWithContext(c *C) {
+func (s *KS3TestSuite) TestPutBucketPolicyWithContext(c *C) {
 	// 配置Policy规则
 	policy := "{\"Statement\":[{\"Resource\":[\"krn:ksc:ks3:::" + bucket + "/中文22prefix\"],\"Action\":[\"ks3:AbortMultipartUpload\",\"ks3:DeleteObject\"],\"Principal\":{\"KSC\":[\"*\"]},\"Effect\":\"Allow\"}]}"
 	// 正常写入Policy（不设置超时）
@@ -631,7 +631,7 @@ func (s *Ks3utilCommandSuite) TestPutBucketPolicyWithContext(c *C) {
 }
 
 // TestBucketDecompressPolicy bucket decompress policy
-func (s *Ks3utilCommandSuite) TestBucketDecompressPolicy(c *C) {
+func (s *KS3TestSuite) TestBucketDecompressPolicy(c *C) {
 	_, err := client.PutBucketDecompressPolicy(&s3.PutBucketDecompressPolicyInput{
 		Bucket: aws.String(bucket),
 		BucketDecompressPolicy: &s3.BucketDecompressPolicy{
@@ -682,7 +682,7 @@ func (s *Ks3utilCommandSuite) TestBucketDecompressPolicy(c *C) {
 }
 
 // TestBucketRetention bucket retention
-func (s *Ks3utilCommandSuite) TestBucketRetention(c *C) {
+func (s *KS3TestSuite) TestBucketRetention(c *C) {
 	retentionBucket := commonNamePrefix + randLowStr(10)
 	s.CreateBucket(retentionBucket, c)
 	_, err := client.PutBucketRetention(&s3.PutBucketRetentionInput{
@@ -713,7 +713,7 @@ func (s *Ks3utilCommandSuite) TestBucketRetention(c *C) {
 }
 
 // TestBucketReplication bucket replication
-func (s *Ks3utilCommandSuite) TestBucketReplication(c *C) {
+func (s *KS3TestSuite) TestBucketReplication(c *C) {
 	c.Skip("Skip TestBucketReplication")
 	_, err := client.PutBucketReplication(&s3.PutBucketReplicationInput{
 		Bucket: aws.String(bucket),
@@ -742,7 +742,7 @@ func (s *Ks3utilCommandSuite) TestBucketReplication(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketInventory(c *C) {
+func (s *KS3TestSuite) TestBucketInventory(c *C) {
 	c.Skip("Skip TestBucketInventory")
 	id := randLowStr(8)
 	_, err := client.PutBucketInventory(&s3.PutBucketInventoryInput{
@@ -805,7 +805,7 @@ func (s *Ks3utilCommandSuite) TestBucketInventory(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestCreateBucketDataRedundancy(c *C) {
+func (s *KS3TestSuite) TestCreateBucketDataRedundancy(c *C) {
 	// 创建bucket，使用数据冗余类型LRS
 	bucketName1 := commonNamePrefix + randLowStr(10)
 	_, err := client.CreateBucket(&s3.CreateBucketInput{
@@ -860,7 +860,7 @@ func (s *Ks3utilCommandSuite) TestCreateBucketDataRedundancy(c *C) {
 	s.DeleteBucket(bucketName2, c)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketDataRedundancySwitch(c *C) {
+func (s *KS3TestSuite) TestBucketDataRedundancySwitch(c *C) {
 	// 创建bucket，使用数据冗余类型ZRS
 	bucketName := commonNamePrefix + randLowStr(10)
 	_, err := client.CreateBucket(&s3.CreateBucketInput{
@@ -933,7 +933,7 @@ func (s *Ks3utilCommandSuite) TestBucketDataRedundancySwitch(c *C) {
 	s.DeleteBucket(bucketName, c)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketQos(c *C) {
+func (s *KS3TestSuite) TestBucketQos(c *C) {
 	c.Skip("Skip TestBucketQos")
 	// 设置桶流控配置
 	_, err := client.PutBucketQos(&s3.PutBucketQosInput{
@@ -979,7 +979,7 @@ func (s *Ks3utilCommandSuite) TestBucketQos(c *C) {
 	c.Assert(listResp.IsTruncated, NotNil)
 	c.Assert(*listResp.IsTruncated, Equals, false)
 	c.Assert(listResp.NextToken, IsNil)
-	var listed *s3.BucketQosConfiguration
+	var listed *s3.ListBucketQosConfiguration
 	for _, cfg := range listResp.BucketQosConfigurations {
 		if *cfg.BucketName == bucket {
 			listed = cfg
@@ -1003,7 +1003,7 @@ func (s *Ks3utilCommandSuite) TestBucketQos(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestRequesterQos(c *C) {
+func (s *KS3TestSuite) TestRequesterQos(c *C) {
 	c.Skip("Skip TestRequesterQos")
 	// 设置请求者流控配置
 	_, err := client.PutRequesterQos(&s3.PutRequesterQosInput{
@@ -1097,7 +1097,7 @@ func (s *Ks3utilCommandSuite) TestRequesterQos(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketTagging(c *C) {
+func (s *KS3TestSuite) TestBucketTagging(c *C) {
 	// 设置桶标签
 	_, err := client.PutBucketTagging(&s3.PutBucketTaggingInput{
 		Bucket: aws.String(bucket),
@@ -1134,7 +1134,7 @@ func (s *Ks3utilCommandSuite) TestBucketTagging(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketEncryption(c *C) {
+func (s *KS3TestSuite) TestBucketEncryption(c *C) {
 	// 设置桶加密配置
 	_, err := client.PutBucketEncryption(&s3.PutBucketEncryptionInput{
 		Bucket: aws.String(bucket),
@@ -1162,7 +1162,7 @@ func (s *Ks3utilCommandSuite) TestBucketEncryption(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketTransferAcceleration(c *C) {
+func (s *KS3TestSuite) TestBucketTransferAcceleration(c *C) {
 	// 设置桶传输加速配置
 	_, err := client.PutBucketTransferAcceleration(&s3.PutBucketTransferAccelerationInput{
 		Bucket: aws.String(bucket),
@@ -1180,7 +1180,7 @@ func (s *Ks3utilCommandSuite) TestBucketTransferAcceleration(c *C) {
 	c.Assert(*resp.TransferAccelerationConfiguration.Enabled, Equals, true)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketVpcAccessBlock(c *C) {
+func (s *KS3TestSuite) TestBucketVpcAccessBlock(c *C) {
 	c.Skip("Skip TestBucketVpcAccessBlock")
 	// 设置阻止VPC访问配置
 	_, err := client.PutVpcAccessBlock(&s3.PutVpcAccessBlockInput{
@@ -1221,7 +1221,7 @@ func (s *Ks3utilCommandSuite) TestBucketVpcAccessBlock(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketQuota(c *C) {
+func (s *KS3TestSuite) TestBucketQuota(c *C) {
 	// 设置桶配额
 	_, err := client.PutBucketQuota(&s3.PutBucketQuotaInput{
 		Bucket: aws.String(bucket),
@@ -1294,7 +1294,7 @@ func (s *Ks3utilCommandSuite) TestBucketQuota(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketNotification(c *C) {
+func (s *KS3TestSuite) TestBucketNotification(c *C) {
 	c.Skip("Skip TestBucketNotification")
 	// 设置桶事件通知规则
 	_, err := client.PutBucketNotification(&s3.PutBucketNotificationInput{
@@ -1364,7 +1364,7 @@ func (s *Ks3utilCommandSuite) TestBucketNotification(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestPublicNetworkBlock(c *C) {
+func (s *KS3TestSuite) TestPublicNetworkBlock(c *C) {
 	c.Skip("Skip TestPublicNetworkBlock")
 	// 设置公网访问控制配置
 	_, err := client.PutPublicNetworkBlock(&s3.PutPublicNetworkBlockInput{
@@ -1384,7 +1384,7 @@ func (s *Ks3utilCommandSuite) TestPublicNetworkBlock(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketPublicNetworkBlock(c *C) {
+func (s *KS3TestSuite) TestBucketPublicNetworkBlock(c *C) {
 	c.Skip("Skip TestBucketPublicNetworkBlock")
 	// 设置存储空间公网访问控制配置
 	_, err := client.PutBucketPublicNetworkBlock(&s3.PutBucketPublicNetworkBlockInput{
@@ -1410,7 +1410,7 @@ func (s *Ks3utilCommandSuite) TestBucketPublicNetworkBlock(c *C) {
 }
 
 // TestBucketWorm 合规保留策略
-func (s *Ks3utilCommandSuite) TestBucketWorm(c *C) {
+func (s *KS3TestSuite) TestBucketWorm(c *C) {
 	c.Skip("Skip TestBucketWorm")
 	// 新建合规保留策略
 	_, err := client.InitiateBucketWorm(&s3.InitiateBucketWormInput{
@@ -1488,7 +1488,7 @@ func (s *Ks3utilCommandSuite) TestBucketWorm(c *C) {
 }
 
 // TestBucketDataAccelerator 加速器配置
-func (s *Ks3utilCommandSuite) TestBucketDataAccelerator(c *C) {
+func (s *KS3TestSuite) TestBucketDataAccelerator(c *C) {
 	c.Skip("Skip TestBucketDataAccelerator")
 	// 创建加速器配置
 	_, err := client.PutBucketDataAccelerator(&s3.PutBucketDataAcceleratorInput{
@@ -1535,7 +1535,7 @@ func (s *Ks3utilCommandSuite) TestBucketDataAccelerator(c *C) {
 }
 
 // TestBucketArchiveDirectRead 桶归档直读配置
-func (s *Ks3utilCommandSuite) TestBucketArchiveDirectRead(c *C) {
+func (s *KS3TestSuite) TestBucketArchiveDirectRead(c *C) {
 	c.Skip("Skip TestBucketArchiveDirectRead")
 	// 开启归档直读
 	_, err := client.PutBucketArchiveDirectRead(&s3.PutBucketArchiveDirectReadInput{
@@ -1570,7 +1570,7 @@ func (s *Ks3utilCommandSuite) TestBucketArchiveDirectRead(c *C) {
 	c.Assert(*resp.ArchiveDirectReadConfiguration.Enabled, Equals, false)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketHttp2(c *C) {
+func (s *KS3TestSuite) TestBucketHttp2(c *C) {
 	// 开启HTTP/2
 	_, err := client.PutBucketHttp2(&s3.PutBucketHttp2Input{
 		Bucket: aws.String(bucket),
@@ -1604,7 +1604,7 @@ func (s *Ks3utilCommandSuite) TestBucketHttp2(c *C) {
 	c.Assert(*resp.Http2Configuration.Status, Equals, s3.StatusDisabled)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketWebsite(c *C) {
+func (s *KS3TestSuite) TestBucketWebsite(c *C) {
 	// 设置桶静态网站托管配置
 	_, err := client.PutBucketWebsite(&s3.PutBucketWebsiteInput{
 		Bucket: aws.String(bucket),

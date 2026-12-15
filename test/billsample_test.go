@@ -20,7 +20,7 @@ func newBillClient() *bill.BillClient {
 	})
 }
 
-func (s *Ks3utilCommandSuite) TestQueryKs3Data(c *C) {
+func (s *KS3TestSuite) TestQueryKs3Data(c *C) {
 	c.Skip("Skip TestQueryKs3Data")
 	billClient := newBillClient()
 	// 获取指定桶在20250901-20250902期间的用量详情
@@ -118,7 +118,7 @@ func (s *Ks3utilCommandSuite) TestQueryKs3Data(c *C) {
 	c.Assert(strings.Contains(err.Error(), "Invalid Ks3Product"), Equals, true)
 }
 
-func (s *Ks3utilCommandSuite) TestQueryBucketRank(c *C) {
+func (s *KS3TestSuite) TestQueryBucketRank(c *C) {
 	c.Skip("Skip TestQueryBucketRank")
 	billClient := newBillClient()
 	// 获取20250901-20250902期间，按数据量排序的前200个桶
@@ -194,7 +194,7 @@ func (s *Ks3utilCommandSuite) TestQueryBucketRank(c *C) {
 	c.Assert(*resp.StatusCode, Equals, int64(200))
 }
 
-func (s *Ks3utilCommandSuite) TestQueryKs3Capacity(c *C) {
+func (s *KS3TestSuite) TestQueryKs3Capacity(c *C) {
 	c.Skip("Skip TestQueryKs3Capacity")
 	billClient := newBillClient()
 	// 查询指定桶在20250901-20250902期间的容量
@@ -221,7 +221,7 @@ func (s *Ks3utilCommandSuite) TestQueryKs3Capacity(c *C) {
 	c.Assert(*resp.StatusCode, Equals, int64(400))
 }
 
-func (s *Ks3utilCommandSuite) TestQueryKs3TopData(c *C) {
+func (s *KS3TestSuite) TestQueryKs3TopData(c *C) {
 	c.Skip("Skip TestQueryKs3TopData")
 	billClient := newBillClient()
 	// 查询指定桶在20250901-20250902期间 Object 维度的流量TOP

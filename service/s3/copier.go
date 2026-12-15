@@ -446,6 +446,14 @@ func (c *Copier) copyObject() (*CopyFileOutput, error) {
 		SSECustomerKey:                 request.SSECustomerKey,
 		SSECustomerKeyMD5:              request.SSECustomerKeyMD5,
 	}
+	if c.copyFileRequest.ACL == nil {
+		acl, err := c.getSourceACL()
+		if err != nil {
+			return nil, err
+		}
+		input.ACL = acl
+	}
+
 	if c.copyFileRequest.StorageClass == nil {
 		input.StorageClass = c.copyObjectMeta[HTTPHeaderAmzStorageClass]
 	}
@@ -531,8 +539,12 @@ func (c *Copier) multipartCopy() (*CopyFileOutput, error) {
 	}
 	wg.Wait()
 
-	if c.error != nil {
-		return nil, c.error
+	if c.getError() != nil {
+		// 未启用断点续传时清理残留分片，避免占用存储与计费
+		if !aws.ToBoolean(c.copyFileRequest.EnableCheckpoint) {
+			c.abortUpload(c.copyCheckpoint.UploadId)
+		}
+		return nil, c.getError()
 	}
 
 	completedMultipartUpload := c.getMultipartUploadParts()
@@ -592,7 +604,7 @@ type CopyPartTask struct {
 func (c *Copier) runTask(tasks <-chan CopyPartTask, wg *sync.WaitGroup) {
 	defer wg.Done()
 	for task := range tasks {
-		if c.error != nil {
+		if c.getError() != nil {
 			return
 		}
 
@@ -660,6 +672,34 @@ func (c *Copier) setError(err error) {
 	if c.error == nil {
 		c.error = err
 	}
+}
+
+// getError 并发安全地读取错误，避免与 setError 产生数据竞态。
+func (c *Copier) getError() error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.error
+}
+
+// abortUpload 清理未完成的分块上传。
+func (c *Copier) abortUpload(uploadID string) {
+	c.client.AbortMultipartUploadWithContext(aws.BackgroundContext(), &AbortMultipartUploadInput{
+		Bucket:   c.copyFileRequest.Bucket,
+		Key:      c.copyFileRequest.Key,
+		UploadID: aws.String(uploadID),
+	})
+}
+
+// getSourceACL 查询源对象 ACL，调用方需先判断请求未指定 ACL。
+func (c *Copier) getSourceACL() (*string, error) {
+	aclResp, err := c.client.GetObjectACLWithContext(c.context, &GetObjectACLInput{
+		Bucket: c.copyFileRequest.SourceBucket,
+		Key:    c.copyFileRequest.SourceKey,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return aws.String(GetCannedACL(aclResp.Grants)), nil
 }
 
 func (c *Copier) getMultipartUploadParts() *CompletedMultipartUpload {
@@ -768,15 +808,11 @@ func (c *Copier) initUploadId() (string, error) {
 		}
 	}
 	if c.copyFileRequest.ACL == nil {
-		aclResp, err := c.client.GetObjectACLWithContext(c.context, &GetObjectACLInput{
-			Bucket: request.SourceBucket,
-			Key:    request.SourceKey,
-		})
+		acl, err := c.getSourceACL()
 		if err != nil {
 			return "", err
 		}
-
-		input.ACL = aws.String(GetCannedACL(aclResp.Grants))
+		input.ACL = acl
 	}
 	if c.copyFileRequest.StorageClass == nil {
 		input.StorageClass = c.copyObjectMeta[HTTPHeaderAmzStorageClass]

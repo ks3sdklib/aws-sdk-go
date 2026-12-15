@@ -16,7 +16,7 @@ type CreateBucketInput struct {
 	ACL *string `location:"header" locationName:"x-amz-acl" type:"string"`
 
 	// 项目 ID。
-	ProjectId *string `location:"uri" locationName:"ProjectId" type:"string"`
+	ProjectId *string `location:"querystring" locationName:"projectId" type:"string"`
 
 	// 桶配置。
 	CreateBucketConfiguration *CreateBucketConfiguration `locationName:"CreateBucketConfiguration" type:"structure" xmlURI:"http://s3.amazonaws.com/doc/2006-03-01/"`
@@ -89,19 +89,10 @@ type metadataCreateBucketOutput struct {
 }
 
 func (c *S3) CreateBucketRequest(input *CreateBucketInput) (req *aws.Request, output *CreateBucketOutput) {
-	var op *aws.Operation
-	if input.ProjectId == nil {
-		op = &aws.Operation{
-			Name:       "CreateBucket",
-			HTTPMethod: "PUT",
-			HTTPPath:   "/{Bucket}",
-		}
-	} else {
-		op = &aws.Operation{
-			Name:       "CreateBucket",
-			HTTPMethod: "PUT",
-			HTTPPath:   "/{Bucket}?projectId=" + *input.ProjectId,
-		}
+	op := &aws.Operation{
+		Name:       "CreateBucket",
+		HTTPMethod: "PUT",
+		HTTPPath:   "/{Bucket}",
 	}
 
 	if input == nil {

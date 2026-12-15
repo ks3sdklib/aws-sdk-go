@@ -185,6 +185,9 @@ func (d *Downloader) downloadFile() (*DownloadFileOutput, error) {
 			dcp.PartETagList = make([]*CompletedPart, 0)
 			dcp.remove()
 		}
+	} else {
+		// 未启用断点续传时清理残留的临时文件，避免旧数据污染下载内容
+		os.Remove(dcp.DownloadFilePath + TempFileSuffix)
 	}
 
 	err = d.createDownloadDir(dcp.DownloadFilePath + TempFileSuffix)
@@ -194,6 +197,16 @@ func (d *Downloader) downloadFile() (*DownloadFileOutput, error) {
 
 	objectRange := d.getObjectRange()
 	d.downloadFileSize = objectRange[1] - objectRange[0] + 1
+	if d.downloadFileSize <= 0 {
+		// 空对象直接生成空文件
+		if err = os.WriteFile(dcp.DownloadFilePath+TempFileSuffix, nil, FilePermMode); err != nil {
+			return nil, err
+		}
+		if err = d.complete(); err != nil {
+			return nil, err
+		}
+		return d.getDownloadFileOutput(), nil
+	}
 	partSize := aws.ToLong(d.downloadFileRequest.PartSize)
 	totalPartNum := (d.downloadFileSize-1)/partSize + 1
 	tasks := make(chan DownloadPartTask, totalPartNum)
@@ -225,8 +238,8 @@ func (d *Downloader) downloadFile() (*DownloadFileOutput, error) {
 	}
 	wg.Wait()
 
-	if d.error != nil {
-		return nil, d.error
+	if d.getError() != nil {
+		return nil, d.getError()
 	}
 
 	if d.downloadFileRequest.Range == nil && d.client.Config.CrcCheckEnabled {
@@ -321,7 +334,7 @@ type DownloadPartTask struct {
 func (d *Downloader) runTask(tasks <-chan DownloadPartTask, wg *sync.WaitGroup) {
 	defer wg.Done()
 	for task := range tasks {
-		if d.error != nil {
+		if d.getError() != nil {
 			return
 		}
 
@@ -381,9 +394,12 @@ func (d *Downloader) downloadPart(task DownloadPartTask) (CompletedPart, error) 
 		return completedPart, err
 	}
 
-	_, err = io.Copy(fd, resp.Body)
+	written, err := io.Copy(fd, resp.Body)
 	if err != nil {
 		return completedPart, err
+	}
+	if written != task.actualPartSize {
+		return completedPart, fmt.Errorf("download part %d short read: expected %d bytes, got %d", task.partNumber, task.actualPartSize, written)
 	}
 
 	completedPart.PartNumber = aws.Long(task.partNumber)
@@ -408,6 +424,13 @@ func (d *Downloader) setError(err error) {
 	if d.error == nil {
 		d.error = err
 	}
+}
+
+// getError 并发安全地读取错误，避免与 setError 产生数据竞态。
+func (d *Downloader) getError() error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.error
 }
 
 func (d *Downloader) publishProgress(actualPartSize int64) {
@@ -720,7 +743,12 @@ func (d *DirDownloader) listObjects(fileCh chan<- dirFileInfo) error {
 				relPath = key[len(prefix):]
 			}
 			relPath = strings.TrimPrefix(relPath, "/")
-			localPath := filepath.Join(d.localDir, relPath)
+			localPath := filepath.Clean(filepath.Join(d.localDir, relPath))
+			// 对象 key 可能包含 "../" 等，校验解析后仍位于下载目录内，防止路径穿越
+			downloadDir := filepath.Clean(d.localDir)
+			if localPath != downloadDir && !strings.HasPrefix(localPath, downloadDir+string(os.PathSeparator)) {
+				return fmt.Errorf("illegal object key %q: resolved path is outside download dir", key)
+			}
 
 			// 创建父目录
 			parentDir := filepath.Dir(localPath)
@@ -845,12 +873,28 @@ func (c *S3) GetObjectToFileWithContext(ctx aws.Context, input *GetObjectInput, 
 }
 
 func (c *S3) SaveObjectToFile(filePath string, input *GetObjectInput, res *GetObjectOutput) error {
-	tempFilePath := filePath + TempFileSuffix
-	// 若本地文件不存在则新建，存在则覆盖。
-	fd, err := os.OpenFile(tempFilePath, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, os.FileMode(0664))
+	// 关闭响应体，避免资源泄漏
+	defer func() {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+	}()
+
+	// 使用唯一临时文件名，避免并发写同一路径互相覆盖
+	fd, err := os.CreateTemp(filepath.Dir(filePath), filepath.Base(filePath)+TempFileSuffix+".*")
 	if err != nil {
 		return err
 	}
+	tempFilePath := fd.Name()
+	fd.Chmod(os.FileMode(0664))
+
+	// 失败时清理临时文件
+	saved := false
+	defer func() {
+		if !saved {
+			os.Remove(tempFilePath)
+		}
+	}()
 
 	var crc64 hash.Hash64
 	if c.Config.CrcCheckEnabled {
@@ -879,5 +923,9 @@ func (c *S3) SaveObjectToFile(filePath string, input *GetObjectInput, res *GetOb
 		}
 	}
 
-	return os.Rename(tempFilePath, filePath)
+	if err = os.Rename(tempFilePath, filePath); err != nil {
+		return err
+	}
+	saved = true
+	return nil
 }

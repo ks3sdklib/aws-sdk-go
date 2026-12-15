@@ -130,6 +130,9 @@ func (c *TransferManager) addFailure(path, key string, size int64, err error) {
 
 func (c *TransferManager) publishProgress() {
 	if c.progressFn != nil {
+		// 串行化进度回调，避免并发 worker 同时调用用户回调。
+		c.mu.Lock()
+		defer c.mu.Unlock()
 		c.progressFn(c.snapshot())
 	}
 }

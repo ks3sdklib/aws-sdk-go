@@ -16,9 +16,6 @@ type DeleteObjectsInput struct {
 	// 是否在响应中返回每个对象的删除结果。
 	IsReTurnResults *bool `type:"boolean"  required:"true"`
 
-	// 认证设备序列号、一个空格以及认证设备上显示的值的拼接。
-	MFA *string `location:"header" locationName:"x-amz-mfa" type:"string"`
-
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
 	// 扩展请求头，用于设置其它字段未覆盖的请求头。
@@ -132,6 +129,9 @@ func (c *S3) DeleteObjectsWithContext(ctx aws.Context, input *DeleteObjectsInput
 	returnResults := input.IsReTurnResults != nil && *input.IsReTurnResults
 	if input.Delete != nil {
 		for _, t := range input.Delete.Objects {
+			if t == nil || t.Key == nil {
+				continue
+			}
 			if _, delErr := c.DeleteObjectWithContext(ctx, &DeleteObjectInput{Bucket: input.Bucket, Key: t.Key}); delErr != nil {
 				// 删除失败始终记录到 Errors，避免不设 IsReTurnResults 时静默丢失。
 				e := &Error{Key: t.Key}
@@ -147,6 +147,7 @@ func (c *S3) DeleteObjectsWithContext(ctx aws.Context, input *DeleteObjectsInput
 			}
 		}
 	}
+	output.ErrorsCount = aws.Long(int64(len(output.Errors)))
 	return output, nil
 }
 
@@ -188,6 +189,9 @@ func (c *S3) DeleteBucketPrefixWithContext(ctx aws.Context, input *DeleteBucketP
 			return output, err
 		}
 		for _, t := range resp.Contents {
+			if t == nil || t.Key == nil {
+				continue
+			}
 			if _, delErr := c.DeleteObjectWithContext(ctx, &DeleteObjectInput{Bucket: input.Bucket, Key: t.Key}); delErr != nil {
 				// 删除失败始终记录到 Errors，避免不设 IsReTurnResults 时静默丢失。
 				e := &Error{Key: t.Key}
@@ -208,5 +212,6 @@ func (c *S3) DeleteBucketPrefixWithContext(ctx aws.Context, input *DeleteBucketP
 		}
 		marker = resp.Contents[len(resp.Contents)-1].Key
 	}
+	output.ErrorsCount = aws.Long(int64(len(output.Errors)))
 	return output, nil
 }

@@ -22,7 +22,7 @@ import (
 )
 
 // TestListObjects 列举bucket下对象
-func (s *Ks3utilCommandSuite) TestListObjects(c *C) {
+func (s *KS3TestSuite) TestListObjects(c *C) {
 	_, err := client.ListObjects(&s3.ListObjectsInput{
 		Bucket: aws.String(bucket),
 		//Delimiter: aws.String("/"),       //分隔符，用于对一组参数进行分割的字符
@@ -34,7 +34,7 @@ func (s *Ks3utilCommandSuite) TestListObjects(c *C) {
 }
 
 // TestListObjectsV2 列举bucket下对象(V2版本)
-func (s *Ks3utilCommandSuite) TestListObjectsV2(c *C) {
+func (s *KS3TestSuite) TestListObjectsV2(c *C) {
 	// 生成测试文件前缀
 	testPrefix := "test_listv2_" + randLowStr(8) + "/"
 
@@ -182,7 +182,7 @@ func (s *Ks3utilCommandSuite) TestListObjectsV2(c *C) {
 }
 
 // TestPutObject 上传示例 -可设置标签  acl
-func (s *Ks3utilCommandSuite) TestPutObject(c *C) {
+func (s *KS3TestSuite) TestPutObject(c *C) {
 	//指定目标Object对象标签，可同时设置多个标签，如：TagA=A&TagB=B。
 	//说明 Key和Value需要先进行URL编码，如果某项没有“=”，则看作Value为空字符串。详情请见对象标签（https://docs.ksyun.com/documents/39576）。
 	v := url.Values{}
@@ -208,7 +208,7 @@ func (s *Ks3utilCommandSuite) TestPutObject(c *C) {
 }
 
 // TestPutObjectWithContext 通过 context 超时取消对象上传（WithContext 版）。
-func (s *Ks3utilCommandSuite) TestPutObjectWithContext(c *C) {
+func (s *KS3TestSuite) TestPutObjectWithContext(c *C) {
 	object := randLowStr(10)
 	createFile(object, 1024*1024*10)
 	fd, _ := os.Open(object)
@@ -254,7 +254,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectWithContext(c *C) {
 }
 
 // TestPutObjectByLimit 上传示例 -限速
-func (s *Ks3utilCommandSuite) TestPutObjectByLimit(c *C) {
+func (s *KS3TestSuite) TestPutObjectByLimit(c *C) {
 	minBandwidth := 1024 * 100 * 8 // 100KB/s
 	object := randLowStr(10)
 	createFile(object, 1024*1024*1) // 1MB大小的文件
@@ -276,7 +276,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectByLimit(c *C) {
 }
 
 // TestGetObjectByLimit 下载限速示例
-func (s *Ks3utilCommandSuite) TestGetObjectByLimit(c *C) {
+func (s *KS3TestSuite) TestGetObjectByLimit(c *C) {
 	minBandwidth := 1024 * 100 * 8 // 100KB/s
 	_, err := client.PutObject(&s3.PutObjectInput{
 		Bucket: aws.String(bucket),
@@ -296,7 +296,7 @@ func (s *Ks3utilCommandSuite) TestGetObjectByLimit(c *C) {
 }
 
 // TestPutObjectByClientLimit 客户端上传限速示例
-func (s *Ks3utilCommandSuite) TestPutObjectByClientLimit(c *C) {
+func (s *KS3TestSuite) TestPutObjectByClientLimit(c *C) {
 	// 测试结束后重置限速，避免影响其它用例
 	defer func() {
 		client.Config.UploadBandwidthLimit = nil
@@ -352,7 +352,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectByClientLimit(c *C) {
 }
 
 // TestGetObjectByClientLimit 客户端下载限速示例
-func (s *Ks3utilCommandSuite) TestGetObjectByClientLimit(c *C) {
+func (s *KS3TestSuite) TestGetObjectByClientLimit(c *C) {
 	// 测试结束后重置限速，避免影响其它用例
 	defer func() {
 		client.Config.UploadBandwidthLimit = nil
@@ -421,7 +421,7 @@ func (s *Ks3utilCommandSuite) TestGetObjectByClientLimit(c *C) {
 }
 
 // TestGetObject 下载示例
-func (s *Ks3utilCommandSuite) TestGetObject(c *C) {
+func (s *KS3TestSuite) TestGetObject(c *C) {
 	s.PutObject(key, c)
 	_, err := client.GetObject(&s3.GetObjectInput{
 		Bucket: aws.String(bucket),
@@ -431,7 +431,7 @@ func (s *Ks3utilCommandSuite) TestGetObject(c *C) {
 }
 
 // TestDeleteObject 删除对象
-func (s *Ks3utilCommandSuite) TestDeleteObject(c *C) {
+func (s *KS3TestSuite) TestDeleteObject(c *C) {
 	s.PutObject(key, c)
 	_, err := client.DeleteObject(&s3.DeleteObjectInput{
 		Bucket: aws.String(bucket),
@@ -441,7 +441,7 @@ func (s *Ks3utilCommandSuite) TestDeleteObject(c *C) {
 }
 
 // TestGeneratePresignedUrl 根据方法生成外链
-func (s *Ks3utilCommandSuite) TestGeneratePresignedUrl(c *C) {
+func (s *KS3TestSuite) TestGeneratePresignedUrl(c *C) {
 	_, err := client.GeneratePresignedUrl(&s3.GeneratePresignedUrlInput{
 		Bucket: aws.String(bucket), // 设置 bucket 名称
 		Key:    aws.String(key),    // 设置 object key
@@ -454,7 +454,7 @@ func (s *Ks3utilCommandSuite) TestGeneratePresignedUrl(c *C) {
 }
 
 // TestGeneratePUTPresignedUrl 根据外链PUT上传
-func (s *Ks3utilCommandSuite) TestGeneratePUTPresignedUrl(c *C) {
+func (s *KS3TestSuite) TestGeneratePUTPresignedUrl(c *C) {
 	text := "test content"
 	md5 := s3.GetBase64MD5Str(text)
 	url, err := client.GeneratePresignedUrl(&s3.GeneratePresignedUrlInput{
@@ -482,7 +482,7 @@ func (s *Ks3utilCommandSuite) TestGeneratePUTPresignedUrl(c *C) {
 }
 
 // TestGetObjectAcl 获取对象Acl
-func (s *Ks3utilCommandSuite) TestGetObjectAcl(c *C) {
+func (s *KS3TestSuite) TestGetObjectAcl(c *C) {
 	_, err := client.PutObject(&s3.PutObjectInput{
 		Bucket: aws.String(bucket),
 		Key:    aws.String(key),
@@ -500,7 +500,7 @@ func (s *Ks3utilCommandSuite) TestGetObjectAcl(c *C) {
 }
 
 // TestPutObjectAcl 设置对象Acl
-func (s *Ks3utilCommandSuite) TestPutObjectAcl(c *C) {
+func (s *KS3TestSuite) TestPutObjectAcl(c *C) {
 	s.PutObject(key, c)
 	_, err := client.PutObjectACL(&s3.PutObjectACLInput{
 		Bucket: aws.String(bucket),
@@ -511,7 +511,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectAcl(c *C) {
 }
 
 // TestCopyObject 复制对象
-func (s *Ks3utilCommandSuite) TestCopyObject(c *C) {
+func (s *KS3TestSuite) TestCopyObject(c *C) {
 	s.PutObject(key, c)
 	//设置对象Tag
 	v := url.Values{}
@@ -537,7 +537,7 @@ func (s *Ks3utilCommandSuite) TestCopyObject(c *C) {
 }
 
 // TestUploadPartCopy 分块拷贝用例
-func (s *Ks3utilCommandSuite) TestUploadPartCopy(c *C) {
+func (s *KS3TestSuite) TestUploadPartCopy(c *C) {
 	s.PutObject(key, c)
 	dstKey := "xxx/copy/" + key
 	//初始化分块
@@ -575,22 +575,54 @@ func (s *Ks3utilCommandSuite) TestUploadPartCopy(c *C) {
 }
 
 // TestFetchObject 抓取第三方URL上传到KS3
-func (s *Ks3utilCommandSuite) TestFetchObject(c *C) {
-	s.PutObject(key, c)
-	// 填写源站对象的url
-	sourceUrl := fmt.Sprintf("https://%s.%s/%s", bucket, endpoint, key)
-	// 通过第三方URL拉取文件上传
-	_, err := client.FetchObject(&s3.FetchObjectInput{
-		Bucket:    aws.String(bucket),        // 存储空间名称，必填
-		Key:       aws.String(key),           // 对象的key，必填
-		SourceUrl: aws.String(sourceUrl),     // 编码后的源站url，必填
-		ACL:       aws.String("public-read"), // 对象访问权限，非必填
+func (s *KS3TestSuite) TestFetchObject(c *C) {
+	// 源对象需设置为公开可读，供服务端拉取；目标对象使用独立 key，便于校验抓取结果
+	srcKey := "fetch-src-" + randLowStr(8)
+	dstKey := "fetch-dst-" + randLowStr(8)
+	body := "hello fetch object"
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket:        aws.String(bucket),
+		Key:           aws.String(srcKey),
+		Body:          strings.NewReader(body),
+		ContentLength: aws.Long(int64(len(body))),
+		ACL:           aws.String(s3.ACLPublicRead),
 	})
 	c.Assert(err, IsNil)
+	defer func() {
+		client.DeleteObject(&s3.DeleteObjectInput{Bucket: aws.String(bucket), Key: aws.String(srcKey)})
+		client.DeleteObject(&s3.DeleteObjectInput{Bucket: aws.String(bucket), Key: aws.String(dstKey)})
+	}()
+
+	// 填写源站对象的url
+	sourceUrl := fmt.Sprintf("https://%s.%s/%s", bucket, endpoint, srcKey)
+	// 通过第三方URL拉取文件上传
+	_, err = client.FetchObject(&s3.FetchObjectInput{
+		Bucket:    aws.String(bucket),           // 存储空间名称，必填
+		Key:       aws.String(dstKey),           // 对象的key，必填
+		SourceUrl: aws.String(sourceUrl),        // 编码后的源站url，必填
+		ACL:       aws.String(s3.ACLPublicRead), // 对象访问权限，非必填
+	})
+	c.Assert(err, IsNil)
+
+	// 抓取为异步操作，轮询等待目标对象生成
+	var fetched bool
+	for i := 0; i < 10; i++ {
+		if _, err = client.HeadObject(&s3.HeadObjectInput{Bucket: aws.String(bucket), Key: aws.String(dstKey)}); err == nil {
+			fetched = true
+			break
+		}
+		time.Sleep(10 * time.Second)
+	}
+	c.Assert(fetched, Equals, true, Commentf("抓取对象未在超时时间内生成"))
+
+	// 校验 ACL 请求头（x-kss-acl）生效
+	acl, err := client.GetObjectACL(&s3.GetObjectACLInput{Bucket: aws.String(bucket), Key: aws.String(dstKey)})
+	c.Assert(err, IsNil)
+	c.Assert(s3.GetCannedACL(acl.Grants), Equals, s3.ACLPublicRead)
 }
 
 // TestModifyObjectMeta 修改元数据信息
-func (s *Ks3utilCommandSuite) TestModifyObjectMeta(c *C) {
+func (s *KS3TestSuite) TestModifyObjectMeta(c *C) {
 	s.PutObject(key, c)
 
 	metadata := make(map[string]*string)
@@ -617,7 +649,7 @@ func (s *Ks3utilCommandSuite) TestModifyObjectMeta(c *C) {
 // 此操作将启动一个分块上传任务并返回 upload ID。在一个确定的分块上传任务中，upload ID用于关联所有分块。连续分块上传请求中的 upload ID由用户指定。在Complete Multipart Upload 和 Abort Multipart Upload请求中同样包含 upload ID。
 // 关于请求签名的问题，分块上传为一系列的请求（初始化分块上传，上传块，完成分块上传，终止分块上传），用户启动任务，发送一个或多个分块，最终完成任务。用户需要对每一个请求单独签名。
 // 注意: 当你启动分块上传后，并开始上传分块，你必须完成或者放弃上传任务，才能终止因为存储造成的收费。
-func (s *Ks3utilCommandSuite) TestMultipartUpload(c *C) {
+func (s *KS3TestSuite) TestMultipartUpload(c *C) {
 	//MIN_BANDWIDTH := 1024 * 100 * 8 //100K bits/s
 	object := randLowStr(10)
 	createFile(object, 1024*1024*10)
@@ -690,7 +722,7 @@ func (s *Ks3utilCommandSuite) TestMultipartUpload(c *C) {
 // 服务器端加密关乎静态数据加密，即 KS3 在将您的数据写入数据中心内的磁盘时会在对象级别上加密这些数据，并在您访问这些数据时为您解密这些数据。
 // 只要您验证了您的请求并且拥有访问权限，您访问加密和未加密数据元的方式就没有区别。
 // 例如，如果您使用预签名的 URL 来共享您的对象，那么对于加密和解密对象，该 URL 的工作方式是相同的。
-func (s *Ks3utilCommandSuite) TestPutObjectWithSSEC(c *C) {
+func (s *KS3TestSuite) TestPutObjectWithSSEC(c *C) {
 	SSECustomerKey := "0123456789abcdef"
 	_, err := client.PutObject(&s3.PutObjectInput{
 		Bucket:               aws.String(bucket),
@@ -703,7 +735,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectWithSSEC(c *C) {
 }
 
 // TestHeadObject 判断文件是否存在
-func (s *Ks3utilCommandSuite) TestHeadObject(c *C) {
+func (s *KS3TestSuite) TestHeadObject(c *C) {
 	v := url.Values{}
 	v.Add("name", "yz")
 	v.Add("age", "11")
@@ -734,7 +766,7 @@ func (s *Ks3utilCommandSuite) TestHeadObject(c *C) {
 }
 
 // TestDeleteObjects 批量删除对象
-func (s *Ks3utilCommandSuite) TestDeleteObjects(c *C) {
+func (s *KS3TestSuite) TestDeleteObjects(c *C) {
 	s.PutObject("key1", c)
 	s.PutObject("key2", c)
 	resp, err := client.DeleteObjects(&s3.DeleteObjectsInput{
@@ -755,10 +787,11 @@ func (s *Ks3utilCommandSuite) TestDeleteObjects(c *C) {
 	c.Assert(err, IsNil)
 	c.Assert(len(resp.Errors), Equals, 0)
 	c.Assert(len(resp.Deleted), Equals, 2)
+	c.Assert(*resp.ErrorsCount, Equals, int64(0))
 }
 
 // TestDeleteBucketPrefix 删除前缀
-func (s *Ks3utilCommandSuite) TestDeleteBucketPrefix(c *C) {
+func (s *KS3TestSuite) TestDeleteBucketPrefix(c *C) {
 	s.PutObject("123/key1", c)
 	s.PutObject("123/key2", c)
 	resp, err := client.DeleteBucketPrefix(&s3.DeleteBucketPrefixInput{
@@ -772,7 +805,7 @@ func (s *Ks3utilCommandSuite) TestDeleteBucketPrefix(c *C) {
 }
 
 // TestRestoreObject 文件解冻
-func (s *Ks3utilCommandSuite) TestRestoreObject(c *C) {
+func (s *KS3TestSuite) TestRestoreObject(c *C) {
 	_, err := client.PutObject(&s3.PutObjectInput{
 		Bucket:       aws.String(bucket),
 		Key:          aws.String(key),
@@ -798,7 +831,7 @@ func (s *Ks3utilCommandSuite) TestRestoreObject(c *C) {
 }
 
 // TestDeleteObjectTagging 删除对象Tag
-func (s *Ks3utilCommandSuite) TestDeleteObjectTagging(c *C) {
+func (s *KS3TestSuite) TestDeleteObjectTagging(c *C) {
 	s.PutObject(key, c)
 	//指定目标Object对象标签
 	objTagging := s3.Tagging{
@@ -825,7 +858,7 @@ func (s *Ks3utilCommandSuite) TestDeleteObjectTagging(c *C) {
 }
 
 // TestGetObjectTagging 获取对象Tag
-func (s *Ks3utilCommandSuite) TestGetObjectTagging(c *C) {
+func (s *KS3TestSuite) TestGetObjectTagging(c *C) {
 	s.PutObject(key, c)
 	//指定目标Object对象标签
 	objTagging := s3.Tagging{
@@ -852,7 +885,7 @@ func (s *Ks3utilCommandSuite) TestGetObjectTagging(c *C) {
 }
 
 // TestPutObjectTagging 设置对象Tag
-func (s *Ks3utilCommandSuite) TestPutObjectTagging(c *C) {
+func (s *KS3TestSuite) TestPutObjectTagging(c *C) {
 	s.PutObject(key, c)
 	//指定目标Object对象标签
 	objTagging := s3.Tagging{
@@ -874,7 +907,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectTagging(c *C) {
 }
 
 // TestBatchUploadWithClient 上传文件夹
-func (s *Ks3utilCommandSuite) TestBatchUploadWithClient(c *C) {
+func (s *KS3TestSuite) TestBatchUploadWithClient(c *C) {
 	os.MkdirAll("temp/", os.ModePerm)
 	createFile("temp/1.txt", 1024*1024*1)
 	createFile("temp/2.txt", 1024*1024*10)
@@ -908,7 +941,7 @@ func (s *Ks3utilCommandSuite) TestBatchUploadWithClient(c *C) {
 }
 
 // TestPutObjectCharacterSet 上传文件，测试字符集
-func (s *Ks3utilCommandSuite) TestPutObjectCharacterSet(c *C) {
+func (s *KS3TestSuite) TestPutObjectCharacterSet(c *C) {
 	strList := []string{
 		`①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳⓪❶❷❸❹❺❻❼❽❾❿⓫⓬⓭⓮⓯⓰⓱⓲⓳⓴㊀㊁㊂㊃㊄㊅㊆㊇㊈㊉㈠㈡㈢㈣㈤㈥㈦㈧㈨㈩`,
 		`⑴⑵⑶⑷⑸⑹⑺⑻⑼⑽⑾⑿⒀⒁⒂⒃⒄⒅⒆⒇⒈⒉⒊⒋⒌⒍⒎⒏⒐⒑⒒⒓⒔⒕⒖⒗⒘⒙⒚⒛ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ⒜⒝⒞⒟⒠⒡⒢⒣⒤⒥⒦⒧⒨⒩⒪⒫⒬⒭⒮⒯⒰⒱⒲⒳⒴⒵`,
@@ -931,10 +964,14 @@ func (s *Ks3utilCommandSuite) TestPutObjectCharacterSet(c *C) {
 }
 
 // TestCopyObjectSourceUrlEncoded 复制对象，源URL编码
-func (s *Ks3utilCommandSuite) TestCopyObjectSourceUrlEncoded(c *C) {
-	srcKey := "测试文件///"
-	dstKey := "测试文件_copy///"
+func (s *KS3TestSuite) TestCopyObjectSourceUrlEncoded(c *C) {
+	// 源 Key 包含空格、中文和连续斜杠，验证 x-amz-copy-source 的编码
+	srcKey := "测试/文件//a b.txt"
+	dstKey := "测试_copy/文件//a b.txt"
 	s.PutObject(srcKey, c)
+	defer s.DeleteObject(srcKey, c)
+	defer s.DeleteObject(dstKey, c)
+
 	_, err := client.CopyObject(&s3.CopyObjectInput{
 		Bucket:       aws.String(bucket),
 		Key:          aws.String(dstKey),
@@ -942,9 +979,20 @@ func (s *Ks3utilCommandSuite) TestCopyObjectSourceUrlEncoded(c *C) {
 		SourceKey:    aws.String(srcKey),
 	})
 	c.Assert(err, IsNil)
+
+	// 校验目标对象内容与源对象一致
+	resp, err := client.GetObject(&s3.GetObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(dstKey),
+	})
+	c.Assert(err, IsNil)
+	defer resp.Body.Close()
+	body, err := io.ReadAll(resp.Body)
+	c.Assert(err, IsNil)
+	c.Assert(string(body), Equals, content)
 }
 
-func (s *Ks3utilCommandSuite) TestPutObjectProgress(c *C) {
+func (s *KS3TestSuite) TestPutObjectProgress(c *C) {
 	object := randLowStr(10)
 	createFile(object, 1024*1024*10)
 	fd, _ := os.Open(object)
@@ -959,7 +1007,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectProgress(c *C) {
 	os.Remove(object)
 }
 
-func (s *Ks3utilCommandSuite) TestGetObjectToFileProgress(c *C) {
+func (s *KS3TestSuite) TestGetObjectToFileProgress(c *C) {
 	object := randLowStr(10)
 	filePath := object + "_download"
 	createFile(object, 1024*1024*10)
@@ -981,7 +1029,7 @@ func (s *Ks3utilCommandSuite) TestGetObjectToFileProgress(c *C) {
 	os.Remove(filePath)
 }
 
-func (s *Ks3utilCommandSuite) TestAppendObjectProgress(c *C) {
+func (s *KS3TestSuite) TestAppendObjectProgress(c *C) {
 	object := randLowStr(10)
 	createFile(object, 1024*1024*10)
 	fd, _ := os.Open(object)
@@ -997,7 +1045,7 @@ func (s *Ks3utilCommandSuite) TestAppendObjectProgress(c *C) {
 	os.Remove(object)
 }
 
-func (s *Ks3utilCommandSuite) TestUploadPartProgress(c *C) {
+func (s *KS3TestSuite) TestUploadPartProgress(c *C) {
 	object := randLowStr(10)
 	createFile(object, 1024*1024*10)
 	fd, _ := os.Open(object)
@@ -1037,7 +1085,7 @@ func (s *Ks3utilCommandSuite) TestUploadPartProgress(c *C) {
 }
 
 // TestPutObject10GB 上传10GB文件，报413 Request Entity Too Large错误，错误类型为html
-func (s *Ks3utilCommandSuite) TestPutObject10GB(c *C) {
+func (s *KS3TestSuite) TestPutObject10GB(c *C) {
 	object := randLowStr(10)
 	createFile(object, 1024*1024*10)
 	fd, _ := os.Open(object)
@@ -1053,7 +1101,7 @@ func (s *Ks3utilCommandSuite) TestPutObject10GB(c *C) {
 }
 
 // TestHeadNotExistsObject head不存在的对象，报404错误，request id不为空
-func (s *Ks3utilCommandSuite) TestHeadNotExistsObject(c *C) {
+func (s *KS3TestSuite) TestHeadNotExistsObject(c *C) {
 	object := randLowStr(10)
 	_, err := client.HeadObject(&s3.HeadObjectInput{
 		Bucket: aws.String(bucket),
@@ -1064,7 +1112,7 @@ func (s *Ks3utilCommandSuite) TestHeadNotExistsObject(c *C) {
 }
 
 // TestPresignedMultipartUpload 通过外链分块上传
-func (s *Ks3utilCommandSuite) TestPresignedMultipartUpload(c *C) {
+func (s *KS3TestSuite) TestPresignedMultipartUpload(c *C) {
 	object := randLowStr(10)
 	createFile(object, 1024*1024*1)
 	fd, _ := os.Open(object)
@@ -1163,7 +1211,7 @@ func (s *Ks3utilCommandSuite) TestPresignedMultipartUpload(c *C) {
 }
 
 // TestPresignedMultipartCopy 通过外链分块复制
-func (s *Ks3utilCommandSuite) TestPresignedMultipartCopy(c *C) {
+func (s *KS3TestSuite) TestPresignedMultipartCopy(c *C) {
 	object := randLowStr(10)
 	createFile(object, 1024*1024*1)
 	s.PutObject(object, c)
@@ -1280,7 +1328,7 @@ func (s *Ks3utilCommandSuite) TestPresignedMultipartCopy(c *C) {
 	os.Remove(object)
 }
 
-func (s *Ks3utilCommandSuite) TestUploadFile(c *C) {
+func (s *KS3TestSuite) TestUploadFile(c *C) {
 	object := randLowStr(10)
 	createFile(object, 1024*1024*10)
 	defer os.Remove(object)
@@ -1338,7 +1386,7 @@ func (s *Ks3utilCommandSuite) TestUploadFile(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestDownloadFile(c *C) {
+func (s *KS3TestSuite) TestDownloadFile(c *C) {
 	object := randLowStr(10)
 	createFile(object, 1024*1024*10)
 	// 高级上传
@@ -1506,7 +1554,7 @@ func (s *Ks3utilCommandSuite) TestDownloadFile(c *C) {
 	s.DeleteObject(uploadRangeFile, c)
 }
 
-func (s *Ks3utilCommandSuite) TestUploadReader(c *C) {
+func (s *KS3TestSuite) TestUploadReader(c *C) {
 	// 事先上传一个 12MB 的对象
 	object := randLowStr(10)
 	createFile(object, 1024*1024*12)
@@ -1576,9 +1624,98 @@ func (s *Ks3utilCommandSuite) TestUploadReader(c *C) {
 	largeBody, _ := io.ReadAll(largeResp.Body)
 	largeResp.Body.Close()
 	c.Assert(len(largeBody), Equals, 1024*1024*12)
+
+	// 单块上传：If-Match 匹配时成功，不匹配时返回 412
+	condKey := randLowStr(10)
+	_, err = client.UploadReader(&s3.UploadReaderInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(condKey),
+		Body:   strings.NewReader(content),
+	})
+	c.Assert(err, IsNil)
+	defer s.DeleteObject(condKey, c)
+
+	headResp, err := client.HeadObject(&s3.HeadObjectInput{Bucket: aws.String(bucket), Key: aws.String(condKey)})
+	c.Assert(err, IsNil)
+	eTag := *headResp.ETag
+
+	_, err = client.UploadReader(&s3.UploadReaderInput{
+		Bucket:  aws.String(bucket),
+		Key:     aws.String(condKey),
+		Body:    strings.NewReader(content),
+		IfMatch: aws.String(eTag),
+	})
+	c.Assert(err, IsNil)
+
+	_, err = client.UploadReader(&s3.UploadReaderInput{
+		Bucket:  aws.String(bucket),
+		Key:     aws.String(condKey),
+		Body:    strings.NewReader(content),
+		IfMatch: aws.String("non-matching-etag"),
+	})
+	c.Assert(err, NotNil)
+	c.Assert(strings.Contains(err.Error(), "412"), Equals, true)
+
+	// 多块上传：If-None-Match 不匹配时成功，匹配时返回 412
+	condContent := strings.Repeat("a", 200*1024)
+	_, err = client.UploadReader(&s3.UploadReaderInput{
+		Bucket:      aws.String(bucket),
+		Key:         aws.String(condKey),
+		Body:        strings.NewReader(condContent),
+		PartSize:    aws.Long(100 * 1024),
+		IfNoneMatch: aws.String("non-matching-etag"),
+	})
+	c.Assert(err, IsNil)
+
+	headResp, err = client.HeadObject(&s3.HeadObjectInput{Bucket: aws.String(bucket), Key: aws.String(condKey)})
+	c.Assert(err, IsNil)
+	eTag = *headResp.ETag
+
+	_, err = client.UploadReader(&s3.UploadReaderInput{
+		Bucket:      aws.String(bucket),
+		Key:         aws.String(condKey),
+		Body:        strings.NewReader(condContent),
+		PartSize:    aws.Long(100 * 1024),
+		IfNoneMatch: aws.String(eTag),
+	})
+	c.Assert(err, NotNil)
+	c.Assert(strings.Contains(err.Error(), "412"), Equals, true)
 }
 
-func (s *Ks3utilCommandSuite) TestCopyFile(c *C) {
+// assertCopyFileProperties 校验复制后对象的 ACL、标签、存储类型和自定义元数据
+func (s *KS3TestSuite) assertCopyFileProperties(c *C, key, acl, tagging, storageClass, metaKey, metaValue string) {
+	aclResp, err := client.GetObjectACL(&s3.GetObjectACLInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(key),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(s3.GetCannedACL(aclResp.Grants), Equals, acl)
+
+	taggingResp, err := client.GetObjectTagging(&s3.GetObjectTaggingInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(key),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(taggingResp.Tagging.ToString(), Equals, tagging)
+
+	headResp, err := client.HeadObject(&s3.HeadObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(key),
+	})
+	c.Assert(err, IsNil)
+	var actualStorageClass, actualMetaValue string
+	for k, v := range headResp.Metadata {
+		if strings.EqualFold(k, s3.HTTPHeaderAmzStorageClass) {
+			actualStorageClass = aws.ToString(v)
+		} else if strings.EqualFold(k, "X-Amz-Meta-"+metaKey) {
+			actualMetaValue = aws.ToString(v)
+		}
+	}
+	c.Assert(actualStorageClass, Equals, storageClass)
+	c.Assert(actualMetaValue, Equals, metaValue)
+}
+
+func (s *KS3TestSuite) TestCopyFile(c *C) {
 	object := randLowStr(10)
 	dstObject := object + "_copy"
 	createFile(object, 1024*1024*10)
@@ -1600,16 +1737,94 @@ func (s *Ks3utilCommandSuite) TestCopyFile(c *C) {
 	c.Assert(err, IsNil)
 	s.DeleteObject(dstObject, c)
 
-	// 高级复制，设置分块大小
-	_, err = client.CopyFile(&s3.CopyFileInput{
+	// 源对象设置 ACL、标签、存储类型和自定义元数据，用于校验复制时的属性继承与覆盖
+	aclSrcKey := randLowStr(10)
+	aclDstKey := aclSrcKey + "_copy"
+	_, err = client.PutObject(&s3.PutObjectInput{
 		Bucket:       aws.String(bucket),
-		Key:          aws.String(dstObject),
-		SourceBucket: aws.String(bucket),
-		SourceKey:    aws.String(object),
-		PartSize:     aws.Long(20 * 1024 * 1024),
+		Key:          aws.String(aclSrcKey),
+		Body:         strings.NewReader(content),
+		ACL:          aws.String(s3.ACLPublicRead),
+		Tagging:      aws.String("k1=v1"),
+		StorageClass: aws.String(s3.StorageClassIA),
+		Metadata:     map[string]*string{"foo": aws.String("bar")},
 	})
 	c.Assert(err, IsNil)
-	s.DeleteObject(dstObject, c)
+	defer s.DeleteObject(aclSrcKey, c)
+
+	// 不分块复制，未指定属性时继承源对象
+	_, err = client.CopyFile(&s3.CopyFileInput{
+		Bucket:       aws.String(bucket),
+		Key:          aws.String(aclDstKey),
+		SourceBucket: aws.String(bucket),
+		SourceKey:    aws.String(aclSrcKey),
+	})
+	c.Assert(err, IsNil)
+	s.assertCopyFileProperties(c, aclDstKey, s3.ACLPublicRead, "k1=v1", s3.StorageClassIA, "foo", "bar")
+	s.DeleteObject(aclDstKey, c)
+
+	// 不分块复制，指定属性时以用户设置为准
+	_, err = client.CopyFile(&s3.CopyFileInput{
+		Bucket:            aws.String(bucket),
+		Key:               aws.String(aclDstKey),
+		SourceBucket:      aws.String(bucket),
+		SourceKey:         aws.String(aclSrcKey),
+		ACL:               aws.String(s3.ACLPrivate),
+		Tagging:           aws.String("k2=v2"),
+		TaggingDirective:  aws.String("REPLACE"),
+		StorageClass:      aws.String(s3.StorageClassArchive),
+		Metadata:          map[string]*string{"baz": aws.String("qux")},
+		MetadataDirective: aws.String("REPLACE"),
+	})
+	c.Assert(err, IsNil)
+	s.assertCopyFileProperties(c, aclDstKey, s3.ACLPrivate, "k2=v2", s3.StorageClassArchive, "baz", "qux")
+	s.DeleteObject(aclDstKey, c)
+
+	// 分块复制源对象，设置 ACL、标签、存储类型和自定义元数据
+	blockSrcKey := randLowStr(10)
+	blockDstKey := blockSrcKey + "_copy"
+	blockBody := strings.Repeat("a", 200*1024)
+	_, err = client.PutObject(&s3.PutObjectInput{
+		Bucket:       aws.String(bucket),
+		Key:          aws.String(blockSrcKey),
+		Body:         strings.NewReader(blockBody),
+		ACL:          aws.String(s3.ACLPublicRead),
+		Tagging:      aws.String("k1=v1"),
+		StorageClass: aws.String(s3.StorageClassIA),
+		Metadata:     map[string]*string{"foo": aws.String("bar")},
+	})
+	c.Assert(err, IsNil)
+	defer s.DeleteObject(blockSrcKey, c)
+
+	// 分块复制，未指定属性时继承源对象
+	_, err = client.CopyFile(&s3.CopyFileInput{
+		Bucket:       aws.String(bucket),
+		Key:          aws.String(blockDstKey),
+		SourceBucket: aws.String(bucket),
+		SourceKey:    aws.String(blockSrcKey),
+		PartSize:     aws.Long(100 * 1024),
+	})
+	c.Assert(err, IsNil)
+	s.assertCopyFileProperties(c, blockDstKey, s3.ACLPublicRead, "k1=v1", s3.StorageClassIA, "foo", "bar")
+	s.DeleteObject(blockDstKey, c)
+
+	// 分块复制，指定属性时以用户设置为准
+	_, err = client.CopyFile(&s3.CopyFileInput{
+		Bucket:            aws.String(bucket),
+		Key:               aws.String(blockDstKey),
+		SourceBucket:      aws.String(bucket),
+		SourceKey:         aws.String(blockSrcKey),
+		PartSize:          aws.Long(100 * 1024),
+		ACL:               aws.String(s3.ACLPrivate),
+		Tagging:           aws.String("k2=v2"),
+		TaggingDirective:  aws.String("REPLACE"),
+		StorageClass:      aws.String(s3.StorageClassArchive),
+		Metadata:          map[string]*string{"baz": aws.String("qux")},
+		MetadataDirective: aws.String("REPLACE"),
+	})
+	c.Assert(err, IsNil)
+	s.assertCopyFileProperties(c, blockDstKey, s3.ACLPrivate, "k2=v2", s3.StorageClassArchive, "baz", "qux")
+	s.DeleteObject(blockDstKey, c)
 
 	// 高级复制，开启断点续传
 	_, err = client.CopyFile(&s3.CopyFileInput{
@@ -1679,7 +1894,7 @@ func (s *Ks3utilCommandSuite) TestCopyFile(c *C) {
 	os.Remove(object)
 }
 
-func (s *Ks3utilCommandSuite) TestCopyFileAcrossRegion(c *C) {
+func (s *KS3TestSuite) TestCopyFileAcrossRegion(c *C) {
 	// 目标桶client
 	var cre = credentials.NewStaticCredentials(accessKeyID, accessKeySecret, "")
 	dstClient := s3.New(&aws.Config{
@@ -1801,7 +2016,7 @@ func (s *Ks3utilCommandSuite) TestCopyFileAcrossRegion(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestBucketNameEmpty(c *C) {
+func (s *KS3TestSuite) TestBucketNameEmpty(c *C) {
 	// PutObject
 	_, err := client.PutObject(&s3.PutObjectInput{
 		Bucket: aws.String(""),
@@ -1828,7 +2043,7 @@ func (s *Ks3utilCommandSuite) TestBucketNameEmpty(c *C) {
 	c.Assert(strings.Contains(err.Error(), "input member Bucket must not be empty"), Equals, true)
 }
 
-func (s *Ks3utilCommandSuite) TestObjectKeyEmpty(c *C) {
+func (s *KS3TestSuite) TestObjectKeyEmpty(c *C) {
 	// PutObject
 	_, err := client.PutObject(&s3.PutObjectInput{
 		Bucket: aws.String(bucket),
@@ -1855,7 +2070,7 @@ func (s *Ks3utilCommandSuite) TestObjectKeyEmpty(c *C) {
 	c.Assert(strings.Contains(err.Error(), "input member Key must not be empty"), Equals, true)
 }
 
-func (s *Ks3utilCommandSuite) TestPutObjectWithExtendHeaders(c *C) {
+func (s *KS3TestSuite) TestPutObjectWithExtendHeaders(c *C) {
 	object := randLowStr(10)
 	createFile(object, 1024*1024*10)
 	fd, _ := os.Open(object)
@@ -1920,7 +2135,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectWithExtendHeaders(c *C) {
 	os.Remove(object)
 }
 
-func (s *Ks3utilCommandSuite) TestPutObjectWithExtendQueryParams(c *C) {
+func (s *KS3TestSuite) TestPutObjectWithExtendQueryParams(c *C) {
 	// 设置扩展查询参数
 	resp, err := client.ListObjects(&s3.ListObjectsInput{
 		Bucket: aws.String(bucket),
@@ -1985,7 +2200,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectWithExtendQueryParams(c *C) {
 	os.Remove(object)
 }
 
-func (s *Ks3utilCommandSuite) TestObjectMigration(c *C) {
+func (s *KS3TestSuite) TestObjectMigration(c *C) {
 	c.Skip("Skip TestObjectMigration")
 	srcBucketName := "test-bucket1"
 	srcObjectKey := "test-file1"
@@ -2166,7 +2381,7 @@ func (s *Ks3utilCommandSuite) TestObjectMigration(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestCreateJob(c *C) {
+func (s *KS3TestSuite) TestCreateJob(c *C) {
 	c.Skip("Skip TestCreateJob")
 	// 新建设置对象ACL操作，设置预定义ACL
 	createJobInput := &s3.CreateJobInput{
@@ -2429,7 +2644,7 @@ func (s *Ks3utilCommandSuite) TestCreateJob(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestUpdateJob(c *C) {
+func (s *KS3TestSuite) TestUpdateJob(c *C) {
 	c.Skip("Skip TestUpdateJob")
 	// 新建设置对象ACL操作，设置对象ACL
 	createJobInput := &s3.CreateJobInput{
@@ -2492,7 +2707,7 @@ func (s *Ks3utilCommandSuite) TestUpdateJob(c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) TestGenerateShareUrl(c *C) {
+func (s *KS3TestSuite) TestGenerateShareUrl(c *C) {
 	var signerVersions = []string{"V2", "V4", "V4_UNSIGNED_PAYLOAD_SIGNER"}
 	var cre = credentials.NewStaticCredentials(accessKeyID, accessKeySecret, "")
 	for _, sigVer := range signerVersions {
@@ -2564,7 +2779,7 @@ func (s *Ks3utilCommandSuite) TestGenerateShareUrl(c *C) {
 	}
 }
 
-func (s *Ks3utilCommandSuite) TestGenerateShareUrlWithAccessCode(c *C) {
+func (s *KS3TestSuite) TestGenerateShareUrlWithAccessCode(c *C) {
 	var signerVersions = []string{"V2", "V4", "V4_UNSIGNED_PAYLOAD_SIGNER"}
 	var cre = credentials.NewStaticCredentials(accessKeyID, accessKeySecret, "")
 	for _, sigVer := range signerVersions {
@@ -2619,7 +2834,7 @@ func (s *Ks3utilCommandSuite) TestGenerateShareUrlWithAccessCode(c *C) {
 	}
 }
 
-func (s *Ks3utilCommandSuite) TestGenerateShareUrlByPolicy(c *C) {
+func (s *KS3TestSuite) TestGenerateShareUrlByPolicy(c *C) {
 	var signerVersions = []string{"V2", "V4", "V4_UNSIGNED_PAYLOAD_SIGNER"}
 	var cre = credentials.NewStaticCredentials(accessKeyID, accessKeySecret, "")
 	for _, sigVer := range signerVersions {
@@ -2712,7 +2927,7 @@ func (s *Ks3utilCommandSuite) TestGenerateShareUrlByPolicy(c *C) {
 	}
 }
 
-func (s *Ks3utilCommandSuite) TestPutObjectDataRedundancyTransition(c *C) {
+func (s *KS3TestSuite) TestPutObjectDataRedundancyTransition(c *C) {
 	object := randLowStr(10)
 	// 上传对象
 	s.PutObject(object, c)
@@ -2744,7 +2959,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectDataRedundancyTransition(c *C) {
 	s.DeleteObject(object, c)
 }
 
-func (s *Ks3utilCommandSuite) TestPutObjectWithIfMatch(c *C) {
+func (s *KS3TestSuite) TestPutObjectWithIfMatch(c *C) {
 	object := randLowStr(10)
 	// 上传对象
 	s.PutObject(object, c)
@@ -2793,7 +3008,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectWithIfMatch(c *C) {
 	s.DeleteObject(object, c)
 }
 
-func (s *Ks3utilCommandSuite) TestPutObjectWithIfNoneMatch(c *C) {
+func (s *KS3TestSuite) TestPutObjectWithIfNoneMatch(c *C) {
 	object := randLowStr(10)
 	// 上传对象
 	s.PutObject(object, c)
@@ -2842,7 +3057,7 @@ func (s *Ks3utilCommandSuite) TestPutObjectWithIfNoneMatch(c *C) {
 	s.DeleteObject(object, c)
 }
 
-func (s *Ks3utilCommandSuite) TestMultipartUploadWithIfMatch(c *C) {
+func (s *KS3TestSuite) TestMultipartUploadWithIfMatch(c *C) {
 	object := randLowStr(10)
 	// 上传对象
 	s.PutObject(object, c)
@@ -2882,7 +3097,7 @@ func (s *Ks3utilCommandSuite) TestMultipartUploadWithIfMatch(c *C) {
 	s.DeleteObject(object, c)
 }
 
-func (s *Ks3utilCommandSuite) TestMultipartUploadWithIfNoneMatch(c *C) {
+func (s *KS3TestSuite) TestMultipartUploadWithIfNoneMatch(c *C) {
 	object := randLowStr(10)
 	// 上传对象
 	s.PutObject(object, c)
@@ -2922,7 +3137,7 @@ func (s *Ks3utilCommandSuite) TestMultipartUploadWithIfNoneMatch(c *C) {
 	s.DeleteObject(object, c)
 }
 
-func (s *Ks3utilCommandSuite) TestUploadFileWithIfMatch(c *C) {
+func (s *KS3TestSuite) TestUploadFileWithIfMatch(c *C) {
 	object := randLowStr(10)
 	// 上传对象
 	s.PutObject(object, c)
@@ -2975,7 +3190,7 @@ func (s *Ks3utilCommandSuite) TestUploadFileWithIfMatch(c *C) {
 	s.DeleteObject(object, c)
 }
 
-func (s *Ks3utilCommandSuite) TestUploadFileIfNoneMatch(c *C) {
+func (s *KS3TestSuite) TestUploadFileIfNoneMatch(c *C) {
 	object := randLowStr(10)
 	// 上传对象
 	s.PutObject(object, c)
@@ -3028,7 +3243,7 @@ func (s *Ks3utilCommandSuite) TestUploadFileIfNoneMatch(c *C) {
 	s.DeleteObject(object, c)
 }
 
-func (s *Ks3utilCommandSuite) TestDeleteObjectWithIfMatch(c *C) {
+func (s *KS3TestSuite) TestDeleteObjectWithIfMatch(c *C) {
 	object := randLowStr(10)
 	// 上传对象
 	s.PutObject(object, c)
@@ -3093,7 +3308,7 @@ func (s *Ks3utilCommandSuite) TestDeleteObjectWithIfMatch(c *C) {
 }
 
 // TestListObjectsPaginator 测试ListObjects分页器
-func (s *Ks3utilCommandSuite) TestListObjectsPaginator(c *C) {
+func (s *KS3TestSuite) TestListObjectsPaginator(c *C) {
 	testPrefix := "test_paginator_v1_" + randLowStr(8) + "/"
 
 	testKeys := make([]string, 10)
@@ -3137,7 +3352,7 @@ func (s *Ks3utilCommandSuite) TestListObjectsPaginator(c *C) {
 }
 
 // TestListMultipartUploadsPaginator 测试ListMultipartUploads分页器
-func (s *Ks3utilCommandSuite) TestListMultipartUploadsPaginator(c *C) {
+func (s *KS3TestSuite) TestListMultipartUploadsPaginator(c *C) {
 	testPrefix := "test_paginator_mpu_" + randLowStr(8) + "/"
 
 	// 创建3个分块上传任务
@@ -3182,7 +3397,7 @@ func (s *Ks3utilCommandSuite) TestListMultipartUploadsPaginator(c *C) {
 }
 
 // TestListPartsPaginator 测试ListParts分页器
-func (s *Ks3utilCommandSuite) TestListPartsPaginator(c *C) {
+func (s *KS3TestSuite) TestListPartsPaginator(c *C) {
 	object := randLowStr(10)
 
 	// 创建分块上传
@@ -3234,7 +3449,7 @@ func (s *Ks3utilCommandSuite) TestListPartsPaginator(c *C) {
 }
 
 // TestListObjectsV2Paginator 测试ListObjectsV2分页器
-func (s *Ks3utilCommandSuite) TestListObjectsV2Paginator(c *C) {
+func (s *KS3TestSuite) TestListObjectsV2Paginator(c *C) {
 	testPrefix := "test_paginator_v2_" + randLowStr(8) + "/"
 
 	testKeys := make([]string, 10)
@@ -3278,7 +3493,7 @@ func (s *Ks3utilCommandSuite) TestListObjectsV2Paginator(c *C) {
 }
 
 // TestUploadDir 上传目录完整测试
-func (s *Ks3utilCommandSuite) TestUploadDir(c *C) {
+func (s *KS3TestSuite) TestUploadDir(c *C) {
 	prefix := randLowStr(6) + "/"
 	dir := randLowStr(8) + "/"
 	os.RemoveAll(dir)
@@ -3565,7 +3780,7 @@ func (s *Ks3utilCommandSuite) TestUploadDir(c *C) {
 }
 
 // TestDownloadDir 下载目录完整测试
-func (s *Ks3utilCommandSuite) TestDownloadDir(c *C) {
+func (s *KS3TestSuite) TestDownloadDir(c *C) {
 	prefix := randLowStr(6) + "/"
 	key1 := prefix + randLowStr(10)
 	key2 := prefix + "subdir/" + randLowStr(10)
@@ -3798,7 +4013,7 @@ func (s *Ks3utilCommandSuite) TestDownloadDir(c *C) {
 }
 
 // TestCopyDir 复制目录完整测试
-func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
+func (s *KS3TestSuite) TestCopyDir(c *C) {
 	srcPrefix := randLowStr(6) + "/"
 	key1 := srcPrefix + randLowStr(10)
 	key2 := srcPrefix + "subdir/" + randLowStr(10)
@@ -4167,7 +4382,7 @@ func (s *Ks3utilCommandSuite) TestCopyDir(c *C) {
 }
 
 // TestCopyDirAcrossRegion 跨区域复制目录完整测试
-func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
+func (s *KS3TestSuite) TestCopyDirAcrossRegion(c *C) {
 	// 目标端client
 	var cre = credentials.NewStaticCredentials(accessKeyID, accessKeySecret, "")
 	dstClient := s3.New(&aws.Config{
@@ -4544,7 +4759,7 @@ func (s *Ks3utilCommandSuite) TestCopyDirAcrossRegion(c *C) {
 }
 
 // TestMediaProcess 视频处理，覆盖图片处理、视频截帧、获取元信息、同步持久化、异步转码。
-func (s *Ks3utilCommandSuite) TestMediaProcess(c *C) {
+func (s *KS3TestSuite) TestMediaProcess(c *C) {
 	c.Skip("Skip TestMediaProcess")
 
 	// 源文件本地路径
@@ -4669,7 +4884,7 @@ func (s *Ks3utilCommandSuite) TestMediaProcess(c *C) {
 }
 
 // TestSelectObjectContent 对象内容查询（CSV 输入 → CSV 输出）
-func (s *Ks3utilCommandSuite) TestSelectObjectContent(c *C) {
+func (s *KS3TestSuite) TestSelectObjectContent(c *C) {
 	c.Skip("Skip TestSelectObjectContent")
 	object := randLowStr(10)
 	// 上传带表头的 CSV 源对象
@@ -4718,7 +4933,7 @@ func (s *Ks3utilCommandSuite) TestSelectObjectContent(c *C) {
 }
 
 // TestSelectObjectContentJson 对象内容查询（JSON LINES 输入 → JSON 输出）
-func (s *Ks3utilCommandSuite) TestSelectObjectContentJson(c *C) {
+func (s *KS3TestSuite) TestSelectObjectContentJson(c *C) {
 	c.Skip("Skip TestSelectObjectContentJson")
 	object := randLowStr(10)
 	// 上传 JSON Lines 源对象，每行一个独立 JSON 对象
@@ -4765,7 +4980,7 @@ func (s *Ks3utilCommandSuite) TestSelectObjectContentJson(c *C) {
 }
 
 // TestSelectObjectContentCsvToJson 对象内容查询（CSV 输入 → JSON 输出，跨格式）
-func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvToJson(c *C) {
+func (s *KS3TestSuite) TestSelectObjectContentCsvToJson(c *C) {
 	c.Skip("Skip TestSelectObjectContentCsvToJson")
 	object := randLowStr(10)
 	// 上传带表头的 CSV 源对象
@@ -4813,7 +5028,7 @@ func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvToJson(c *C) {
 }
 
 // TestSelectObjectContentCsvInputDelimiters 对象内容查询（CSV 输入自定义分隔符 + 注释行）
-func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvInputDelimiters(c *C) {
+func (s *KS3TestSuite) TestSelectObjectContentCsvInputDelimiters(c *C) {
 	c.Skip("Skip TestSelectObjectContentCsvInputDelimiters")
 	object := randLowStr(10)
 	// 源 CSV：字段用 | 分隔，含 # 开头的注释行
@@ -4865,7 +5080,7 @@ func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvInputDelimiters(c *C) {
 }
 
 // TestSelectObjectContentCsvOutputFormat 对象内容查询（CSV 输出引用符 + 自定义分隔符）
-func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvOutputFormat(c *C) {
+func (s *KS3TestSuite) TestSelectObjectContentCsvOutputFormat(c *C) {
 	c.Skip("Skip TestSelectObjectContentCsvOutputFormat")
 	object := randLowStr(10)
 	// 源 CSV：标准逗号分隔，带表头
@@ -4918,7 +5133,7 @@ func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvOutputFormat(c *C) {
 }
 
 // TestSelectObjectContentJsonOutputDelimiter 对象内容查询（JSON 输出自定义分隔符）
-func (s *Ks3utilCommandSuite) TestSelectObjectContentJsonOutputDelimiter(c *C) {
+func (s *KS3TestSuite) TestSelectObjectContentJsonOutputDelimiter(c *C) {
 	c.Skip("Skip TestSelectObjectContentJsonOutputDelimiter")
 	object := randLowStr(10)
 	// 源 JSON Lines，每行一个独立 JSON 对象
@@ -4967,7 +5182,7 @@ func (s *Ks3utilCommandSuite) TestSelectObjectContentJsonOutputDelimiter(c *C) {
 }
 
 // TestSelectObjectContentCsvRecordDelimiter 对象内容查询（CSV 输入自定义记录分隔符 \r\n）
-func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvRecordDelimiter(c *C) {
+func (s *KS3TestSuite) TestSelectObjectContentCsvRecordDelimiter(c *C) {
 	c.Skip("Skip TestSelectObjectContentCsvRecordDelimiter")
 	object := randLowStr(10)
 	// 源 CSV：记录间用 \r\n 分隔
@@ -5016,7 +5231,7 @@ func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvRecordDelimiter(c *C) {
 }
 
 // TestSelectObjectContentCsvQuoteCharacter 对象内容查询（CSV 输入输出自定义引用符 '）
-func (s *Ks3utilCommandSuite) TestSelectObjectContentCsvQuoteCharacter(c *C) {
+func (s *KS3TestSuite) TestSelectObjectContentCsvQuoteCharacter(c *C) {
 	c.Skip("Skip TestSelectObjectContentCsvQuoteCharacter")
 	object := randLowStr(10)
 	// 源 CSV：name 字段值 "a,b" 含分隔符逗号，用 ' 作引用符包裹

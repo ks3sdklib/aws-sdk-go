@@ -354,8 +354,12 @@ func (u *Uploader) multipartUpload() (*UploadFileOutput, error) {
 	}
 	wg.Wait()
 
-	if u.error != nil {
-		return nil, u.error
+	if u.getError() != nil {
+		// 未启用断点续传时清理残留分片，避免占用存储与计费
+		if !aws.ToBoolean(u.uploadFileRequest.EnableCheckpoint) {
+			u.abortUpload(u.uploadCheckpoint.UploadId)
+		}
+		return nil, u.getError()
 	}
 
 	completedMultipartUpload := u.getMultipartUploadParts()
@@ -424,7 +428,7 @@ type UploadPartTask struct {
 func (u *Uploader) runTask(tasks <-chan UploadPartTask, wg *sync.WaitGroup) {
 	defer wg.Done()
 	for task := range tasks {
-		if u.error != nil {
+		if u.getError() != nil {
 			return
 		}
 
@@ -504,6 +508,22 @@ func (u *Uploader) setError(err error) {
 	if u.error == nil {
 		u.error = err
 	}
+}
+
+// getError 并发安全地读取错误，避免与 setError 产生数据竞态。
+func (u *Uploader) getError() error {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	return u.error
+}
+
+// abortUpload 清理未完成的分块上传。
+func (u *Uploader) abortUpload(uploadID string) {
+	u.client.AbortMultipartUploadWithContext(aws.BackgroundContext(), &AbortMultipartUploadInput{
+		Bucket:   u.uploadFileRequest.Bucket,
+		Key:      u.uploadFileRequest.Key,
+		UploadID: aws.String(uploadID),
+	})
 }
 
 type CompletedParts []*CompletedPart
@@ -696,6 +716,12 @@ type UploadReaderInput struct {
 	// 加密密钥的 128 位 MD5 摘要（按 RFC 1321 计算）。
 	SSECustomerKeyMD5 *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key-MD5" type:"string"`
 
+	// ETag 列表（逗号分隔），任一与 KS3 上的 ETag 匹配即上传成功，否则返回 412。
+	IfMatch *string `location:"header" locationName:"If-Match" type:"string"`
+
+	// ETag 列表（逗号分隔），与 KS3 上的 ETag 均不同才上传成功，否则返回 412。
+	IfNoneMatch *string `location:"header" locationName:"If-None-Match" type:"string"`
+
 	// 单分块上传的带宽限制，单位：bit。例如 10 * 1024 * 1024 * 8 表示 10MB/s。
 	TrafficLimit *int64 `location:"header" locationName:"x-kss-traffic-limit" type:"integer"`
 
@@ -764,10 +790,12 @@ func (s *ReaderUploader) upload() (*UploadReaderOutput, error) {
 	buf.Reset()
 	n, err := io.CopyN(buf, s.request.Body, aws.ToLong(s.request.PartSize))
 	if err != nil && err != io.EOF {
+		s.bufPool.Put(buf)
 		return nil, err
 	}
 
 	if err == io.EOF {
+		defer s.bufPool.Put(buf)
 		s.computePartCrc64(buf, n)
 		resp, putErr := s.putObject(buf, n)
 		if putErr != nil {
@@ -810,7 +838,7 @@ func (s *ReaderUploader) validate() error {
 	}
 
 	if aws.ToLong(request.TaskNum) <= 0 {
-		request.TaskNum = aws.Long(1)
+		request.TaskNum = aws.Long(DefaultTaskNum)
 	}
 
 	return nil
@@ -839,6 +867,8 @@ func (s *ReaderUploader) putObject(buf *bytes.Buffer, contentLength int64) (*Put
 		SSECustomerKeyMD5:    s.request.SSECustomerKeyMD5,
 		ServerSideEncryption: s.request.ServerSideEncryption,
 		StorageClass:         s.request.StorageClass,
+		IfMatch:              s.request.IfMatch,
+		IfNoneMatch:          s.request.IfNoneMatch,
 		TrafficLimit:         s.request.TrafficLimit,
 		ProgressFn:           s.request.ProgressFn,
 	})
@@ -888,6 +918,11 @@ func (s *ReaderUploader) readTask(tasks chan<- readerTask, firstBuf *bytes.Buffe
 		}
 		if n > 0 {
 			partNum++
+			if partNum > MaxPartNum {
+				s.bufPool.Put(buf)
+				s.setError(fmt.Errorf("too many parts: exceeds max part number %d, increase PartSize", MaxPartNum))
+				return
+			}
 			s.computePartCrc64(buf, n)
 			task := readerTask{buf: buf, num: partNum, bufLen: n}
 			if !s.sendTask(tasks, task) {
@@ -936,6 +971,7 @@ func (s *ReaderUploader) multipartUpload(firstBuf *bytes.Buffer, firstLen int64)
 
 	uploadID, err := s.initUploadID()
 	if err != nil {
+		s.bufPool.Put(firstBuf)
 		return nil, err
 	}
 	s.uploadID = uploadID
@@ -1033,6 +1069,8 @@ func (s *ReaderUploader) completeUpload(uploadID string) (*UploadReaderOutput, e
 		UploadID:        aws.String(uploadID),
 		MultipartUpload: &CompletedMultipartUpload{Parts: s.parts},
 		ForbidOverwrite: s.request.ForbidOverwrite,
+		IfMatch:         s.request.IfMatch,
+		IfNoneMatch:     s.request.IfNoneMatch,
 	})
 	if err != nil {
 		return nil, err
@@ -1052,7 +1090,7 @@ func (s *ReaderUploader) completeUpload(uploadID string) (*UploadReaderOutput, e
 }
 
 func (s *ReaderUploader) computePartCrc64(buf *bytes.Buffer, bufLen int64) {
-	partCrc := crc64.Checksum(buf.Bytes()[:bufLen], crc64.MakeTable(crc64.ECMA))
+	partCrc := crc64.Checksum(buf.Bytes()[:bufLen], crc.CrcTable())
 	s.clientCrc64 = crc.CRC64Combine(s.clientCrc64, partCrc, uint64(bufLen))
 }
 
@@ -1068,8 +1106,9 @@ func (s *ReaderUploader) checkCrc64(output *UploadReaderOutput) error {
 	return nil
 }
 
+// abortUpload 清理未完成的分块上传。
 func (s *ReaderUploader) abortUpload(uploadID string) {
-	s.client.AbortMultipartUploadWithContext(s.context, &AbortMultipartUploadInput{
+	s.client.AbortMultipartUploadWithContext(aws.BackgroundContext(), &AbortMultipartUploadInput{
 		Bucket:   s.request.Bucket,
 		Key:      s.request.Key,
 		UploadID: aws.String(uploadID),

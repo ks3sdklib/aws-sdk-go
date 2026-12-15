@@ -60,7 +60,7 @@ func limitUploadBandwidth(r *aws.Request) {
 	case "GET", "DELETE", "HEAD":
 		return
 	}
-	r.HTTPRequest.Body = aws.NewBandwidthLimitedReadCloser(r.HTTPRequest.Body, limiter)
+	r.HTTPRequest.Body = aws.NewBandwidthLimitedReadCloser(r.HTTPRequest.Body, limiter, r.HTTPRequest.Context())
 }
 
 // limitDownloadBandwidth 为 GetObject 的响应体注入带宽限速。
@@ -70,7 +70,7 @@ func limitDownloadBandwidth(r *aws.Request) {
 		r.HTTPResponse == nil || r.HTTPResponse.Body == nil {
 		return
 	}
-	r.HTTPResponse.Body = aws.NewBandwidthLimitedReadCloser(r.HTTPResponse.Body, limiter)
+	r.HTTPResponse.Body = aws.NewBandwidthLimitedReadCloser(r.HTTPResponse.Body, limiter, r.HTTPRequest.Context())
 }
 
 // 最小带宽，单位：字节/秒。
