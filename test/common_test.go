@@ -38,6 +38,8 @@ var (
 	commonNamePrefix        = "go-sdk-test-"
 	testFileDir             = "go-sdk-test-file/"
 	timeout                 = 1 * time.Microsecond
+	// customerKey 是 SSE-C（客户提供密钥）测试用的加密密钥。
+	customerKey = "<encryption_key>"
 )
 
 // SetUpSuite 在测试套件启动前执行一次

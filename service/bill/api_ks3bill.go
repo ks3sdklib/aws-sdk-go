@@ -5,10 +5,10 @@ import (
 )
 
 type QueryKs3DataInput struct {
-	// 查询用量开始时间，格式 yyyyMMdd，如 20250901。
+	// 查询用量开始时间，格式 yyyyMMdd，如 20261201。
 	StartTime *string `location:"querystring" locationName:"StartTime" type:"string" required:"true"`
 
-	// 查询用量结束时间，格式 yyyyMMdd，如 20250902。
+	// 查询用量结束时间，格式 yyyyMMdd，如 20261202。
 	EndTime *string `location:"querystring" locationName:"EndTime" type:"string" required:"true"`
 
 	// 支持按天粒度查询，固定值：Day。
@@ -203,10 +203,10 @@ func (c *BillClient) QueryKs3DataWithContext(ctx aws.Context, input *QueryKs3Dat
 }
 
 type QueryBucketRankInput struct {
-	// 查询用量开始时间，格式 yyyyMMdd，如 20250901。
+	// 查询用量开始时间，格式 yyyyMMdd，如 20261201。
 	StartTime *string `location:"querystring" locationName:"StartTime" type:"string" required:"true"`
 
-	// 查询用量结束时间，格式 yyyyMMdd，如 20250902。
+	// 查询用量结束时间，格式 yyyyMMdd，如 20261202。
 	EndTime *string `location:"querystring" locationName:"EndTime" type:"string" required:"true"`
 
 	// 支持按天粒度查询，固定值：Day。
@@ -307,13 +307,13 @@ func (c *BillClient) QueryBucketRankWithContext(ctx aws.Context, input *QueryBuc
 }
 
 type QueryKs3CapacityInput struct {
-	// 查询用量开始时间，格式 yyyyMMdd，如 20250901。
+	// 查询用量开始时间，格式 yyyyMMdd，如 20261201。
 	StartTime *string `location:"querystring" locationName:"StartTime" type:"string" required:"true"`
 
-	// 查询用量结束时间，格式 yyyyMMdd，如 20250902。
+	// 查询用量结束时间，格式 yyyyMMdd，如 20261202。
 	EndTime *string `location:"querystring" locationName:"EndTime" type:"string" required:"true"`
 
-	// 支持按天粒度查询，固定值：Day。
+	// 时间粒度：Day（按天，默认）/ Hour（按小时）。Day 范围不能跨月；Hour 范围≤24 小时。
 	DateType *string `location:"querystring" locationName:"DateType" type:"string"`
 
 	// 查询类型
@@ -457,10 +457,10 @@ func (c *BillClient) QueryKs3CapacityWithContext(ctx aws.Context, input *QueryKs
 }
 
 type QueryKs3TopDataInput struct {
-	// 查询用量开始时间，格式 yyyyMMdd，如 20250901。
+	// 查询用量开始时间，格式 yyyyMMdd，如 20261201。
 	StartTime *string `location:"querystring" locationName:"StartTime" type:"string" required:"true"`
 
-	// 查询用量结束时间，格式 yyyyMMdd，如 20250902。
+	// 查询用量结束时间，格式 yyyyMMdd，如 20261202。
 	EndTime *string `location:"querystring" locationName:"EndTime" type:"string" required:"true"`
 
 	// 支持按天粒度查询，固定值：Day。

@@ -207,6 +207,85 @@ func (s *KS3TestSuite) TestPutObject(c *C) {
 	os.Remove(object)
 }
 
+// TestPutObjectWithSSE_S3 上传加密对象，SSE-S3。
+func (s *KS3TestSuite) TestPutObjectWithSSE_S3(c *C) {
+	object := randLowStr(10)
+	createFile(object, 1024*1024*1)
+	fd, _ := os.Open(object)
+	defer fd.Close()
+	sseResp, err := client.PutObject(&s3.PutObjectInput{
+		Bucket:               aws.String(bucket),
+		Key:                  aws.String(object),
+		Body:                 fd,
+		ServerSideEncryption: aws.String("AES256"),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*sseResp.ServerSideEncryption, Equals, "AES256")
+	headResp, err := client.HeadObject(&s3.HeadObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*headResp.ServerSideEncryption, Equals, "AES256")
+	getResp, err := client.GetObject(&s3.GetObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*getResp.ServerSideEncryption, Equals, "AES256")
+	_, err = client.DeleteObject(&s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	os.Remove(object)
+}
+
+// TestPutObjectWithSSE_C 上传加密对象，SSE-C。
+func (s *KS3TestSuite) TestPutObjectWithSSE_C(c *C) {
+	object := randLowStr(10)
+	createFile(object, 1024*1024*1)
+	fd, _ := os.Open(object)
+	defer fd.Close()
+	sseResp, err := client.PutObject(&s3.PutObjectInput{
+		Bucket:               aws.String(bucket),
+		Key:                  aws.String(object),
+		Body:                 fd,
+		SSECustomerAlgorithm: aws.String("AES256"),
+		SSECustomerKey:       aws.String(s3.GetBase64Str(customerKey)),
+		SSECustomerKeyMD5:    aws.String(s3.GetBase64MD5Str(customerKey)),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*sseResp.SSECustomerAlgorithm, Equals, "AES256")
+	c.Assert(*sseResp.SSECustomerKeyMD5, Equals, s3.GetBase64MD5Str(customerKey))
+	headResp, err := client.HeadObject(&s3.HeadObjectInput{
+		Bucket:               aws.String(bucket),
+		Key:                  aws.String(object),
+		SSECustomerAlgorithm: aws.String("AES256"),
+		SSECustomerKey:       aws.String(s3.GetBase64Str(customerKey)),
+		SSECustomerKeyMD5:    aws.String(s3.GetBase64MD5Str(customerKey)),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*headResp.SSECustomerAlgorithm, Equals, "AES256")
+	c.Assert(*headResp.SSECustomerKeyMD5, Equals, s3.GetBase64MD5Str(customerKey))
+	getResp, err := client.GetObject(&s3.GetObjectInput{
+		Bucket:               aws.String(bucket),
+		Key:                  aws.String(object),
+		SSECustomerAlgorithm: aws.String("AES256"),
+		SSECustomerKey:       aws.String(s3.GetBase64Str(customerKey)),
+		SSECustomerKeyMD5:    aws.String(s3.GetBase64MD5Str(customerKey)),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*getResp.SSECustomerAlgorithm, Equals, "AES256")
+	c.Assert(*getResp.SSECustomerKeyMD5, Equals, s3.GetBase64MD5Str(customerKey))
+	_, err = client.DeleteObject(&s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	os.Remove(object)
+}
+
 // TestPutObjectWithContext 通过 context 超时取消对象上传（WithContext 版）。
 func (s *KS3TestSuite) TestPutObjectWithContext(c *C) {
 	object := randLowStr(10)
@@ -536,6 +615,77 @@ func (s *KS3TestSuite) TestCopyObject(c *C) {
 	c.Assert(err, IsNil)
 }
 
+// TestCopyObjectWithSSE_S3 复制对象并加密，SSE-S3。
+func (s *KS3TestSuite) TestCopyObjectWithSSE_S3(c *C) {
+	object := randLowStr(10)
+	createFile(object, 1024*1024*1)
+	fd, _ := os.Open(object)
+	defer fd.Close()
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   fd,
+	})
+	c.Assert(err, IsNil)
+	dstObject := randLowStr(10)
+	copyResp, err := client.CopyObject(&s3.CopyObjectInput{
+		Bucket:               aws.String(bucket),
+		Key:                  aws.String(dstObject),
+		CopySource:           aws.String("/" + bucket + "/" + object),
+		ServerSideEncryption: aws.String("AES256"),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*copyResp.ServerSideEncryption, Equals, "AES256")
+	_, err = client.DeleteObject(&s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	_, err = client.DeleteObject(&s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(dstObject),
+	})
+	c.Assert(err, IsNil)
+	os.Remove(object)
+}
+
+// TestCopyObjectWithSSE_C 复制对象并加密，SSE-C。
+func (s *KS3TestSuite) TestCopyObjectWithSSE_C(c *C) {
+	object := randLowStr(10)
+	createFile(object, 1024*1024*1)
+	fd, _ := os.Open(object)
+	defer fd.Close()
+	_, err := client.PutObject(&s3.PutObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+		Body:   fd,
+	})
+	c.Assert(err, IsNil)
+	dstObject := randLowStr(10)
+	copyResp, err := client.CopyObject(&s3.CopyObjectInput{
+		Bucket:               aws.String(bucket),
+		Key:                  aws.String(dstObject),
+		CopySource:           aws.String("/" + bucket + "/" + object),
+		SSECustomerAlgorithm: aws.String("AES256"),
+		SSECustomerKey:       aws.String(s3.GetBase64Str(customerKey)),
+		SSECustomerKeyMD5:    aws.String(s3.GetBase64MD5Str(customerKey)),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*copyResp.SSECustomerAlgorithm, Equals, "AES256")
+	c.Assert(*copyResp.SSECustomerKeyMD5, Equals, s3.GetBase64MD5Str(customerKey))
+	_, err = client.DeleteObject(&s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	_, err = client.DeleteObject(&s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(dstObject),
+	})
+	c.Assert(err, IsNil)
+	os.Remove(object)
+}
+
 // TestUploadPartCopy 分块拷贝用例
 func (s *KS3TestSuite) TestUploadPartCopy(c *C) {
 	s.PutObject(key, c)
@@ -718,20 +868,130 @@ func (s *KS3TestSuite) TestMultipartUpload(c *C) {
 	os.Remove(object)
 }
 
-// TestPutObjectWithSSEC 上传加密
-// 服务器端加密关乎静态数据加密，即 KS3 在将您的数据写入数据中心内的磁盘时会在对象级别上加密这些数据，并在您访问这些数据时为您解密这些数据。
-// 只要您验证了您的请求并且拥有访问权限，您访问加密和未加密数据元的方式就没有区别。
-// 例如，如果您使用预签名的 URL 来共享您的对象，那么对于加密和解密对象，该 URL 的工作方式是相同的。
-func (s *KS3TestSuite) TestPutObjectWithSSEC(c *C) {
-	SSECustomerKey := "0123456789abcdef"
-	_, err := client.PutObject(&s3.PutObjectInput{
+// TestMultipartUploadWithSSE_S3 分块上传加密对象，SSE-S3。
+func (s *KS3TestSuite) TestMultipartUploadWithSSE_S3(c *C) {
+	object := randLowStr(10)
+	createFile(object, 1024*1024*12)
+	fd, _ := os.Open(object)
+	defer fd.Close()
+	initRet, err := client.CreateMultipartUpload(&s3.CreateMultipartUploadInput{
 		Bucket:               aws.String(bucket),
-		Key:                  aws.String(key),
-		SSECustomerAlgorithm: aws.String("AES256"),                           //加密类型
-		SSECustomerKey:       aws.String(s3.GetBase64Str(SSECustomerKey)),    // 客户端提供的加密密钥
-		SSECustomerKeyMD5:    aws.String(s3.GetBase64MD5Str(SSECustomerKey)), // 客户端提供的通过BASE64编码的通过128位MD5加密的密钥的MD5值
+		Key:                  aws.String(object),
+		ServerSideEncryption: aws.String("AES256"),
 	})
 	c.Assert(err, IsNil)
+	c.Assert(*initRet.ServerSideEncryption, Equals, "AES256")
+	// 获取分块上传Id
+	uploadId := *initRet.UploadID
+	var partNum int64 = 1
+	// 待合并分块
+	var compParts []*s3.CompletedPart
+	// 缓冲区，分块大小为5MB
+	buffer := make([]byte, 5*1024*1024)
+	for {
+		n, err := fd.Read(buffer)
+		if err != nil && err != io.EOF {
+			panic(err)
+		} else if n == 0 {
+			break
+		} else {
+			// 上传分块
+			resp, err := client.UploadPart(&s3.UploadPartInput{
+				Bucket:     aws.String(bucket),
+				Key:        aws.String(object),
+				PartNumber: aws.Long(partNum),
+				UploadID:   aws.String(uploadId),
+				Body:       bytes.NewReader(buffer[:n]),
+			})
+			c.Assert(err, IsNil)
+			c.Assert(*resp.ServerSideEncryption, Equals, "AES256")
+			compParts = append(compParts, &s3.CompletedPart{PartNumber: aws.Long(partNum), ETag: resp.ETag})
+			partNum++
+		}
+	}
+	comResp, err := client.CompleteMultipartUpload(&s3.CompleteMultipartUploadInput{
+		Bucket:   aws.String(bucket),
+		Key:      aws.String(object),
+		UploadID: aws.String(uploadId),
+		MultipartUpload: &s3.CompletedMultipartUpload{
+			Parts: compParts,
+		},
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*comResp.ServerSideEncryption, Equals, "AES256")
+	_, err = client.DeleteObject(&s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	os.Remove(object)
+}
+
+// TestMultipartUploadWithSSE_C 分块上传加密对象，SSE-C。
+func (s *KS3TestSuite) TestMultipartUploadWithSSE_C(c *C) {
+	object := randLowStr(10)
+	createFile(object, 1024*1024*12)
+	fd, _ := os.Open(object)
+	defer fd.Close()
+	initRet, err := client.CreateMultipartUpload(&s3.CreateMultipartUploadInput{
+		Bucket:               aws.String(bucket),
+		Key:                  aws.String(object),
+		SSECustomerAlgorithm: aws.String("AES256"),
+		SSECustomerKey:       aws.String(s3.GetBase64Str(customerKey)),
+		SSECustomerKeyMD5:    aws.String(s3.GetBase64MD5Str(customerKey)),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*initRet.SSECustomerAlgorithm, Equals, "AES256")
+	c.Assert(*initRet.SSECustomerKeyMD5, Equals, s3.GetBase64MD5Str(customerKey))
+	// 获取分块上传Id
+	uploadId := *initRet.UploadID
+	var partNum int64 = 1
+	// 待合并分块
+	var compParts []*s3.CompletedPart
+	// 缓冲区，分块大小为5MB
+	buffer := make([]byte, 5*1024*1024)
+	for {
+		n, err := fd.Read(buffer)
+		if err != nil && err != io.EOF {
+			panic(err)
+		} else if n == 0 {
+			break
+		} else {
+			// 上传分块
+			resp, err := client.UploadPart(&s3.UploadPartInput{
+				Bucket:               aws.String(bucket),
+				Key:                  aws.String(object),
+				PartNumber:           aws.Long(partNum),
+				UploadID:             aws.String(uploadId),
+				Body:                 bytes.NewReader(buffer[:n]),
+				SSECustomerAlgorithm: aws.String("AES256"),
+				SSECustomerKey:       aws.String(s3.GetBase64Str(customerKey)),
+				SSECustomerKeyMD5:    aws.String(s3.GetBase64MD5Str(customerKey)),
+			})
+			c.Assert(err, IsNil)
+			c.Assert(*resp.SSECustomerAlgorithm, Equals, "AES256")
+			c.Assert(*resp.SSECustomerKeyMD5, Equals, s3.GetBase64MD5Str(customerKey))
+			compParts = append(compParts, &s3.CompletedPart{PartNumber: aws.Long(partNum), ETag: resp.ETag})
+			partNum++
+		}
+	}
+	comResp, err := client.CompleteMultipartUpload(&s3.CompleteMultipartUploadInput{
+		Bucket:   aws.String(bucket),
+		Key:      aws.String(object),
+		UploadID: aws.String(uploadId),
+		MultipartUpload: &s3.CompletedMultipartUpload{
+			Parts: compParts,
+		},
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*comResp.SSECustomerAlgorithm, Equals, "AES256")
+	c.Assert(*comResp.SSECustomerKeyMD5, Equals, s3.GetBase64MD5Str(customerKey))
+	_, err = client.DeleteObject(&s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	os.Remove(object)
 }
 
 // TestHeadObject 判断文件是否存在
@@ -1040,6 +1300,87 @@ func (s *KS3TestSuite) TestAppendObjectProgress(c *C) {
 		Body:     fd,
 		ProgressFn: func(increment, completed, total int64) {
 		},
+	})
+	c.Assert(err, IsNil)
+	os.Remove(object)
+}
+
+// TestAppendObjectWithSSE_S3 追加写加密对象，SSE-S3。
+func (s *KS3TestSuite) TestAppendObjectWithSSE_S3(c *C) {
+	object := randLowStr(10)
+	createFile(object, 1024*1024*1)
+	fd, _ := os.Open(object)
+	defer fd.Close()
+	sseResp, err := client.AppendObject(&s3.AppendObjectInput{
+		Bucket:               aws.String(bucket),
+		Key:                  aws.String(object),
+		Position:             aws.Long(0),
+		Body:                 fd,
+		ServerSideEncryption: aws.String("AES256"),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*sseResp.ServerSideEncryption, Equals, "AES256")
+	headResp, err := client.HeadObject(&s3.HeadObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*headResp.ServerSideEncryption, Equals, "AES256")
+	getResp, err := client.GetObject(&s3.GetObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*getResp.ServerSideEncryption, Equals, "AES256")
+	_, err = client.DeleteObject(&s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
+	})
+	c.Assert(err, IsNil)
+	os.Remove(object)
+}
+
+// TestAppendObjectWithSSE_C 追加写加密对象，SSE-C。
+func (s *KS3TestSuite) TestAppendObjectWithSSE_C(c *C) {
+	object := randLowStr(10)
+	createFile(object, 1024*1024*1)
+	fd, _ := os.Open(object)
+	defer fd.Close()
+	sseResp, err := client.AppendObject(&s3.AppendObjectInput{
+		Bucket:               aws.String(bucket),
+		Key:                  aws.String(object),
+		Position:             aws.Long(0),
+		Body:                 fd,
+		SSECustomerAlgorithm: aws.String("AES256"),
+		SSECustomerKey:       aws.String(s3.GetBase64Str(customerKey)),
+		SSECustomerKeyMD5:    aws.String(s3.GetBase64MD5Str(customerKey)),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*sseResp.SSECustomerAlgorithm, Equals, "AES256")
+	c.Assert(*sseResp.SSECustomerKeyMD5, Equals, s3.GetBase64MD5Str(customerKey))
+	headResp, err := client.HeadObject(&s3.HeadObjectInput{
+		Bucket:               aws.String(bucket),
+		Key:                  aws.String(object),
+		SSECustomerAlgorithm: aws.String("AES256"),
+		SSECustomerKey:       aws.String(s3.GetBase64Str(customerKey)),
+		SSECustomerKeyMD5:    aws.String(s3.GetBase64MD5Str(customerKey)),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*headResp.SSECustomerAlgorithm, Equals, "AES256")
+	c.Assert(*headResp.SSECustomerKeyMD5, Equals, s3.GetBase64MD5Str(customerKey))
+	getResp, err := client.GetObject(&s3.GetObjectInput{
+		Bucket:               aws.String(bucket),
+		Key:                  aws.String(object),
+		SSECustomerAlgorithm: aws.String("AES256"),
+		SSECustomerKey:       aws.String(s3.GetBase64Str(customerKey)),
+		SSECustomerKeyMD5:    aws.String(s3.GetBase64MD5Str(customerKey)),
+	})
+	c.Assert(err, IsNil)
+	c.Assert(*getResp.SSECustomerAlgorithm, Equals, "AES256")
+	c.Assert(*getResp.SSECustomerKeyMD5, Equals, s3.GetBase64MD5Str(customerKey))
+	_, err = client.DeleteObject(&s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(object),
 	})
 	c.Assert(err, IsNil)
 	os.Remove(object)
