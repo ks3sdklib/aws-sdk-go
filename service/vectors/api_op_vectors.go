@@ -193,11 +193,11 @@ type ListVectorsInput struct {
 
 // ListVectorsOutput 列举向量数据的输出参数。
 type ListVectorsOutput struct {
-	// 下一页分页令牌，为空表示已列举完毕。
-	NextToken *string `json:"nextToken,omitempty" type:"string" locationName:"nextToken"`
-
 	// 列举出的向量列表，响应不含 distance。
 	Vectors []*Vector `json:"vectors,omitempty" type:"list" locationName:"vectors"`
+
+	// 下一页分页令牌，为空表示已列举完毕。
+	NextToken *string `json:"nextToken,omitempty" type:"string" locationName:"nextToken"`
 
 	// http响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`

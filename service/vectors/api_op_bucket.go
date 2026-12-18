@@ -76,17 +76,17 @@ type GetVectorBucketInput struct {
 
 // VectorBucket 向量桶信息。
 type VectorBucket struct {
-	// 创建时间，epoch 毫秒时间戳。
-	CreationTime *int64 `json:"creationTime,omitempty" type:"long" locationName:"creationTime"`
-
-	// 向量桶所在地域短名，如 beijing。
-	Location *string `json:"location,omitempty" type:"string" locationName:"location"`
-
 	// 向量桶 ARN，格式 krn:ksc:ks3vectors:<region>:<uid>:bucket/<bucket-name>。
 	VectorBucketArn *string `json:"vectorBucketArn,omitempty" type:"string" locationName:"vectorBucketArn"`
 
 	// 向量桶名称。
 	VectorBucketName *string `json:"vectorBucketName,omitempty" type:"string" locationName:"vectorBucketName"`
+
+	// 向量桶所在地域短名，如 beijing。
+	Location *string `json:"location,omitempty" type:"string" locationName:"location"`
+
+	// 创建时间，epoch 毫秒时间戳。
+	CreationTime *int64 `json:"creationTime,omitempty" type:"long" locationName:"creationTime"`
 }
 
 // GetVectorBucketOutput 获取向量桶详情的输出参数。
