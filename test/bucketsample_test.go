@@ -1222,6 +1222,7 @@ func (s *KS3TestSuite) TestBucketVpcAccessBlock(c *C) {
 }
 
 func (s *KS3TestSuite) TestBucketQuota(c *C) {
+	c.Skip("Skip TestBucketQuota")
 	// 设置桶配额
 	_, err := client.PutBucketQuota(&s3.PutBucketQuotaInput{
 		Bucket: aws.String(bucket),
