@@ -4370,6 +4370,9 @@ func (s *KS3TestSuite) TestCopyDir(c *C) {
 		Body: bytes.NewReader([]byte(content2)),
 	})
 
+	// 等待源对象时间早于复制时间，避免 SkipIfNewer 同秒精度误判
+	time.Sleep(time.Second * 2)
+
 	// 创建目标桶，避免同桶复制时的ObjectAlreadyExists问题
 	dstBucket := commonNamePrefix + randLowStr(10)
 	s.CreateBucket(dstBucket, c)
@@ -4754,6 +4757,9 @@ func (s *KS3TestSuite) TestCopyDirAcrossRegion(c *C) {
 		Bucket: aws.String(bucket), Key: aws.String(key2),
 		Body: bytes.NewReader([]byte(content2)),
 	})
+
+	// 等待源对象时间早于复制时间，避免 SkipIfNewer 同秒精度误判
+	time.Sleep(time.Second * 2)
 
 	// 1. 基本跨区域复制：验证目标对象内容
 	dstPrefix := randLowStr(6) + "/"
