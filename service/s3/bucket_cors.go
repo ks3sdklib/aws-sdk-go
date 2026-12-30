@@ -5,16 +5,17 @@ import (
 )
 
 type PutBucketCORSInput struct {
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
 	CORSConfiguration *CORSConfiguration `locationName:"CORSConfiguration" type:"structure" xmlURI:"http://s3.amazonaws.com/doc/2006-03-01/" `
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutBucketCORSInput `json:"-" xml:"-"`
@@ -29,7 +30,7 @@ type metadataPutBucketCORSInput struct {
 type CORSConfiguration struct {
 	Rules []*CORSRule `locationName:"CORSRule" type:"list" flattened:"true"`
 
-	// Whether non-cross-domain requests return the Vary: Origin header.
+	// 非跨域请求是否返回 Vary: Origin 响应头。
 	NonCrossOriginResponseVary *bool `locationName:"NonCrossOriginResponseVary" type:"boolean" xml:"NonCrossOriginResponseVary"`
 }
 
@@ -47,7 +48,6 @@ type PutBucketCORSOutput struct {
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutBucketCORSRequest generates a request for the PutBucketCORS operation.
 func (c *S3) PutBucketCORSRequest(input *PutBucketCORSInput) (req *aws.Request, output *PutBucketCORSOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketCors",
@@ -59,7 +59,6 @@ func (c *S3) PutBucketCORSRequest(input *PutBucketCORSInput) (req *aws.Request, 
 		input = &PutBucketCORSInput{}
 	}
 
-	//目前默认为true
 	input.AutoFillMD5 = true
 	req = c.newRequest(op, input, output)
 	output = &PutBucketCORSOutput{}
@@ -67,7 +66,7 @@ func (c *S3) PutBucketCORSRequest(input *PutBucketCORSInput) (req *aws.Request, 
 	return
 }
 
-// PutBucketCORS Sets the cors configuration for a bucket.
+// PutBucketCORS 设置存储桶的跨域配置。
 func (c *S3) PutBucketCORS(input *PutBucketCORSInput) (*PutBucketCORSOutput, error) {
 	req, out := c.PutBucketCORSRequest(input)
 	err := req.Send()
@@ -82,14 +81,15 @@ func (c *S3) PutBucketCORSWithContext(ctx aws.Context, input *PutBucketCORSInput
 }
 
 type GetBucketCORSInput struct {
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
@@ -107,7 +107,6 @@ type metadataGetBucketCORSOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"CORSConfiguration"`
 }
 
-// GetBucketCORSRequest generates a request for the GetBucketCORS operation.
 func (c *S3) GetBucketCORSRequest(input *GetBucketCORSInput) (req *aws.Request, output *GetBucketCORSOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketCors",
@@ -125,7 +124,7 @@ func (c *S3) GetBucketCORSRequest(input *GetBucketCORSInput) (req *aws.Request, 
 	return
 }
 
-// GetBucketCORS Returns the cors configuration for the bucket.
+// GetBucketCORS 获取存储桶的跨域配置。
 func (c *S3) GetBucketCORS(input *GetBucketCORSInput) (*GetBucketCORSOutput, error) {
 	req, out := c.GetBucketCORSRequest(input)
 	err := req.Send()
@@ -146,14 +145,15 @@ func (c *S3) GetBucketCORSWithContext(ctx aws.Context, input *GetBucketCORSInput
 }
 
 type DeleteBucketCORSInput struct {
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
@@ -163,7 +163,6 @@ type DeleteBucketCORSOutput struct {
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// DeleteBucketCORSRequest generates a request for the DeleteBucketCORS operation.
 func (c *S3) DeleteBucketCORSRequest(input *DeleteBucketCORSInput) (req *aws.Request, output *DeleteBucketCORSOutput) {
 	op := &aws.Operation{
 		Name:       "DeleteBucketCors",
@@ -181,7 +180,7 @@ func (c *S3) DeleteBucketCORSRequest(input *DeleteBucketCORSInput) (req *aws.Req
 	return
 }
 
-// DeleteBucketCORS Deletes the cors configuration information set for the bucket.
+// DeleteBucketCORS 删除存储桶的跨域配置。
 func (c *S3) DeleteBucketCORS(input *DeleteBucketCORSInput) (*DeleteBucketCORSOutput, error) {
 	req, out := c.DeleteBucketCORSRequest(input)
 	err := req.Send()

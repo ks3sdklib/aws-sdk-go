@@ -18,22 +18,22 @@ import (
 )
 
 type GenerateShareUrlInput struct {
-	// 分享的桶名称
+	// 分享的桶名称。
 	Bucket *string `location:"uri" locationName:"bucket" type:"string" required:"true"`
 
-	// 分享的前缀，如果不指定，则分享整个桶下的对象
+	// 分享的前缀，如果不指定，则分享整个桶下的对象。
 	Prefix *string `location:"querystring" locationName:"prefix" type:"string"`
 
-	// 分享链接的过期时间，单位为秒，默认值为900秒（15分钟）
+	// 分享链接的过期时间，单位：秒，默认值为 900 秒（15 分钟）。
 	Expires *int64 `locationName:"expires" type:"integer"`
 
-	// 提取码，格式为6位字母和数字组合，如果设置了提取码，则生成带提取码的分享链接
+	// 提取码，格式为 6 位字母和数字组合，如果设置了提取码，则生成带提取码的分享链接。
 	AccessCode *string `locationName:"accessCode" type:"string"`
 
-	// 分享策略
+	// 分享策略。
 	Policy *string `locationName:"policy" type:"string"`
 
-	// 扩展的查询参数
+	// 扩展的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
@@ -52,7 +52,7 @@ func (c *S3) GenerateShareUrl(input *GenerateShareUrlInput) (string, error) {
 	}
 
 	if input.Expires == nil {
-		input.Expires = aws.Long(15 * 60) // 默认15分钟
+		input.Expires = aws.Long(15 * 60) // 默认 15 分钟
 	}
 
 	if input.ExtendQueryParams == nil {
@@ -115,7 +115,7 @@ func BuildPolicy(bucketName string, prefixes []string, keys []string) (string, e
 	return policy, nil
 }
 
-// EncryptUrlToToken 将分享链接使用提取码进行加密
+// EncryptUrlToToken 将分享链接使用提取码进行加密。
 func EncryptUrlToToken(url string, accessCode string) (string, error) {
 	if accessCode == "" {
 		return "", errors.New("accessCode is required")
@@ -146,7 +146,7 @@ func EncryptUrlToToken(url string, accessCode string) (string, error) {
 	return token, err
 }
 
-// DecryptTokenToUrl 将token解密为分享链接
+// DecryptTokenToUrl 将 token 解密为分享链接。
 func DecryptTokenToUrl(token string, accessCode string) (string, error) {
 	tokenSlice := bytes.Split([]byte(token), []byte("_"))
 	if len(tokenSlice) != 3 {
@@ -183,7 +183,7 @@ func DecryptTokenToUrl(token string, accessCode string) (string, error) {
 	return string(url), nil
 }
 
-// AesEncrypt 使用AES加密数据
+// aesEncrypt 使用 AES 加密数据。
 func aesEncrypt(str string, key, iv []byte) (string, error) {
 	block, err := aes.NewCipher(key)
 	if err != nil {
@@ -198,7 +198,7 @@ func aesEncrypt(str string, key, iv []byte) (string, error) {
 	return base64.StdEncoding.EncodeToString(ciphertext), nil
 }
 
-// AesDecrypt 使用AES解密数据
+// aesDecrypt 使用 AES 解密数据。
 func aesDecrypt(ciphertext string, key, iv []byte) ([]byte, error) {
 	block, err := aes.NewCipher(key)
 	if err != nil {
@@ -220,14 +220,14 @@ func aesDecrypt(ciphertext string, key, iv []byte) ([]byte, error) {
 	return plaintext, nil
 }
 
-// pkcs7Padding 对数据进行PKCS7填充
+// pkcs7Padding 对数据进行 PKCS7 填充。
 func pkcs7Padding(data []byte, blockSize int) []byte {
 	padding := blockSize - len(data)%blockSize
 	paddingText := bytes.Repeat([]byte{byte(padding)}, padding)
 	return append(data, paddingText...)
 }
 
-// pkcs7UnPadding 对数据进行PKCS7去填充
+// pkcs7UnPadding 对数据进行 PKCS7 去填充。
 func pkcs7UnPadding(data []byte) ([]byte, error) {
 	length := len(data)
 	if length == 0 {

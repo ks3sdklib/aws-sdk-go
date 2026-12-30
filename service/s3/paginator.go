@@ -6,7 +6,7 @@ import (
 	"github.com/ks3sdklib/aws-sdk-go/aws"
 )
 
-// ListObjectsPaginator ListObjects分页器。
+// ListObjectsPaginator ListObjects 分页器。
 type ListObjectsPaginator struct {
 	client      *S3
 	input       *ListObjectsInput
@@ -14,7 +14,7 @@ type ListObjectsPaginator struct {
 	isTruncated *bool
 }
 
-// NewListObjectsPaginator 创建ListObjects分页器。
+// NewListObjectsPaginator 创建 ListObjects 分页器。
 func (c *S3) NewListObjectsPaginator(input *ListObjectsInput) *ListObjectsPaginator {
 	if input == nil {
 		input = &ListObjectsInput{}
@@ -38,7 +38,6 @@ func (p *ListObjectsPaginator) NextPage() (*ListObjectsOutput, error) {
 	return p.NextPageWithContext(aws.BackgroundContext())
 }
 
-// NextPageWithContext 获取下一页，支持传入上下文。
 func (p *ListObjectsPaginator) NextPageWithContext(ctx aws.Context) (*ListObjectsOutput, error) {
 	if !p.HasNext() {
 		return nil, fmt.Errorf("no more pages available")
@@ -68,7 +67,7 @@ func (p *ListObjectsPaginator) NextPageWithContext(ctx aws.Context) (*ListObject
 	return result, nil
 }
 
-// ListObjectsV2Paginator ListObjectsV2分页器。
+// ListObjectsV2Paginator ListObjectsV2 分页器。
 type ListObjectsV2Paginator struct {
 	client        *S3
 	input         *ListObjectsV2Input
@@ -76,7 +75,7 @@ type ListObjectsV2Paginator struct {
 	isTruncated   *bool
 }
 
-// NewListObjectsV2Paginator 创建ListObjectsV2分页器。
+// NewListObjectsV2Paginator 创建 ListObjectsV2 分页器。
 func (c *S3) NewListObjectsV2Paginator(input *ListObjectsV2Input) *ListObjectsV2Paginator {
 	if input == nil {
 		input = &ListObjectsV2Input{}
@@ -100,7 +99,6 @@ func (p *ListObjectsV2Paginator) NextPage() (*ListObjectsV2Output, error) {
 	return p.NextPageWithContext(aws.BackgroundContext())
 }
 
-// NextPageWithContext 获取下一页，支持传入上下文。
 func (p *ListObjectsV2Paginator) NextPageWithContext(ctx aws.Context) (*ListObjectsV2Output, error) {
 	if !p.HasNext() {
 		return nil, fmt.Errorf("no more pages available")
@@ -123,7 +121,7 @@ func (p *ListObjectsV2Paginator) NextPageWithContext(ctx aws.Context) (*ListObje
 	return result, nil
 }
 
-// ListMultipartUploadsPaginator ListMultipartUploads分页器。
+// ListMultipartUploadsPaginator ListMultipartUploads 分页器。
 type ListMultipartUploadsPaginator struct {
 	client         *S3
 	input          *ListMultipartUploadsInput
@@ -132,7 +130,7 @@ type ListMultipartUploadsPaginator struct {
 	isTruncated    *bool
 }
 
-// NewListMultipartUploadsPaginator 创建ListMultipartUploads分页器。
+// NewListMultipartUploadsPaginator 创建 ListMultipartUploads 分页器。
 func (c *S3) NewListMultipartUploadsPaginator(input *ListMultipartUploadsInput) *ListMultipartUploadsPaginator {
 	if input == nil {
 		input = &ListMultipartUploadsInput{}
@@ -157,7 +155,6 @@ func (p *ListMultipartUploadsPaginator) NextPage() (*ListMultipartUploadsOutput,
 	return p.NextPageWithContext(aws.BackgroundContext())
 }
 
-// NextPageWithContext 获取下一页，支持传入上下文。
 func (p *ListMultipartUploadsPaginator) NextPageWithContext(ctx aws.Context) (*ListMultipartUploadsOutput, error) {
 	if !p.HasNext() {
 		return nil, fmt.Errorf("no more pages available")
@@ -182,7 +179,7 @@ func (p *ListMultipartUploadsPaginator) NextPageWithContext(ctx aws.Context) (*L
 	return result, nil
 }
 
-// ListPartsPaginator ListParts分页器。
+// ListPartsPaginator ListParts 分页器。
 type ListPartsPaginator struct {
 	client           *S3
 	input            *ListPartsInput
@@ -190,7 +187,7 @@ type ListPartsPaginator struct {
 	isTruncated      *bool
 }
 
-// NewListPartsPaginator 创建ListParts分页器。
+// NewListPartsPaginator 创建 ListParts 分页器。
 func (c *S3) NewListPartsPaginator(input *ListPartsInput) *ListPartsPaginator {
 	if input == nil {
 		input = &ListPartsInput{}
@@ -214,7 +211,6 @@ func (p *ListPartsPaginator) NextPage() (*ListPartsOutput, error) {
 	return p.NextPageWithContext(aws.BackgroundContext())
 }
 
-// NextPageWithContext 获取下一页，支持传入上下文。
 func (p *ListPartsPaginator) NextPageWithContext(ctx aws.Context) (*ListPartsOutput, error) {
 	if !p.HasNext() {
 		return nil, fmt.Errorf("no more pages available")
@@ -237,7 +233,7 @@ func (p *ListPartsPaginator) NextPageWithContext(ctx aws.Context) (*ListPartsOut
 	return result, nil
 }
 
-// ListRetentionPaginator ListRetention分页器。
+// ListRetentionPaginator ListRetention 分页器。
 type ListRetentionPaginator struct {
 	client      *S3
 	input       *ListRetentionInput
@@ -245,7 +241,7 @@ type ListRetentionPaginator struct {
 	isTruncated *bool
 }
 
-// NewListRetentionPaginator 创建ListRetention分页器。
+// NewListRetentionPaginator 创建 ListRetention 分页器。
 func (c *S3) NewListRetentionPaginator(input *ListRetentionInput) *ListRetentionPaginator {
 	if input == nil {
 		input = &ListRetentionInput{}
@@ -269,7 +265,6 @@ func (p *ListRetentionPaginator) NextPage() (*ListRetentionOutput, error) {
 	return p.NextPageWithContext(aws.BackgroundContext())
 }
 
-// NextPageWithContext 获取下一页，支持传入上下文。
 func (p *ListRetentionPaginator) NextPageWithContext(ctx aws.Context) (*ListRetentionOutput, error) {
 	if !p.HasNext() {
 		return nil, fmt.Errorf("no more pages available")
@@ -296,7 +291,7 @@ func (p *ListRetentionPaginator) NextPageWithContext(ctx aws.Context) (*ListRete
 	return result, nil
 }
 
-// ListBucketInventoryPaginator ListBucketInventory分页器。
+// ListBucketInventoryPaginator ListBucketInventory 分页器。
 type ListBucketInventoryPaginator struct {
 	client        *S3
 	input         *ListBucketInventoryInput
@@ -304,7 +299,7 @@ type ListBucketInventoryPaginator struct {
 	isTruncated   *bool
 }
 
-// NewListBucketInventoryPaginator 创建ListBucketInventory分页器。
+// NewListBucketInventoryPaginator 创建 ListBucketInventory 分页器。
 func (c *S3) NewListBucketInventoryPaginator(input *ListBucketInventoryInput) *ListBucketInventoryPaginator {
 	if input == nil {
 		input = &ListBucketInventoryInput{}
@@ -328,7 +323,6 @@ func (p *ListBucketInventoryPaginator) NextPage() (*ListBucketInventoryOutput, e
 	return p.NextPageWithContext(aws.BackgroundContext())
 }
 
-// NextPageWithContext 获取下一页，支持传入上下文。
 func (p *ListBucketInventoryPaginator) NextPageWithContext(ctx aws.Context) (*ListBucketInventoryOutput, error) {
 	if !p.HasNext() {
 		return nil, fmt.Errorf("no more pages available")
@@ -355,7 +349,7 @@ func (p *ListBucketInventoryPaginator) NextPageWithContext(ctx aws.Context) (*Li
 	return result, nil
 }
 
-// ListJobsPaginator ListJobs分页器。
+// ListJobsPaginator ListJobs 分页器。
 type ListJobsPaginator struct {
 	client    *S3
 	input     *ListJobsInput
@@ -363,7 +357,7 @@ type ListJobsPaginator struct {
 	hasNext   *bool
 }
 
-// NewListJobsPaginator 创建ListJobs分页器。
+// NewListJobsPaginator 创建 ListJobs 分页器。
 func (c *S3) NewListJobsPaginator(input *ListJobsInput) *ListJobsPaginator {
 	if input == nil {
 		input = &ListJobsInput{}
@@ -387,7 +381,6 @@ func (p *ListJobsPaginator) NextPage() (*ListJobsOutput, error) {
 	return p.NextPageWithContext(aws.BackgroundContext())
 }
 
-// NextPageWithContext 获取下一页，支持传入上下文。
 func (p *ListJobsPaginator) NextPageWithContext(ctx aws.Context) (*ListJobsOutput, error) {
 	if !p.HasNext() {
 		return nil, fmt.Errorf("no more pages available")

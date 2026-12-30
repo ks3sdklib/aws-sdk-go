@@ -1,9 +1,5 @@
-// Package restjson provides RESTful JSON serialisation of AWS
-// requests and responses.
+// Package restjson provides RESTful JSON serialisation of requests and responses.
 package restjson
-
-//go:generate go run ../../fixtures/protocol/generate.go ../../fixtures/protocol/input/rest-json.json build_test.go
-//go:generate go run ../../fixtures/protocol/generate.go ../../fixtures/protocol/output/rest-json.json unmarshal_test.go
 
 import (
 	"encoding/json"

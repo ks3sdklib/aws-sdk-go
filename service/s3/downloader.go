@@ -19,111 +19,97 @@ import (
 )
 
 type DownloadFileInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Object key of the object.
+	// 对象 Key。
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
-	// The path of the file to be downloaded.
+	// 待下载文件的本地路径。
 	DownloadFile *string `type:"string" locationName:"DownloadFile" required:"true"`
 
-	// The size of each part.
+	// 每个分块的大小。
 	PartSize *int64 `type:"integer" locationName:"PartSize"`
 
-	// The number of tasks to download the file.
+	// 下载文件的并发任务数。
 	TaskNum *int64 `type:"integer" locationName:"TaskNum"`
 
-	// Whether to enable checkpoint.
+	// 是否启用断点续传。
 	EnableCheckpoint *bool `type:"boolean" locationName:"EnableCheckpoint"`
 
-	// The directory to store the checkpoint file.
+	// 断点续传记录文件的存放目录。
 	CheckpointDir *string `type:"string" locationName:"CheckpointDir"`
 
-	// The checkpoint file path.
+	// 断点续传记录文件路径。
 	CheckpointFile *string `type:"string" locationName:"CheckpointFile"`
 
-	// 下载的范围，range[0]为开始位置，range[1]为结束位置
-	// range[0] 小于 0 时表示从文件头开始下载
-	// range[1] 小于 0 时表示下载到文件末尾
-	// range[0] 和 range[1] 都小于 0 时表示下载整个文件
-	// range[0] 和 range[1] 都大于等于 0 时表示下载指定范围的文件
-	// range[0] 大于 range[1] 且 range[1] 非负时表示下载整个文件
-	// 例如：
-	// range=[0, 99] 表示下载文件的前100个字节
-	// range=[100, 199] 表示下载文件的第101个字节至第200个字节
-	// range=[100, -1] 表示下载文件的第101个字节至文件末尾
-	// range=[-1, 100] 表示下载文件的后100个字节
-	// Downloads the specified range bytes of an object.
+	// 下载范围 [start, end]，start 小于 0 时表示下载最后 end 个字节（从 objectSize - end 开始），end 小于 0 时表示下载到对象末尾。
 	Range []int64 `locationName:"Range" type:"list"`
 
-	// Sets the Content-Type header of the response.
+	// 设置响应的 Content-Type 头。
 	ResponseContentType *string `location:"querystring" locationName:"response-content-type" type:"string"`
 
-	// Sets the Content-Language header of the response.
+	// 设置响应的 Content-Language 头。
 	ResponseContentLanguage *string `location:"querystring" locationName:"response-content-language" type:"string"`
 
-	// Sets the Expires header of the response.
+	// 设置响应的 Expires 头。
 	ResponseExpires *time.Time `location:"querystring" locationName:"response-expires" type:"timestamp" timestampFormat:"iso8601"`
 
-	// Sets the Cache-Control header of the response.
+	// 设置响应的 Cache-Control 头。
 	ResponseCacheControl *string `location:"querystring" locationName:"response-cache-control" type:"string"`
 
-	// Sets the Content-Disposition header of the response
+	// 设置响应的 Content-Disposition 头。
 	ResponseContentDisposition *string `location:"querystring" locationName:"response-content-disposition" type:"string"`
 
-	// Sets the Content-Encoding header of the response.
+	// 设置响应的 Content-Encoding 头。
 	ResponseContentEncoding *string `location:"querystring" locationName:"response-content-encoding" type:"string"`
 
-	// Return the object only if it has been modified since the specified time,
-	// otherwise return a 304 (not modified).
+	// 仅当对象在指定时间之后被修改过时才返回，否则返回 304。
 	IfModifiedSince *time.Time `location:"header" locationName:"If-Modified-Since" type:"timestamp" timestampFormat:"rfc822"`
 
-	// Return the object only if it has not been modified since the specified time,
-	// otherwise return a 412 (precondition failed).
+	// 仅当对象在指定时间之后未被修改过时才返回，否则返回 412。
 	IfUnmodifiedSince *time.Time `location:"header" locationName:"If-Unmodified-Since" type:"timestamp" timestampFormat:"rfc822"`
 
-	// Return the object only if its entity tag (ETag) is the same as the one specified,
-	// otherwise return a 412 (precondition failed).
+	// 仅当对象的 ETag 与指定值相同时才返回，否则返回 412。
 	IfMatch *string `location:"header" locationName:"If-Match" type:"string"`
 
-	// Return the object only if its entity tag (ETag) is different from the one
-	// specified, otherwise return a 304 (not modified).
+	// 仅当对象的 ETag 与指定值不同时才返回，否则返回 304。
 	IfNoneMatch *string `location:"header" locationName:"If-None-Match" type:"string"`
 
-	// Specify the encoding type of the client.
-	// If you want to compress and transmit the returned content using gzip,
-	// you need to add a request header: Accept-Encoding:gzip。
-	// KS3 will determine whether to return gzip compressed data based on the
-	// Content-Type and Object size (not less than 1 KB) of the object.
-	// Value: gzip、br、deflate
+	// 指定客户端编码类型，取值 gzip、br、deflate。
+	// KS3 根据对象的 Content-Type 和大小（不小于 1 KB）决定是否返回 gzip 压缩数据。
 	AcceptEncoding *string `location:"header" locationName:"Accept-Encoding" type:"string"`
 
-	// Specifies the algorithm to use to when encrypting the object, eg: AES256.
+	// 指定加密对象时使用的算法（如 AES256、SM4）。
 	SSECustomerAlgorithm *string `location:"header" locationName:"x-amz-server-side-encryption-customer-algorithm" type:"string"`
 
-	// Specifies the customer-provided encryption key for KS3 to use in encrypting data.
+	// 指定客户提供的加密密钥，供 KS3 加密数据时使用。
 	SSECustomerKey *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key" type:"string"`
 
-	// Specifies the 128-bit MD5 digest of the encryption key according to RFC 1321.
+	// 加密密钥的 128 位 MD5 摘要（按 RFC 1321 计算）。
 	SSECustomerKeyMD5 *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key-MD5" type:"string"`
 
-	// Bandwidth limit for single-part download, in bits. For example, 10 * 1024 * 1024 * 8 means 10MB/s.
+	// 单分块下载的带宽限制，单位：bit。例如 10 * 1024 * 1024 * 8 表示 10MB/s。
 	TrafficLimit *int64 `location:"header" locationName:"x-kss-traffic-limit" type:"integer"`
 
-	// Progress callback function
+	// 进度回调函数。
 	ProgressFn aws.ProgressFunc `location:"function"`
 }
 
 type DownloadFileOutput struct {
+	// 存储桶名称。
 	Bucket *string
 
+	// 对象 Key。
 	Key *string
 
+	// 对象的 ETag。
 	ETag *string
 
+	// 对象的 CRC64 校验值。
 	ChecksumCRC64ECMA *string
 
+	// 对象的元数据。
 	ObjectMeta map[string]*string
 }
 
@@ -199,6 +185,9 @@ func (d *Downloader) downloadFile() (*DownloadFileOutput, error) {
 			dcp.PartETagList = make([]*CompletedPart, 0)
 			dcp.remove()
 		}
+	} else {
+		// 未启用断点续传时清理残留的临时文件，避免旧数据污染下载内容
+		os.Remove(dcp.DownloadFilePath + TempFileSuffix)
 	}
 
 	err = d.createDownloadDir(dcp.DownloadFilePath + TempFileSuffix)
@@ -208,6 +197,16 @@ func (d *Downloader) downloadFile() (*DownloadFileOutput, error) {
 
 	objectRange := d.getObjectRange()
 	d.downloadFileSize = objectRange[1] - objectRange[0] + 1
+	if d.downloadFileSize <= 0 {
+		// 空对象直接生成空文件
+		if err = os.WriteFile(dcp.DownloadFilePath+TempFileSuffix, nil, FilePermMode); err != nil {
+			return nil, err
+		}
+		if err = d.complete(); err != nil {
+			return nil, err
+		}
+		return d.getDownloadFileOutput(), nil
+	}
 	partSize := aws.ToLong(d.downloadFileRequest.PartSize)
 	totalPartNum := (d.downloadFileSize-1)/partSize + 1
 	tasks := make(chan DownloadPartTask, totalPartNum)
@@ -239,8 +238,8 @@ func (d *Downloader) downloadFile() (*DownloadFileOutput, error) {
 	}
 	wg.Wait()
 
-	if d.error != nil {
-		return nil, d.error
+	if d.getError() != nil {
+		return nil, d.getError()
 	}
 
 	if d.downloadFileRequest.Range == nil && d.client.Config.CrcCheckEnabled {
@@ -335,7 +334,7 @@ type DownloadPartTask struct {
 func (d *Downloader) runTask(tasks <-chan DownloadPartTask, wg *sync.WaitGroup) {
 	defer wg.Done()
 	for task := range tasks {
-		if d.error != nil {
+		if d.getError() != nil {
 			return
 		}
 
@@ -395,9 +394,12 @@ func (d *Downloader) downloadPart(task DownloadPartTask) (CompletedPart, error) 
 		return completedPart, err
 	}
 
-	_, err = io.Copy(fd, resp.Body)
+	written, err := io.Copy(fd, resp.Body)
 	if err != nil {
 		return completedPart, err
+	}
+	if written != task.actualPartSize {
+		return completedPart, fmt.Errorf("download part %d short read: expected %d bytes, got %d", task.partNumber, task.actualPartSize, written)
 	}
 
 	completedPart.PartNumber = aws.Long(task.partNumber)
@@ -422,6 +424,13 @@ func (d *Downloader) setError(err error) {
 	if d.error == nil {
 		d.error = err
 	}
+}
+
+// getError 并发安全地读取错误，避免与 setError 产生数据竞态。
+func (d *Downloader) getError() error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.error
 }
 
 func (d *Downloader) publishProgress(actualPartSize int64) {
@@ -546,30 +555,29 @@ func (d *Downloader) normalizeDownloadPath() error {
 	return nil
 }
 
-// DownloadDirInput 目录下载输入参数。
 type DownloadDirInput struct {
 	// 存储桶名称，必填。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 对象名称前缀，列举和下载以此开头的对象。默认为""。
-	Prefix *string `type:"string"`
-
 	// 本地下载目录路径，默认为当前目录"."。
 	DownloadDir *string `type:"string" required:"true"`
 
-	// 分块大小，默认5MB。
+	// 对象 Key 前缀，列举和下载以此开头的对象。默认为""。
+	Prefix *string `type:"string"`
+
+	// 分块大小，默认 5MB。
 	PartSize *int64 `type:"integer"`
 
-	// 文件并发数，即同时下载的文件数，默认3。
+	// 文件并发数，即同时下载的文件数，默认 3。
 	Jobs *int64 `type:"integer"`
 
-	// 块并发数，即单文件分块下载并发数，默认3。
+	// 块并发数，即单文件分块下载并发数，默认 3。
 	Parallel *int64 `type:"integer"`
 
-	// 目录下载跳过策略，默认Never不跳过。可选值：IfExists/IfSizeEquals/IfNewer/IfNewerAndSizeEquals/IfCrc64Equals。
+	// 目录下载跳过策略，默认 Never 不跳过。可选值：IfExists/IfSizeEquals/IfNewer/IfNewerAndSizeEquals/IfCrc64Equals。
 	SkipRule *string `type:"string"`
 
-	// 是否不记录下载成功文件详情，默认记录。大目录下载时设为true可节省内存。
+	// 是否不记录下载成功文件详情，默认记录。大目录下载时设为 true 可节省内存。
 	IgnoreSuccessFiles *bool `type:"boolean"`
 
 	// 是否启用断点续传，默认不启用。
@@ -578,36 +586,35 @@ type DownloadDirInput struct {
 	// 断点续传记录文件的存放目录。
 	CheckpointDir *string `type:"string"`
 
-	// 指定解密对象时使用的算法。
+	// 指定加密对象时使用的算法（如 AES256、SM4）。
 	SSECustomerAlgorithm *string `location:"header" locationName:"x-amz-server-side-encryption-customer-algorithm" type:"string"`
 
-	// 指定客户提供的加密密钥。
+	// 指定客户提供的加密密钥，供 KS3 加密数据时使用。
 	SSECustomerKey *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key" type:"string"`
 
-	// 指定加密密钥的128位MD5摘要。
+	// 加密密钥的 128 位 MD5 摘要（按 RFC 1321 计算）。
 	SSECustomerKeyMD5 *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key-MD5" type:"string"`
 
 	// 目录下载进度回调，每次文件完成时调用。
 	ProgressFn DirProgressFunc `location:"function"`
 }
 
-// DownloadDir 下载KS3目录到本地。
+// DownloadDir 下载 KS3 目录到本地。
 func (c *S3) DownloadDir(request *DownloadDirInput) (*DirResult, error) {
 	return c.DownloadDirWithContext(context.Background(), request)
 }
 
-// DownloadDirWithContext 下载KS3目录到本地，支持上下文取消。
 func (c *S3) DownloadDirWithContext(ctx context.Context, request *DownloadDirInput) (*DirResult, error) {
 	return newDirDownloader(c, ctx, request).downloadDir()
 }
 
 // DirDownloader 目录下载实现。
 type DirDownloader struct {
-	client      *S3              // KS3客户端。
-	context     context.Context  // 上下文，用于取消。
+	client      *S3               // KS3 客户端。
+	context     context.Context   // 上下文，用于取消。
 	request     *DownloadDirInput // 下载输入参数。
-	producerErr error            // 生产者错误。
-	done        chan struct{}    // 生产者完成信号。
+	producerErr error             // 生产者错误。
+	done        chan struct{}     // 生产者完成信号。
 
 	localDir string // 解析后的本地目录绝对路径。
 
@@ -736,7 +743,12 @@ func (d *DirDownloader) listObjects(fileCh chan<- dirFileInfo) error {
 				relPath = key[len(prefix):]
 			}
 			relPath = strings.TrimPrefix(relPath, "/")
-			localPath := filepath.Join(d.localDir, relPath)
+			localPath := filepath.Clean(filepath.Join(d.localDir, relPath))
+			// 对象 key 可能包含 "../" 等，校验解析后仍位于下载目录内，防止路径穿越
+			downloadDir := filepath.Clean(d.localDir)
+			if localPath != downloadDir && !strings.HasPrefix(localPath, downloadDir+string(os.PathSeparator)) {
+				return fmt.Errorf("illegal object key %q: resolved path is outside download dir", key)
+			}
 
 			// 创建父目录
 			parentDir := filepath.Dir(localPath)
@@ -842,4 +854,78 @@ func (d *DirDownloader) shouldSkipDownload(fi dirFileInfo) bool {
 	return false
 }
 
+func (c *S3) GetObjectToFile(input *GetObjectInput, filePath string) error {
+	// 调用 GetObject 获取对象数据。
+	res, err := c.GetObject(input)
+	if err != nil {
+		return err
+	}
+	return c.SaveObjectToFile(filePath, input, res)
+}
 
+func (c *S3) GetObjectToFileWithContext(ctx aws.Context, input *GetObjectInput, filePath string) error {
+	// 调用 GetObjectWithContext 获取对象数据。
+	res, err := c.GetObjectWithContext(ctx, input)
+	if err != nil {
+		return err
+	}
+	return c.SaveObjectToFile(filePath, input, res)
+}
+
+func (c *S3) SaveObjectToFile(filePath string, input *GetObjectInput, res *GetObjectOutput) error {
+	// 关闭响应体，避免资源泄漏
+	defer func() {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+	}()
+
+	// 使用唯一临时文件名，避免并发写同一路径互相覆盖
+	fd, err := os.CreateTemp(filepath.Dir(filePath), filepath.Base(filePath)+TempFileSuffix+".*")
+	if err != nil {
+		return err
+	}
+	tempFilePath := fd.Name()
+	fd.Chmod(os.FileMode(0664))
+
+	// 失败时清理临时文件
+	saved := false
+	defer func() {
+		if !saved {
+			os.Remove(tempFilePath)
+		}
+	}()
+
+	var crc64 hash.Hash64
+	if c.Config.CrcCheckEnabled {
+		crc64 = crc.NewCRC(crc.CrcTable(), 0)
+	}
+
+	if c.Config.CrcCheckEnabled || input.ProgressFn != nil {
+		var contentLength int64
+		if res.ContentLength != nil {
+			contentLength = *res.ContentLength
+		}
+		res.Body = aws.TeeReader(res.Body, crc64, contentLength, input.ProgressFn)
+	}
+
+	// 将数据复制到本地文件路径。
+	_, err = io.Copy(fd, res.Body)
+	fd.Close()
+	if err != nil {
+		return err
+	}
+
+	if c.Config.CrcCheckEnabled {
+		err = CheckDownloadCrc64(c, res, crc64)
+		if err != nil {
+			return err
+		}
+	}
+
+	if err = os.Rename(tempFilePath, filePath); err != nil {
+		return err
+	}
+	saved = true
+	return nil
+}

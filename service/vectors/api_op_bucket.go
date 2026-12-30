@@ -7,10 +7,10 @@ type CreateVectorBucketInput struct {
 	// 向量桶名称。3-63 字符，仅小写字母/数字/连字符，字母数字开头结尾，全网唯一，创建后不可修改。
 	VectorBucketName *string `json:"vectorBucketName,omitempty" type:"string" locationName:"vectorBucketName" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
@@ -67,26 +67,26 @@ type GetVectorBucketInput struct {
 	// 向量桶 ARN（与 VectorBucketName 二选一，二者互斥）。
 	VectorBucketArn *string `json:"vectorBucketArn,omitempty" type:"string" locationName:"vectorBucketArn"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
 // VectorBucket 向量桶信息。
 type VectorBucket struct {
-	// 创建时间，epoch 毫秒时间戳。
-	CreationTime *int64 `json:"creationTime,omitempty" type:"long" locationName:"creationTime"`
-
-	// 向量桶所在地域短名，如 beijing。
-	Location *string `json:"location,omitempty" type:"string" locationName:"location"`
-
 	// 向量桶 ARN，格式 krn:ksc:ks3vectors:<region>:<uid>:bucket/<bucket-name>。
 	VectorBucketArn *string `json:"vectorBucketArn,omitempty" type:"string" locationName:"vectorBucketArn"`
 
 	// 向量桶名称。
 	VectorBucketName *string `json:"vectorBucketName,omitempty" type:"string" locationName:"vectorBucketName"`
+
+	// 向量桶所在地域短名，如 beijing。
+	Location *string `json:"location,omitempty" type:"string" locationName:"location"`
+
+	// 创建时间，epoch 毫秒时间戳。
+	CreationTime *int64 `json:"creationTime,omitempty" type:"long" locationName:"creationTime"`
 }
 
 // GetVectorBucketOutput 获取向量桶详情的输出参数。
@@ -144,10 +144,10 @@ type DeleteVectorBucketInput struct {
 	// 向量桶 ARN（与 VectorBucketName 二选一，二者互斥）。
 	VectorBucketArn *string `json:"vectorBucketArn,omitempty" type:"string" locationName:"vectorBucketArn"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
@@ -204,10 +204,10 @@ type ListVectorBucketsInput struct {
 	// 按向量桶名称前缀过滤。
 	Prefix *string `json:"prefix,omitempty" type:"string" locationName:"prefix"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 

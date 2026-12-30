@@ -5,16 +5,16 @@ import (
 )
 
 type PutBucketTaggingInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Bucket tagging configuration container.
+	// 存储桶标签配置。
 	Tagging *Tagging `locationName:"Tagging" type:"structure" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutBucketTaggingInput `json:"-" xml:"-"`
@@ -27,14 +27,13 @@ type metadataPutBucketTaggingInput struct {
 }
 
 type PutBucketTaggingOutput struct {
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutBucketTaggingRequest generates a request for the PutBucketTagging operation.
 func (c *S3) PutBucketTaggingRequest(input *PutBucketTaggingInput) (req *aws.Request, output *PutBucketTaggingOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketTagging",
@@ -53,7 +52,7 @@ func (c *S3) PutBucketTaggingRequest(input *PutBucketTaggingInput) (req *aws.Req
 	return
 }
 
-// PutBucketTagging sets bucket tagging configuration.
+// PutBucketTagging 设置存储桶标签配置。
 func (c *S3) PutBucketTagging(input *PutBucketTaggingInput) (*PutBucketTaggingOutput, error) {
 	req, out := c.PutBucketTaggingRequest(input)
 	err := req.Send()
@@ -68,24 +67,24 @@ func (c *S3) PutBucketTaggingWithContext(ctx aws.Context, input *PutBucketTaggin
 }
 
 type GetBucketTaggingInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type GetBucketTaggingOutput struct {
-	// Bucket tagging configuration container.
+	// 存储桶标签配置。
 	Tagging *Tagging `locationName:"Tagging" type:"structure"`
 
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetBucketTaggingOutput `json:"-" xml:"-"`
@@ -95,7 +94,6 @@ type metadataGetBucketTaggingOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"Tagging"`
 }
 
-// GetBucketTaggingRequest generates a request for the GetBucketTagging operation.
 func (c *S3) GetBucketTaggingRequest(input *GetBucketTaggingInput) (req *aws.Request, output *GetBucketTaggingOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketTagging",
@@ -113,7 +111,7 @@ func (c *S3) GetBucketTaggingRequest(input *GetBucketTaggingInput) (req *aws.Req
 	return
 }
 
-// GetBucketTagging gets bucket tagging configuration.
+// GetBucketTagging 获取存储桶标签配置。
 func (c *S3) GetBucketTagging(input *GetBucketTaggingInput) (*GetBucketTaggingOutput, error) {
 	req, out := c.GetBucketTaggingRequest(input)
 	err := req.Send()
@@ -128,25 +126,24 @@ func (c *S3) GetBucketTaggingWithContext(ctx aws.Context, input *GetBucketTaggin
 }
 
 type DeleteBucketTaggingInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type DeleteBucketTaggingOutput struct {
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// DeleteBucketTaggingRequest generates a request for the DeleteBucketTagging operation.
 func (c *S3) DeleteBucketTaggingRequest(input *DeleteBucketTaggingInput) (req *aws.Request, output *DeleteBucketTaggingOutput) {
 	op := &aws.Operation{
 		Name:       "DeleteBucketTagging",
@@ -164,7 +161,7 @@ func (c *S3) DeleteBucketTaggingRequest(input *DeleteBucketTaggingInput) (req *a
 	return
 }
 
-// DeleteBucketTagging deletes bucket tagging configuration.
+// DeleteBucketTagging 删除存储桶标签配置。
 func (c *S3) DeleteBucketTagging(input *DeleteBucketTaggingInput) (*DeleteBucketTaggingOutput, error) {
 	req, out := c.DeleteBucketTaggingRequest(input)
 	err := req.Send()

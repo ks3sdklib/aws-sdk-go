@@ -196,3 +196,40 @@ func TestCanonicalResourceEquivalence(t *testing.T) {
 		}
 	}
 }
+
+// newTestSignerWithToken 构造带 SessionToken 的 signer。
+func newTestSignerWithToken(token string) *signer {
+	s := newTestSigner("https://s3.example.com", "s3.example.com", "/bucket/key", true, false, &bucketParams{strPtr("bucket")})
+	s.Credentials = credentials.NewStaticCredentials("AK", "SK", token)
+	s.Request.Header = http.Header{}
+	return s
+}
+
+// TestSignSessionTokenHeader 验证非预签名时 token 以 X-Amz-Security-Token 头参与签名。
+func TestSignSessionTokenHeader(t *testing.T) {
+	s := newTestSignerWithToken("TOKEN123")
+	if err := s.sign(); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Request.Header["x-amz-security-token"]; len(got) != 1 || got[0] != "TOKEN123" {
+		t.Errorf("header got %v, want [TOKEN123]", got)
+	}
+	if !strings.Contains(s.canonicalHeaders, "x-amz-security-token:TOKEN123") {
+		t.Errorf("canonicalHeaders 未包含 token: %q", s.canonicalHeaders)
+	}
+}
+
+// TestSignSessionTokenPresign 验证预签名时 token 以 security-token 查询参数参与签名（header 与 query 名不同）。
+func TestSignSessionTokenPresign(t *testing.T) {
+	s := newTestSignerWithToken("TOKEN123")
+	s.ExpireTime = 3600
+	if err := s.sign(); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Query.Get("security-token"); got != "TOKEN123" {
+		t.Errorf("query got %q, want TOKEN123", got)
+	}
+	if !strings.Contains(s.canonicalResource, "security-token=TOKEN123") {
+		t.Errorf("canonicalResource 未包含 token: %q", s.canonicalResource)
+	}
+}

@@ -21,114 +21,114 @@ import (
 )
 
 type UploadFileInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Object key of the object.
+	// 对象 Key。
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
-	// The path of the file to be uploaded.
+	// 待上传文件的本地路径。
 	UploadFile *string `type:"string" required:"true"`
 
-	// The size of the file to be uploaded.
+	// 待上传文件的大小。
 	FileSize *int64 `type:"integer"`
 
-	// The file part fetcher.
+	// 按分块范围获取对象数据的获取器。
 	FilePartFetcher *FilePartFetcher `type:"structure"`
 
-	// The object metadata.
+	// 对象元数据。
 	ObjectMeta map[string]*string `type:"structure"`
 
-	// The size of each part.
+	// 每个分块的大小。
 	PartSize *int64 `type:"integer"`
 
-	// The number of tasks to upload the file.
+	// 上传文件的并发任务数。
 	TaskNum *int64 `type:"integer"`
 
-	// Whether to enable checkpoint.
+	// 是否启用断点续传。
 	EnableCheckpoint *bool `type:"boolean"`
 
-	// The directory to store the checkpoint file.
+	// 断点续传记录文件的存放目录。
 	CheckpointDir *string `type:"string"`
 
-	// The checkpoint file path.
+	// 断点续传记录文件路径。
 	CheckpointFile *string `type:"string"`
 
-	// The canned ACL to apply to the object.
+	// 对象的预定义 ACL。
 	ACL *string `location:"header" locationName:"x-amz-acl" type:"string"`
 
-	// Specifies caching behavior along the request/reply chain.
+	// 指定请求/响应链路上的缓存行为。
 	CacheControl *string `location:"header" locationName:"Cache-Control" type:"string"`
 
-	// Specifies presentational information for the object.
+	// 指定对象的呈现方式（如内联显示或以附件下载）。
 	ContentDisposition *string `location:"header" locationName:"Content-Disposition" type:"string"`
 
-	// Specifies what content encodings have been applied to the object and thus
-	// what decoding mechanisms must be applied to obtain the media-type referenced
-	// by the Content-Type header field.
+	// 指定已应用于对象的内容编码。
 	ContentEncoding *string `location:"header" locationName:"Content-Encoding" type:"string"`
 
-	// A standard MIME type describing the format of the object data.
+	// 描述对象数据格式的标准 MIME 类型。
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// The date and time at which the object is no longer cacheable.
+	// 对象不再可被缓存的时间。
 	Expires *time.Time `location:"header" locationName:"Expires" type:"timestamp" timestampFormat:"rfc822"`
 
-	// A map of metadata to store with the object in S3.
+	// 随对象一起存储的元数据。
 	Metadata map[string]*string `location:"headers" locationName:"x-amz-meta-" type:"map"`
 
-	// The type of storage to use for the object. Defaults to 'STANDARD'.
+	// 对象的存储类型，默认为 STANDARD。
 	StorageClass *string `location:"header" locationName:"x-amz-storage-class" type:"string"`
 
-	// Specifies the object tag of the object. Multiple tags can be set at the same time, such as: TagA=A&TagB=B.
-	// Note: Key and Value need to be URL-encoded first. If an item does not have "=", the Value is considered to be an empty string.
+	// 指定对象标签，如 TagA=A&TagB=B；Key、Value 需先做 URL 编码，无 "=" 时 Value 视为空字符串。
 	Tagging *string `location:"header" locationName:"x-amz-tagging" type:"string"`
 
-	// Specifies whether the object is forbidden to overwrite.
+	// 指定是否禁止覆盖同名对象。
 	ForbidOverwrite *bool `location:"header" locationName:"x-amz-forbid-overwrite" type:"boolean"`
 
-	// Allows grantee to read the object data and its metadata.
+	// 授予被授权者读取对象数据及其元数据的权限。
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
 
-	// Gives the grantee READ, READ_ACP, and WRITE_ACP permissions on the object.
+	// 授予被授权者对对象的完全控制权限。
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
-	// The Server-side encryption algorithm used when storing this object in KS3, eg: AES256.
+	// 授予被授权者写入对象的权限。
+	GrantWrite *string `location:"header" locationName:"x-amz-grant-write" type:"string"`
+
+	// 在 KS3 中存储该对象时使用的服务端加密算法（如 AES256、SM4）。
 	ServerSideEncryption *string `location:"header" locationName:"x-amz-server-side-encryption" type:"string"`
 
-	// Specifies the algorithm to use to when encrypting the object, eg: AES256.
+	// 指定加密对象时使用的算法（如 AES256、SM4）。
 	SSECustomerAlgorithm *string `location:"header" locationName:"x-amz-server-side-encryption-customer-algorithm" type:"string"`
 
-	// Specifies the customer-provided encryption key for KS3 to use in encrypting data.
+	// 指定客户提供的加密密钥，供 KS3 加密数据时使用。
 	SSECustomerKey *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key" type:"string"`
 
-	// Specifies the 128-bit MD5 digest of the encryption key according to RFC 1321.
+	// 加密密钥的 128 位 MD5 摘要（按 RFC 1321 计算）。
 	SSECustomerKeyMD5 *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key-MD5" type:"string"`
 
-	// ETag列表，如果有多个则以逗号分割。
-	// 与KS3上的ETag比较，如果相同则上传成功，否则返回412 Precondition Failed。
-	// 如果有多个ETag，则只要有一个匹配即可上传成功。
+	// ETag 列表（逗号分隔），任一与 KS3 上的 ETag 匹配即上传成功，否则返回 412。
 	IfMatch *string `location:"header" locationName:"If-Match" type:"string"`
 
-	// ETag列表，如果有多个则以逗号分割。
-	// 与KS3上的ETag比较，如果不同则上传成功，否则返回412 Precondition Failed。
-	// 如果有多个ETag，则与所有ETag均不同即可上传成功。
+	// ETag 列表（逗号分隔），与 KS3 上的 ETag 均不同才上传成功，否则返回 412。
 	IfNoneMatch *string `location:"header" locationName:"If-None-Match" type:"string"`
 
-	// Bandwidth limit for single-part upload, in bits. For example, 10 * 1024 * 1024 * 8 means 10MB/s.
+	// 单分块上传的带宽限制，单位：bit。例如 10 * 1024 * 1024 * 8 表示 10MB/s。
 	TrafficLimit *int64 `location:"header" locationName:"x-kss-traffic-limit" type:"integer"`
 
-	// Progress callback function
+	// 进度回调函数。
 	ProgressFn aws.ProgressFunc `location:"function"`
 }
 
 type UploadFileOutput struct {
+	// 存储桶名称。
 	Bucket *string
 
+	// 对象 Key。
 	Key *string
 
+	// 对象的 ETag。
 	ETag *string
 
+	// 对象的 CRC64 校验值。
 	ChecksumCRC64ECMA *string
 }
 
@@ -264,6 +264,7 @@ func (u *Uploader) putObject() (*UploadFileOutput, error) {
 		ForbidOverwrite:      request.ForbidOverwrite,
 		GrantRead:            request.GrantRead,
 		GrantFullControl:     request.GrantFullControl,
+		GrantWrite:           request.GrantWrite,
 		ServerSideEncryption: request.ServerSideEncryption,
 		SSECustomerAlgorithm: request.SSECustomerAlgorithm,
 		SSECustomerKey:       request.SSECustomerKey,
@@ -353,8 +354,12 @@ func (u *Uploader) multipartUpload() (*UploadFileOutput, error) {
 	}
 	wg.Wait()
 
-	if u.error != nil {
-		return nil, u.error
+	if u.getError() != nil {
+		// 未启用断点续传时清理残留分片，避免占用存储与计费
+		if !aws.ToBoolean(u.uploadFileRequest.EnableCheckpoint) {
+			u.abortUpload(u.uploadCheckpoint.UploadId)
+		}
+		return nil, u.getError()
 	}
 
 	completedMultipartUpload := u.getMultipartUploadParts()
@@ -423,7 +428,7 @@ type UploadPartTask struct {
 func (u *Uploader) runTask(tasks <-chan UploadPartTask, wg *sync.WaitGroup) {
 	defer wg.Done()
 	for task := range tasks {
-		if u.error != nil {
+		if u.getError() != nil {
 			return
 		}
 
@@ -505,6 +510,22 @@ func (u *Uploader) setError(err error) {
 	}
 }
 
+// getError 并发安全地读取错误，避免与 setError 产生数据竞态。
+func (u *Uploader) getError() error {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	return u.error
+}
+
+// abortUpload 清理未完成的分块上传。
+func (u *Uploader) abortUpload(uploadID string) {
+	u.client.AbortMultipartUploadWithContext(aws.BackgroundContext(), &AbortMultipartUploadInput{
+		Bucket:   u.uploadFileRequest.Bucket,
+		Key:      u.uploadFileRequest.Key,
+		UploadID: aws.String(uploadID),
+	})
+}
+
 type CompletedParts []*CompletedPart
 
 func (cp CompletedParts) Len() int {
@@ -521,7 +542,7 @@ func (cp CompletedParts) Swap(i, j int) {
 
 func (u *Uploader) getMultipartUploadParts() *CompletedMultipartUpload {
 	partETags := u.uploadCheckpoint.PartETagList
-	// 按照PartNumber排序
+	// 按照 PartNumber 排序
 	sort.Sort(CompletedParts(partETags))
 	return &CompletedMultipartUpload{
 		Parts: partETags,
@@ -587,6 +608,7 @@ func (u *Uploader) initUploadId() (string, error) {
 		ForbidOverwrite:      request.ForbidOverwrite,
 		GrantRead:            request.GrantRead,
 		GrantFullControl:     request.GrantFullControl,
+		GrantWrite:           request.GrantWrite,
 		ServerSideEncryption: request.ServerSideEncryption,
 		SSECustomerAlgorithm: request.SSECustomerAlgorithm,
 		SSECustomerKey:       request.SSECustomerKey,
@@ -627,89 +649,97 @@ func (u *Uploader) normalizeUploadPath() error {
 	return nil
 }
 
-// UploadReaderInput 网络流上传输入参数。
 type UploadReaderInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 对象名称。
+	// 对象 Key。
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
 	// 待上传的网络流。
 	Body io.Reader `type:"blob" required:"true"`
 
-	// 分块大小，默认5MB。
+	// 分块大小，默认 5MB。
 	PartSize *int64 `type:"integer"`
 
-	// 分块上传并发数，默认3。
+	// 分块上传并发数，默认 3。
 	TaskNum *int64 `type:"integer"`
 
-	// The canned ACL to apply to the object.
+	// 对象的预定义 ACL。
 	ACL *string `location:"header" locationName:"x-amz-acl" type:"string"`
 
-	// Specifies caching behavior along the request/reply chain.
+	// 指定请求/响应链路上的缓存行为。
 	CacheControl *string `location:"header" locationName:"Cache-Control" type:"string"`
 
-	// Specifies presentational information for the object.
+	// 指定对象的呈现方式（如内联显示或以附件下载）。
 	ContentDisposition *string `location:"header" locationName:"Content-Disposition" type:"string"`
 
-	// Specifies what content encodings have been applied to the object and thus
-	// what decoding mechanisms must be applied to obtain the media-type referenced
-	// by the Content-Type header field.
+	// 指定已应用于对象的内容编码。
 	ContentEncoding *string `location:"header" locationName:"Content-Encoding" type:"string"`
 
-	// A standard MIME type describing the format of the object data.
+	// 描述对象数据格式的标准 MIME 类型。
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// The date and time at which the object is no longer cacheable.
+	// 对象不再可被缓存的时间。
 	Expires *time.Time `location:"header" locationName:"Expires" type:"timestamp" timestampFormat:"rfc822"`
 
-	// A map of metadata to store with the object in S3.
+	// 随对象一起存储的元数据。
 	Metadata map[string]*string `location:"headers" locationName:"x-amz-meta-" type:"map"`
 
-	// The type of storage to use for the object. Defaults to 'STANDARD'.
+	// 对象的存储类型，默认为 STANDARD。
 	StorageClass *string `location:"header" locationName:"x-amz-storage-class" type:"string"`
 
-	// Specifies the object tag of the object. Multiple tags can be set at the same time, such as: TagA=A&TagB=B.
-	// Note: Key and Value need to be URL-encoded first. If an item does not have "=", the Value is considered to be an empty string.
+	// 指定对象标签，如 TagA=A&TagB=B；Key、Value 需先做 URL 编码，无 "=" 时 Value 视为空字符串。
 	Tagging *string `location:"header" locationName:"x-amz-tagging" type:"string"`
 
-	// Specifies whether the object is forbidden to overwrite.
+	// 指定是否禁止覆盖同名对象。
 	ForbidOverwrite *bool `location:"header" locationName:"x-amz-forbid-overwrite" type:"boolean"`
 
-	// Allows grantee to read the object data and its metadata.
+	// 授予被授权者读取对象数据及其元数据的权限。
 	GrantRead *string `location:"header" locationName:"x-amz-grant-read" type:"string"`
 
-	// Gives the grantee READ, READ_ACP, and WRITE_ACP permissions on the object.
+	// 授予被授权者对对象的完全控制权限。
 	GrantFullControl *string `location:"header" locationName:"x-amz-grant-full-control" type:"string"`
 
-	// The Server-side encryption algorithm used when storing this object in KS3, eg: AES256.
+	// 授予被授权者写入对象的权限。
+	GrantWrite *string `location:"header" locationName:"x-amz-grant-write" type:"string"`
+
+	// 在 KS3 中存储该对象时使用的服务端加密算法（如 AES256、SM4）。
 	ServerSideEncryption *string `location:"header" locationName:"x-amz-server-side-encryption" type:"string"`
 
-	// Specifies the algorithm to use to when encrypting the object, eg: AES256.
+	// 指定加密对象时使用的算法（如 AES256、SM4）。
 	SSECustomerAlgorithm *string `location:"header" locationName:"x-amz-server-side-encryption-customer-algorithm" type:"string"`
 
-	// Specifies the customer-provided encryption key for KS3 to use in encrypting data.
+	// 指定客户提供的加密密钥，供 KS3 加密数据时使用。
 	SSECustomerKey *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key" type:"string"`
 
-	// Specifies the 128-bit MD5 digest of the encryption key according to RFC 1321.
+	// 加密密钥的 128 位 MD5 摘要（按 RFC 1321 计算）。
 	SSECustomerKeyMD5 *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key-MD5" type:"string"`
 
-	// Bandwidth limit for single-part upload, in bits. For example, 10 * 1024 * 1024 * 8 means 10MB/s.
+	// ETag 列表（逗号分隔），任一与 KS3 上的 ETag 匹配即上传成功，否则返回 412。
+	IfMatch *string `location:"header" locationName:"If-Match" type:"string"`
+
+	// ETag 列表（逗号分隔），与 KS3 上的 ETag 均不同才上传成功，否则返回 412。
+	IfNoneMatch *string `location:"header" locationName:"If-None-Match" type:"string"`
+
+	// 单分块上传的带宽限制，单位：bit。例如 10 * 1024 * 1024 * 8 表示 10MB/s。
 	TrafficLimit *int64 `location:"header" locationName:"x-kss-traffic-limit" type:"integer"`
 
-	// Progress callback function
+	// 进度回调函数。
 	ProgressFn aws.ProgressFunc `location:"function"`
 }
 
-// UploadReaderOutput 网络流上传输出参数。
 type UploadReaderOutput struct {
+	// 存储桶名称。
 	Bucket *string
 
+	// 对象 Key。
 	Key *string
 
+	// 对象的 ETag。
 	ETag *string
 
+	// 对象的 CRC64 校验值。
 	ChecksumCRC64ECMA *string
 }
 
@@ -760,10 +790,12 @@ func (s *ReaderUploader) upload() (*UploadReaderOutput, error) {
 	buf.Reset()
 	n, err := io.CopyN(buf, s.request.Body, aws.ToLong(s.request.PartSize))
 	if err != nil && err != io.EOF {
+		s.bufPool.Put(buf)
 		return nil, err
 	}
 
 	if err == io.EOF {
+		defer s.bufPool.Put(buf)
 		s.computePartCrc64(buf, n)
 		resp, putErr := s.putObject(buf, n)
 		if putErr != nil {
@@ -806,7 +838,7 @@ func (s *ReaderUploader) validate() error {
 	}
 
 	if aws.ToLong(request.TaskNum) <= 0 {
-		request.TaskNum = aws.Long(1)
+		request.TaskNum = aws.Long(DefaultTaskNum)
 	}
 
 	return nil
@@ -824,6 +856,7 @@ func (s *ReaderUploader) putObject(buf *bytes.Buffer, contentLength int64) (*Put
 		ContentType:          s.request.ContentType,
 		Expires:              s.request.Expires,
 		GrantFullControl:     s.request.GrantFullControl,
+		GrantWrite:           s.request.GrantWrite,
 		GrantRead:            s.request.GrantRead,
 		Key:                  s.request.Key,
 		Metadata:             s.request.Metadata,
@@ -834,6 +867,8 @@ func (s *ReaderUploader) putObject(buf *bytes.Buffer, contentLength int64) (*Put
 		SSECustomerKeyMD5:    s.request.SSECustomerKeyMD5,
 		ServerSideEncryption: s.request.ServerSideEncryption,
 		StorageClass:         s.request.StorageClass,
+		IfMatch:              s.request.IfMatch,
+		IfNoneMatch:          s.request.IfNoneMatch,
 		TrafficLimit:         s.request.TrafficLimit,
 		ProgressFn:           s.request.ProgressFn,
 	})
@@ -883,6 +918,11 @@ func (s *ReaderUploader) readTask(tasks chan<- readerTask, firstBuf *bytes.Buffe
 		}
 		if n > 0 {
 			partNum++
+			if partNum > MaxPartNum {
+				s.bufPool.Put(buf)
+				s.setError(fmt.Errorf("too many parts: exceeds max part number %d, increase PartSize", MaxPartNum))
+				return
+			}
 			s.computePartCrc64(buf, n)
 			task := readerTask{buf: buf, num: partNum, bufLen: n}
 			if !s.sendTask(tasks, task) {
@@ -931,6 +971,7 @@ func (s *ReaderUploader) multipartUpload(firstBuf *bytes.Buffer, firstLen int64)
 
 	uploadID, err := s.initUploadID()
 	if err != nil {
+		s.bufPool.Put(firstBuf)
 		return nil, err
 	}
 	s.uploadID = uploadID
@@ -973,6 +1014,7 @@ func (s *ReaderUploader) initUploadID() (string, error) {
 		ForbidOverwrite:      s.request.ForbidOverwrite,
 		GrantRead:            s.request.GrantRead,
 		GrantFullControl:     s.request.GrantFullControl,
+		GrantWrite:           s.request.GrantWrite,
 		ServerSideEncryption: s.request.ServerSideEncryption,
 		SSECustomerAlgorithm: s.request.SSECustomerAlgorithm,
 		SSECustomerKey:       s.request.SSECustomerKey,
@@ -1027,6 +1069,8 @@ func (s *ReaderUploader) completeUpload(uploadID string) (*UploadReaderOutput, e
 		UploadID:        aws.String(uploadID),
 		MultipartUpload: &CompletedMultipartUpload{Parts: s.parts},
 		ForbidOverwrite: s.request.ForbidOverwrite,
+		IfMatch:         s.request.IfMatch,
+		IfNoneMatch:     s.request.IfNoneMatch,
 	})
 	if err != nil {
 		return nil, err
@@ -1046,7 +1090,7 @@ func (s *ReaderUploader) completeUpload(uploadID string) (*UploadReaderOutput, e
 }
 
 func (s *ReaderUploader) computePartCrc64(buf *bytes.Buffer, bufLen int64) {
-	partCrc := crc64.Checksum(buf.Bytes()[:bufLen], crc64.MakeTable(crc64.ECMA))
+	partCrc := crc64.Checksum(buf.Bytes()[:bufLen], crc.CrcTable())
 	s.clientCrc64 = crc.CRC64Combine(s.clientCrc64, partCrc, uint64(bufLen))
 }
 
@@ -1062,8 +1106,9 @@ func (s *ReaderUploader) checkCrc64(output *UploadReaderOutput) error {
 	return nil
 }
 
+// abortUpload 清理未完成的分块上传。
 func (s *ReaderUploader) abortUpload(uploadID string) {
-	s.client.AbortMultipartUploadWithContext(s.context, &AbortMultipartUploadInput{
+	s.client.AbortMultipartUploadWithContext(aws.BackgroundContext(), &AbortMultipartUploadInput{
 		Bucket:   s.request.Bucket,
 		Key:      s.request.Key,
 		UploadID: aws.String(uploadID),
@@ -1087,7 +1132,6 @@ func (s *ReaderUploader) setError(err error) {
 	}
 }
 
-// UploadDirInput 目录上传输入参数。
 type UploadDirInput struct {
 	// 待上传的本地目录路径。
 	DirPath *string `type:"string" required:"true"`
@@ -1095,25 +1139,25 @@ type UploadDirInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 对象名称前缀，上传后每个对象的Key为 Prefix + 相对路径。
+	// 对象 Key 前缀，上传后每个对象 Key 为 Prefix + 相对路径。
 	Prefix *string `type:"string"`
 
-	// 分块大小，默认5MB。
+	// 分块大小，默认 5MB。
 	PartSize *int64 `type:"integer"`
 
-	// 文件并发数，即同时上传的文件数，默认3。
+	// 文件并发数，即同时上传的文件数，默认 3。
 	Jobs *int64 `type:"integer"`
 
-	// 块并发数，即单文件分块上传并发数，默认3。
+	// 块并发数，即单文件分块上传并发数，默认 3。
 	Parallel *int64 `type:"integer"`
 
-	// 目录上传跳过策略，默认Never不跳过。可选值：IfExists/IfSizeEquals/IfNewer/IfNewerAndSizeEquals/IfCrc64Equals。
+	// 目录上传跳过策略，默认 Never 不跳过。可选值：IfExists/IfSizeEquals/IfNewer/IfNewerAndSizeEquals/IfCrc64Equals。
 	SkipRule *string `type:"string"`
 
-	// 是否不记录上传成功文件详情，默认记录。大目录上传时设为true可节省内存。
+	// 是否不记录上传成功文件详情，默认记录。大目录上传时设为 true 可节省内存。
 	IgnoreSuccessFiles *bool `type:"boolean"`
 
-	// 是否跳过符号链接文件，默认跟随。设为true时跳过符号链接文件和目录。
+	// 是否跳过符号链接文件，默认跟随。设为 true 时跳过符号链接文件和目录。
 	SkipSymlinks *bool `type:"boolean"`
 
 	// 是否启用断点续传，默认不启用。
@@ -1122,60 +1166,58 @@ type UploadDirInput struct {
 	// 断点续传记录文件的存放目录。
 	CheckpointDir *string `type:"string"`
 
-	// 对象的预设ACL。
+	// 对象的预定义 ACL。
 	ACL *string `location:"header" locationName:"x-amz-acl" type:"string"`
 
-	// 指定请求/响应链上的缓存行为。
+	// 指定请求/响应链路上的缓存行为。
 	CacheControl *string `location:"header" locationName:"Cache-Control" type:"string"`
 
-	// 指定对象的展示信息。
+	// 指定对象的呈现方式（如内联显示或以附件下载）。
 	ContentDisposition *string `location:"header" locationName:"Content-Disposition" type:"string"`
 
 	// 指定已应用于对象的内容编码。
 	ContentEncoding *string `location:"header" locationName:"Content-Encoding" type:"string"`
 
-	// 描述对象数据格式的标准MIME类型。
+	// 描述对象数据格式的标准 MIME 类型。
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// 存储在KS3中的对象元数据。
+	// 存储在 KS3 中的对象元数据。
 	Metadata map[string]*string `location:"headers" locationName:"x-amz-meta-" type:"map"`
 
-	// 对象的存储类型，默认为STANDARD。
+	// 对象的存储类型，默认为 STANDARD。
 	StorageClass *string `location:"header" locationName:"x-amz-storage-class" type:"string"`
 
-	// 指定对象标签。
+	// 指定对象标签，如 TagA=A&TagB=B；Key、Value 需先做 URL 编码，无 "=" 时 Value 视为空字符串。
 	Tagging *string `location:"header" locationName:"x-amz-tagging" type:"string"`
 
-	// 服务端加密算法，如AES256。
+	// 在 KS3 中存储该对象时使用的服务端加密算法（如 AES256、SM4）。
 	ServerSideEncryption *string `location:"header" locationName:"x-amz-server-side-encryption" type:"string"`
 
-	// 指定加密对象时使用的算法。
+	// 指定加密对象时使用的算法（如 AES256、SM4）。
 	SSECustomerAlgorithm *string `location:"header" locationName:"x-amz-server-side-encryption-customer-algorithm" type:"string"`
 
-	// 指定客户提供的加密密钥。
+	// 指定客户提供的加密密钥，供 KS3 加密数据时使用。
 	SSECustomerKey *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key" type:"string"`
 
-	// 指定加密密钥的128位MD5摘要。
+	// 加密密钥的 128 位 MD5 摘要（按 RFC 1321 计算）。
 	SSECustomerKeyMD5 *string `location:"header" locationName:"x-amz-server-side-encryption-customer-key-MD5" type:"string"`
 
 	// 目录上传进度回调，每次文件完成时调用。
 	ProgressFn DirProgressFunc `location:"function"`
 }
 
-
-// UploadDir 上传本地目录到KS3。
+// UploadDir 上传本地目录到 KS3。
 func (c *S3) UploadDir(request *UploadDirInput) (*DirResult, error) {
 	return c.UploadDirWithContext(context.Background(), request)
 }
 
-// UploadDirWithContext 上传本地目录到KS3，支持上下文取消。
 func (c *S3) UploadDirWithContext(ctx context.Context, request *UploadDirInput) (*DirResult, error) {
 	return newDirUploader(c, ctx, request).uploadDir()
 }
 
 // DirUploader 目录上传实现。
 type DirUploader struct {
-	client      *S3             // KS3客户端。
+	client      *S3             // KS3 客户端。
 	context     context.Context // 上下文，用于取消。
 	request     *UploadDirInput // 上传输入参数。
 	producerErr error           // 生产者错误。
@@ -1434,5 +1476,3 @@ func (u *DirUploader) shouldSkip(fi dirFileInfo, fileSize int64, fileModTime tim
 	}
 	return false
 }
-
-

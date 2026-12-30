@@ -324,14 +324,13 @@ func updatePath(u *url.URL, cfg *aws.Config) {
 		urlPath = cleanPath(urlPath)
 	}
 
-	// 设置 Path 为解码路径、RawPath 为 Amazon 编码路径。
-	// 改设后 Opaque 为空，RequestURI() 走 EscapedPath() 返回 "/path"（origin-form）；
-	// 签名器改读 EscapedPath()，签名与发送共用同一份 path，重签时输入稳定、幂等。
+	// Path 存解码路径，RawPath 存 Amazon 编码路径，Opaque 为空，
+	// 使 RequestURI() 经 EscapedPath() 返回 origin-form 的 "/path"，
+	// 签名与发送共用同一份 path，保证重签幂等。
 	//
 	// urlPath 来自 buildURI 的 EscapePath，是 Amazon 编码态（如 /bucket/a%20b）；
-	// 而 url.URL.Path 字段规定存解码态（编码形式放 RawPath），故先 PathUnescape
-	// 解码成 /bucket/a b 再设 Path，编码态 urlPath 同时存到 RawPath，避免 Go
-	// 重新编码。
+	// url.URL.Path 只存解码态，编码态放 RawPath，故先 PathUnescape 再设 Path，
+	// 编码态同时存 RawPath，避免 Go 重新编码。
 	decoded, err := url.PathUnescape(urlPath)
 	if err == nil {
 		u.Path = decoded
@@ -343,7 +342,7 @@ func updatePath(u *url.URL, cfg *aws.Config) {
 }
 
 func cleanPath(urlPath string) string {
-	// path.Clean会去掉最后的斜杠，导致无法创建目录。所以添加以下逻辑
+	// 保留末尾斜杠：path.Clean 会去掉末尾斜杠，导致无法创建目录。
 	add := false
 	if urlPath[len(urlPath)-1] == '/' && len(urlPath) > 1 {
 		add = true

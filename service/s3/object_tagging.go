@@ -1,0 +1,266 @@
+package s3
+
+import (
+	"net/url"
+	"strings"
+
+	"github.com/ks3sdklib/aws-sdk-go/aws"
+)
+
+type PutObjectTaggingInput struct {
+	// 存储桶名称。
+	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
+
+	// 对象 Key。
+	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
+
+	// 标签配置。
+	Tagging *Tagging `locationName:"Tagging" type:"structure"`
+
+	// 请求的内容类型。
+	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
+
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
+	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
+
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
+	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
+
+	metadataPutObjectTaggingInput `json:"-" xml:"-"`
+}
+
+type metadataPutObjectTaggingInput struct {
+	SDKShapeTraits bool `type:"structure" payload:"Tagging"`
+}
+
+type Tag struct {
+	// 标签键，最大 128 字节。
+	Key *string `type:"string" required:"true"`
+
+	// 标签值，最大 256 字节。
+	Value *string `type:"string"`
+
+	metadataTag `json:"-" xml:"-"`
+}
+
+type metadataTag struct {
+	SDKShapeTraits bool `type:"structure"`
+}
+
+type Tagging struct {
+	// 标签集合，最多 10 个。
+	TagSet []*Tag `locationNameList:"Tag" type:"list" required:"true"`
+
+	metadataTagging `json:"-" xml:"-"`
+}
+
+func (t *Tagging) ToString() string {
+	if t == nil || t.TagSet == nil || len(t.TagSet) == 0 {
+		return ""
+	}
+
+	var builder strings.Builder
+	for _, tag := range t.TagSet {
+		if tag == nil {
+			continue
+		}
+		if builder.Len() > 0 {
+			builder.WriteString("&")
+		}
+		encodedKey := url.QueryEscape(aws.ToString(tag.Key))
+		encodedValue := url.QueryEscape(aws.ToString(tag.Value))
+		builder.WriteString(encodedKey)
+		builder.WriteString("=")
+		builder.WriteString(encodedValue)
+	}
+
+	return builder.String()
+}
+
+type metadataTagging struct {
+	SDKShapeTraits bool `type:"structure"`
+}
+
+type PutObjectTaggingOutput struct {
+	// HTTP 响应头。
+	Metadata map[string]*string `location:"headers"  type:"map"`
+
+	// HTTP 响应状态码。
+	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataPutObjectTaggingOutput `json:"-" xml:"-"`
+}
+
+type metadataPutObjectTaggingOutput struct {
+	SDKShapeTraits bool `type:"structure"`
+}
+
+func (c *S3) PutObjectTaggingRequest(input *PutObjectTaggingInput) (req *aws.Request, output *PutObjectTaggingOutput) {
+	op := &aws.Operation{
+		Name:       "PutObjectTagging",
+		HTTPMethod: "PUT",
+		HTTPPath:   "/{Bucket}/{Key+}?tagging",
+	}
+
+	if input == nil {
+		input = &PutObjectTaggingInput{}
+	}
+	input.ContentType = aws.String("application/xml")
+	req = c.newRequest(op, input, output)
+	output = &PutObjectTaggingOutput{}
+	req.Data = output
+	return
+}
+
+// PutObjectTagging 设置对象标签。
+func (c *S3) PutObjectTagging(input *PutObjectTaggingInput) (*PutObjectTaggingOutput, error) {
+	req, out := c.PutObjectTaggingRequest(input)
+	err := req.Send()
+	return out, err
+}
+
+func (c *S3) PutObjectTaggingWithContext(ctx aws.Context, input *PutObjectTaggingInput) (*PutObjectTaggingOutput, error) {
+	req, out := c.PutObjectTaggingRequest(input)
+	req.SetContext(ctx)
+	err := req.Send()
+	return out, err
+}
+
+type GetObjectTaggingInput struct {
+	// 存储桶名称。
+	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
+
+	// 对象 Key。
+	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
+
+	// 请求的内容类型。
+	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
+
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
+	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
+
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
+	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
+
+	metadataGetObjectTaggingInput `json:"-" xml:"-"`
+}
+
+type metadataGetObjectTaggingInput struct {
+	SDKShapeTraits bool `type:"structure"`
+}
+
+type GetObjectTaggingOutput struct {
+	// 标签配置。
+	Tagging *Tagging `locationName:"Tagging" type:"structure"`
+
+	// HTTP 响应头。
+	Metadata map[string]*string `location:"headers"  type:"map"`
+
+	// HTTP 响应状态码。
+	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataGetObjectTaggingOutput `json:"-" xml:"-"`
+}
+
+type metadataGetObjectTaggingOutput struct {
+	SDKShapeTraits bool `type:"structure" payload:"Tagging"`
+}
+
+func (c *S3) GetObjectTaggingRequest(input *GetObjectTaggingInput) (req *aws.Request, output *GetObjectTaggingOutput) {
+	op := &aws.Operation{
+		Name:       "GetObjectTagging",
+		HTTPMethod: "GET",
+		HTTPPath:   "/{Bucket}/{Key+}?tagging",
+	}
+
+	if input == nil {
+		input = &GetObjectTaggingInput{}
+	}
+
+	req = c.newRequest(op, input, output)
+	output = &GetObjectTaggingOutput{}
+	req.Data = output
+	return
+}
+
+// GetObjectTagging 获取对象标签。
+func (c *S3) GetObjectTagging(input *GetObjectTaggingInput) (*GetObjectTaggingOutput, error) {
+	req, out := c.GetObjectTaggingRequest(input)
+	err := req.Send()
+	return out, err
+}
+
+func (c *S3) GetObjectTaggingWithContext(ctx aws.Context, input *GetObjectTaggingInput) (*GetObjectTaggingOutput, error) {
+	req, out := c.GetObjectTaggingRequest(input)
+	req.SetContext(ctx)
+	err := req.Send()
+	return out, err
+}
+
+type DeleteObjectTaggingInput struct {
+	// 存储桶名称。
+	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
+
+	// 对象 Key。
+	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
+
+	// 请求的内容类型。
+	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
+
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
+	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
+
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
+	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
+
+	metadataDeleteObjectTaggingInput `json:"-" xml:"-"`
+}
+
+type metadataDeleteObjectTaggingInput struct {
+	SDKShapeTraits bool `type:"structure"`
+}
+
+type DeleteObjectTaggingOutput struct {
+	// HTTP 响应头。
+	Metadata map[string]*string `location:"headers"  type:"map"`
+
+	// HTTP 响应状态码。
+	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataDeleteObjectTaggingOutput `json:"-" xml:"-"`
+}
+
+type metadataDeleteObjectTaggingOutput struct {
+	SDKShapeTraits bool `type:"structure"`
+}
+
+func (c *S3) DeleteObjectTaggingRequest(input *DeleteObjectTaggingInput) (req *aws.Request, output *DeleteObjectTaggingOutput) {
+	op := &aws.Operation{
+		Name:       "DeleteObjectTagging",
+		HTTPMethod: "DELETE",
+		HTTPPath:   "/{Bucket}/{Key+}?tagging",
+	}
+
+	if input == nil {
+		input = &DeleteObjectTaggingInput{}
+	}
+
+	req = c.newRequest(op, input, output)
+	output = &DeleteObjectTaggingOutput{}
+	req.Data = output
+	return
+}
+
+// DeleteObjectTagging 删除对象标签。
+func (c *S3) DeleteObjectTagging(input *DeleteObjectTaggingInput) (*DeleteObjectTaggingOutput, error) {
+	req, out := c.DeleteObjectTaggingRequest(input)
+	err := req.Send()
+	return out, err
+}
+
+func (c *S3) DeleteObjectTaggingWithContext(ctx aws.Context, input *DeleteObjectTaggingInput) (*DeleteObjectTaggingOutput, error) {
+	req, out := c.DeleteObjectTaggingRequest(input)
+	req.SetContext(ctx)
+	err := req.Send()
+	return out, err
+}

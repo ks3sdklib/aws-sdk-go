@@ -69,6 +69,7 @@ var signQuerys = map[string]bool{
 	"dataRedundancySwitch":         true,
 	"bucketqos":                    true,
 	"requesterqos":                 true,
+	"sellbandwidthquota":           true,
 	"encryption":                   true,
 	"accessmonitor":                true,
 	"transferAcceleration":         true,
@@ -78,6 +79,7 @@ var signQuerys = map[string]bool{
 	"jobs":                         true,
 	"jobId":                        true,
 	"X-Amz-Policy":                 true,
+	"security-token":               true,
 	"action":                       true,
 	"priority":                     true,
 	"PublicNetworkBlock":           true,
@@ -184,6 +186,16 @@ func (v2 *signer) sign() error {
 		return err
 	}
 
+	if v2.isPresign {
+		if v2.CredValues.SessionToken != "" {
+			v2.Query.Set("security-token", v2.CredValues.SessionToken)
+		} else {
+			v2.Query.Del("security-token")
+		}
+	} else if v2.CredValues.SessionToken != "" {
+		v2.Request.Header.Set("X-Amz-Security-Token", v2.CredValues.SessionToken)
+	}
+
 	v2.build()
 
 	v2.logSigningInfo()
@@ -255,8 +267,7 @@ func (v2 *signer) buildCanonicalHeaders() {
 func (v2 *signer) buildCanonicalResource() {
 	v2.Request.URL.RawQuery = strings.Replace(v2.Query.Encode(), "+", "%20", -1)
 
-	// 从 EscapedPath() 取待签名 path。updatePath 已改设 Path/RawPath（不再设 Opaque），
-	// 读 EscapedPath() 得到 Amazon 编码的 path，与请求行发送字节一致，重签时输入稳定。
+	// 从 EscapedPath() 取待签名 path，得到 Amazon 编码态，与请求行发送字节一致，保证重签稳定。
 	uri := v2.Request.URL.EscapedPath()
 	pathStyle := v2.awsRequest.Config.S3ForcePathStyle
 
@@ -397,7 +408,7 @@ func (v2 *signer) removePresign() {
 	v2.Query.Del("AWSAccessKeyId")
 	v2.Query.Del("Signature")
 	v2.Query.Del("Expires")
-
+	v2.Query.Del("security-token")
 }
 
 func makeHmac(key []byte, data []byte) []byte {

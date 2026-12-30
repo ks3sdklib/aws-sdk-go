@@ -5,16 +5,16 @@ import (
 )
 
 type PutBucketTransferAccelerationInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Bucket transfer acceleration configuration container.
+	// 存储桶传输加速配置。
 	TransferAccelerationConfiguration *TransferAccelerationConfiguration `locationName:"TransferAccelerationConfiguration" type:"structure" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutBucketTransferAccelerationInput `json:"-" xml:"-"`
@@ -27,19 +27,18 @@ type metadataPutBucketTransferAccelerationInput struct {
 }
 
 type TransferAccelerationConfiguration struct {
-	// Whether the target bucket has enabled transfer acceleration.
+	// 存储桶是否已启用传输加速。
 	Enabled *bool `locationName:"Enabled" type:"boolean" required:"true"`
 }
 
 type PutBucketTransferAccelerationOutput struct {
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutBucketTransferAccelerationRequest generates a request for the PutBucketTransferAcceleration operation.
 func (c *S3) PutBucketTransferAccelerationRequest(input *PutBucketTransferAccelerationInput) (req *aws.Request, output *PutBucketTransferAccelerationOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketTransferAcceleration",
@@ -58,7 +57,7 @@ func (c *S3) PutBucketTransferAccelerationRequest(input *PutBucketTransferAccele
 	return
 }
 
-// PutBucketTransferAcceleration sets bucket transfer acceleration configuration.
+// PutBucketTransferAcceleration 设置存储桶传输加速配置。
 func (c *S3) PutBucketTransferAcceleration(input *PutBucketTransferAccelerationInput) (*PutBucketTransferAccelerationOutput, error) {
 	req, out := c.PutBucketTransferAccelerationRequest(input)
 	err := req.Send()
@@ -73,24 +72,24 @@ func (c *S3) PutBucketTransferAccelerationWithContext(ctx aws.Context, input *Pu
 }
 
 type GetBucketTransferAccelerationInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type GetBucketTransferAccelerationOutput struct {
-	// Bucket transfer acceleration configuration container.
+	// 存储桶传输加速配置。
 	TransferAccelerationConfiguration *TransferAccelerationConfiguration `locationName:"TransferAccelerationConfiguration" type:"structure"`
 
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetBucketTransferAccelerationOutput `json:"-" xml:"-"`
@@ -100,7 +99,6 @@ type metadataGetBucketTransferAccelerationOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"TransferAccelerationConfiguration"`
 }
 
-// GetBucketTransferAccelerationRequest generates a request for the GetBucketTransferAcceleration operation.
 func (c *S3) GetBucketTransferAccelerationRequest(input *GetBucketTransferAccelerationInput) (req *aws.Request, output *GetBucketTransferAccelerationOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketTransferAcceleration",
@@ -118,7 +116,7 @@ func (c *S3) GetBucketTransferAccelerationRequest(input *GetBucketTransferAccele
 	return
 }
 
-// GetBucketTransferAcceleration gets bucket transfer acceleration configuration.
+// GetBucketTransferAcceleration 获取存储桶传输加速配置。
 func (c *S3) GetBucketTransferAcceleration(input *GetBucketTransferAccelerationInput) (*GetBucketTransferAccelerationOutput, error) {
 	req, out := c.GetBucketTransferAccelerationRequest(input)
 	err := req.Send()

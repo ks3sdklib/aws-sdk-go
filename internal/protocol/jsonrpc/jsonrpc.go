@@ -1,9 +1,5 @@
-// Package jsonrpc provides JSON RPC utilities for serialisation of AWS
-// requests and responses.
+// Package jsonrpc provides JSON RPC utilities for serialisation of requests and responses.
 package jsonrpc
-
-//go:generate go run ../../fixtures/protocol/generate.go ../../fixtures/protocol/input/json.json build_test.go
-//go:generate go run ../../fixtures/protocol/generate.go ../../fixtures/protocol/output/json.json unmarshal_test.go
 
 import (
 	"encoding/json"
@@ -13,7 +9,7 @@ import (
 
 	"github.com/ks3sdklib/aws-sdk-go/aws"
 	"github.com/ks3sdklib/aws-sdk-go/internal/apierr"
-	"github.com/ks3sdklib/aws-sdk-go/internal/protocol/json/jsonutil"
+	"github.com/ks3sdklib/aws-sdk-go/internal/protocol/jsonutil"
 )
 
 var emptyJSON = []byte("{}")

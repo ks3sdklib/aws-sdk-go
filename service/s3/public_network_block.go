@@ -5,13 +5,13 @@ import (
 )
 
 type PutPublicNetworkBlockInput struct {
-	// 公网访问控制规则的容器。
+	// 公网访问控制规则。
 	PublicNetworkBlockConfiguration *PublicNetworkBlockConfiguration `locationName:"PublicNetworkBlockConfiguration" type:"structure" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutPublicNetworkBlockInput `json:"-" xml:"-"`
@@ -22,22 +22,18 @@ type metadataPutPublicNetworkBlockInput struct {
 }
 
 type PublicNetworkBlockConfiguration struct {
-	// 设置阻止公网访问类型。
-	// All：阻止所有公网访问
-	// ExcludeAuthorization：阻止公网访问，除有效鉴权
-	// ExcludeConsole：阻止公网访问，控制台除外
+	// 阻止公网访问的类型，取值 All（全部阻止）/ExcludeAuthorization（除有效鉴权外阻止）/ExcludeConsole（控制台除外）。
 	BlockType *string `locationName:"BlockType" type:"string" required:"true"`
 }
 
 type PutPublicNetworkBlockOutput struct {
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutPublicNetworkBlockRequest generates a request for the PutPublicNetworkBlock operation.
 func (c *S3) PutPublicNetworkBlockRequest(input *PutPublicNetworkBlockInput) (req *aws.Request, output *PutPublicNetworkBlockOutput) {
 	op := &aws.Operation{
 		Name:       "PutPublicNetworkBlock",
@@ -55,7 +51,7 @@ func (c *S3) PutPublicNetworkBlockRequest(input *PutPublicNetworkBlockInput) (re
 	return
 }
 
-// PutPublicNetworkBlock sets public network block configuration.
+// PutPublicNetworkBlock 设置公网访问控制配置。
 func (c *S3) PutPublicNetworkBlock(input *PutPublicNetworkBlockInput) (*PutPublicNetworkBlockOutput, error) {
 	req, out := c.PutPublicNetworkBlockRequest(input)
 	err := req.Send()
@@ -70,21 +66,21 @@ func (c *S3) PutPublicNetworkBlockWithContext(ctx aws.Context, input *PutPublicN
 }
 
 type GetPublicNetworkBlockInput struct {
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type GetPublicNetworkBlockOutput struct {
-	// 公网访问控制规则的容器。
+	// 公网访问控制规则。
 	PublicNetworkBlockConfiguration *PublicNetworkBlockConfiguration `locationName:"PublicNetworkBlockConfiguration" type:"structure"`
 
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetPublicNetworkBlockOutput `json:"-" xml:"-"`
@@ -94,7 +90,6 @@ type metadataGetPublicNetworkBlockOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"PublicNetworkBlockConfiguration"`
 }
 
-// GetPublicNetworkBlockRequest generates a request for the GetPublicNetworkBlock operation.
 func (c *S3) GetPublicNetworkBlockRequest(input *GetPublicNetworkBlockInput) (req *aws.Request, output *GetPublicNetworkBlockOutput) {
 	op := &aws.Operation{
 		Name:       "GetPublicNetworkBlock",
@@ -112,7 +107,7 @@ func (c *S3) GetPublicNetworkBlockRequest(input *GetPublicNetworkBlockInput) (re
 	return
 }
 
-// GetPublicNetworkBlock gets public network block configuration.
+// GetPublicNetworkBlock 获取公网访问控制配置。
 func (c *S3) GetPublicNetworkBlock(input *GetPublicNetworkBlockInput) (*GetPublicNetworkBlockOutput, error) {
 	req, out := c.GetPublicNetworkBlockRequest(input)
 	err := req.Send()
@@ -127,22 +122,21 @@ func (c *S3) GetPublicNetworkBlockWithContext(ctx aws.Context, input *GetPublicN
 }
 
 type DeletePublicNetworkBlockInput struct {
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type DeletePublicNetworkBlockOutput struct {
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// DeletePublicNetworkBlockRequest generates a request for the DeletePublicNetworkBlock operation.
 func (c *S3) DeletePublicNetworkBlockRequest(input *DeletePublicNetworkBlockInput) (req *aws.Request, output *DeletePublicNetworkBlockOutput) {
 	op := &aws.Operation{
 		Name:       "DeletePublicNetworkBlock",
@@ -160,7 +154,7 @@ func (c *S3) DeletePublicNetworkBlockRequest(input *DeletePublicNetworkBlockInpu
 	return
 }
 
-// DeletePublicNetworkBlock deletes public network block configuration.
+// DeletePublicNetworkBlock 删除公网访问控制配置。
 func (c *S3) DeletePublicNetworkBlock(input *DeletePublicNetworkBlockInput) (*DeletePublicNetworkBlockOutput, error) {
 	req, out := c.DeletePublicNetworkBlockRequest(input)
 	err := req.Send()

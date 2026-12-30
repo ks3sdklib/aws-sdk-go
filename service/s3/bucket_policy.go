@@ -4,20 +4,19 @@ import (
 	"github.com/ks3sdklib/aws-sdk-go/aws"
 )
 
-// PutBucketPolicyInput 设置桶策略的输入参数
 type PutBucketPolicyInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 桶策略，以JSON文档形式表示。
+	// 桶策略，以 JSON 文档形式表示。
 	Policy *string `type:"string" required:"true"`
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutBucketPolicyInput `json:"-" xml:"-"`
@@ -27,22 +26,20 @@ type metadataPutBucketPolicyInput struct {
 	SDKShapeTraits bool `type:"structure" payload:"Policy"`
 }
 
-// PutBucketPolicyOutput 设置桶策略的输出参数
 type PutBucketPolicyOutput struct {
-	metadataPutBucketPolicyOutput `json:"-" xml:"-"`
-
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataPutBucketPolicyOutput `json:"-" xml:"-"`
 }
 
 type metadataPutBucketPolicyOutput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// PutBucketPolicyRequest 设置桶策略操作的请求。
 func (c *S3) PutBucketPolicyRequest(input *PutBucketPolicyInput) (req *aws.Request, output *PutBucketPolicyOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketPolicy",
@@ -67,7 +64,6 @@ func (c *S3) PutBucketPolicy(input *PutBucketPolicyInput) (*PutBucketPolicyOutpu
 	return out, err
 }
 
-// PutBucketPolicyWithContext 设置桶策略，支持传入上下文。
 func (c *S3) PutBucketPolicyWithContext(ctx aws.Context, input *PutBucketPolicyInput) (*PutBucketPolicyOutput, error) {
 	req, out := c.PutBucketPolicyRequest(input)
 	req.SetContext(ctx)
@@ -75,17 +71,16 @@ func (c *S3) PutBucketPolicyWithContext(ctx aws.Context, input *PutBucketPolicyI
 	return out, err
 }
 
-// GetBucketPolicyInput 获取桶策略的输入参数
 type GetBucketPolicyInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataGetBucketPolicyInput `json:"-" xml:"-"`
@@ -95,25 +90,23 @@ type metadataGetBucketPolicyInput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// GetBucketPolicyOutput 获取桶策略的输出参数
 type GetBucketPolicyOutput struct {
-	// 桶策略，以JSON文档形式表示。
+	// 桶策略，以 JSON 文档形式表示。
 	Policy *string `type:"string"`
 
-	metadataGetBucketPolicyOutput `json:"-" xml:"-"`
-
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataGetBucketPolicyOutput `json:"-" xml:"-"`
 }
 
 type metadataGetBucketPolicyOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"Policy"`
 }
 
-// GetBucketPolicyRequest 获取桶策略操作的请求。
 func (c *S3) GetBucketPolicyRequest(input *GetBucketPolicyInput) (req *aws.Request, output *GetBucketPolicyOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketPolicy",
@@ -138,7 +131,6 @@ func (c *S3) GetBucketPolicy(input *GetBucketPolicyInput) (*GetBucketPolicyOutpu
 	return out, err
 }
 
-// GetBucketPolicyWithContext 获取桶策略，支持传入上下文。
 func (c *S3) GetBucketPolicyWithContext(ctx aws.Context, input *GetBucketPolicyInput) (*GetBucketPolicyOutput, error) {
 	req, out := c.GetBucketPolicyRequest(input)
 	req.SetContext(ctx)
@@ -146,17 +138,16 @@ func (c *S3) GetBucketPolicyWithContext(ctx aws.Context, input *GetBucketPolicyI
 	return out, err
 }
 
-// DeleteBucketPolicyInput 删除桶策略的输入参数
 type DeleteBucketPolicyInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
 	ContentType *string `location:"header" locationName:"Content-Type" type:"string"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataDeleteBucketPolicyInput `json:"-" xml:"-"`
@@ -166,22 +157,20 @@ type metadataDeleteBucketPolicyInput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// DeleteBucketPolicyOutput 删除桶策略的输出参数
 type DeleteBucketPolicyOutput struct {
-	metadataDeleteBucketPolicyOutput `json:"-" xml:"-"`
-
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers"  type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
+
+	metadataDeleteBucketPolicyOutput `json:"-" xml:"-"`
 }
 
 type metadataDeleteBucketPolicyOutput struct {
 	SDKShapeTraits bool `type:"structure"`
 }
 
-// DeleteBucketPolicyRequest 删除桶策略操作的请求。
 func (c *S3) DeleteBucketPolicyRequest(input *DeleteBucketPolicyInput) (req *aws.Request, output *DeleteBucketPolicyOutput) {
 	op := &aws.Operation{
 		Name:       "DeleteBucketPolicy",
@@ -206,7 +195,6 @@ func (c *S3) DeleteBucketPolicy(input *DeleteBucketPolicyInput) (*DeleteBucketPo
 	return out, err
 }
 
-// DeleteBucketPolicyWithContext 删除桶策略，支持传入上下文。
 func (c *S3) DeleteBucketPolicyWithContext(ctx aws.Context, input *DeleteBucketPolicyInput) (*DeleteBucketPolicyOutput, error) {
 	req, out := c.DeleteBucketPolicyRequest(input)
 	req.SetContext(ctx)

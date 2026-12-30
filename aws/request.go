@@ -201,8 +201,8 @@ func (r *Request) Send() error {
 			// Re-seek the body back to the original point in for a retry so that
 			// send will send the body's contents again in the upcoming request.
 			r.Body.Seek(r.bodyStart, 0)
-			// 重试时重置进度追踪器和CRC，避免累计上次未传完的字节
-			if tr, ok := r.HTTPRequest.Body.(*teeReader); ok {
+			// 重试时重置进度追踪器和 CRC，避免累计上次未传完的字节
+			if tr, ok := r.HTTPRequest.Body.(interface{ Reset() }); ok {
 				tr.Reset()
 			}
 		}

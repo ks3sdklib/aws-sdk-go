@@ -13,7 +13,7 @@ import (
 	. "gopkg.in/check.v1"
 )
 
-// 向量桶测试独立于标准 KS3 的 Ks3utilCommandSuite，使用独立 suite，避免与标准桶测试耦合。
+// 向量桶测试独立于标准 KS3 的 KS3TestSuite，使用独立 suite，避免与标准桶测试耦合。
 // KS3_TEST_VECTORS_ENDPOINT 指定向量桶独立 endpoint，AK/SK/region 复用标准测试环境变量。
 type Ks3VectorsSuite struct {
 	vc           *vectors.VectorsClient

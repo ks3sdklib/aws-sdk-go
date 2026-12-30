@@ -205,7 +205,7 @@ func TestPresignedURLForm(t *testing.T) {
 	}
 }
 
-// TestBuildProducesEncodedPath 验证真实 Build 产出的 path 是 Amazon 编码且 RawPath 有效，
+// TestBuildProducesEncodedPath 验证真实 Build 产出的 path 为 URL 编码且 RawPath 有效，
 // 覆盖特殊字符、空格、中文、以/开头 key。
 func TestBuildProducesEncodedPath(t *testing.T) {
 	c := newTestClient("https://s3.example.com", "AK", "SK", true, false, "")

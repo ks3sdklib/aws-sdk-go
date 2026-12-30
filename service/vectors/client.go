@@ -1,4 +1,3 @@
-// Package vectors 提供 KS3 向量桶服务客户端。
 package vectors
 
 import (

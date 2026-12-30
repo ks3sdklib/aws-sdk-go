@@ -25,10 +25,10 @@ type CreateIndexInput struct {
 	// 元数据配置，可选。
 	MetadataConfiguration *MetadataConfiguration `json:"metadataConfiguration,omitempty" type:"structure" locationName:"metadataConfiguration"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
@@ -99,17 +99,23 @@ type GetIndexInput struct {
 	// 索引 ARN（与 VectorBucketName + IndexName 二选一，二者互斥）。
 	IndexArn *string `json:"indexArn,omitempty" type:"string" locationName:"indexArn"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
 // VectorIndex 向量索引信息。
 type VectorIndex struct {
-	// 创建时间，epoch 毫秒时间戳。
-	CreationTime *int64 `json:"creationTime,omitempty" type:"long" locationName:"creationTime"`
+	// 所属向量桶名称。
+	VectorBucketName *string `json:"vectorBucketName,omitempty" type:"string" locationName:"vectorBucketName"`
+
+	// 索引名称。
+	IndexName *string `json:"indexName,omitempty" type:"string" locationName:"indexName"`
+
+	// 索引 ARN，格式 krn:ksc:ks3vectors:<region>:<uid>:bucket/<bucket-name>/index/<index-name>。
+	IndexArn *string `json:"indexArn,omitempty" type:"string" locationName:"indexArn"`
 
 	// 向量数据类型，当前固定 float32。
 	DataType *string `json:"dataType,omitempty" type:"string" locationName:"dataType"`
@@ -120,17 +126,11 @@ type VectorIndex struct {
 	// 距离度量函数，euclidean（欧氏距离）/ cosine（余弦距离）。
 	DistanceMetric *string `json:"distanceMetric,omitempty" type:"string" locationName:"distanceMetric"`
 
-	// 索引 ARN，格式 krn:ksc:ks3vectors:<region>:<uid>:bucket/<bucket-name>/index/<index-name>。
-	IndexArn *string `json:"indexArn,omitempty" type:"string" locationName:"indexArn"`
-
-	// 索引名称。
-	IndexName *string `json:"indexName,omitempty" type:"string" locationName:"indexName"`
-
 	// 元数据配置，可能缺省。
 	MetadataConfiguration *MetadataConfiguration `json:"metadataConfiguration,omitempty" type:"structure" locationName:"metadataConfiguration"`
 
-	// 所属向量桶名称。
-	VectorBucketName *string `json:"vectorBucketName,omitempty" type:"string" locationName:"vectorBucketName"`
+	// 创建时间，epoch 毫秒时间戳。
+	CreationTime *int64 `json:"creationTime,omitempty" type:"long" locationName:"creationTime"`
 }
 
 // GetIndexOutput 获取向量索引详情的输出参数。
@@ -182,6 +182,12 @@ func (c *VectorsClient) GetIndexWithContext(ctx aws.Context, input *GetIndexInpu
 
 // ListIndexesInput 列举向量索引的输入参数。VectorBucketName 或 VectorBucketArn 二选一。
 type ListIndexesInput struct {
+	// 向量桶名称（与 VectorBucketArn 二选一，二者互斥）。
+	VectorBucketName *string `json:"vectorBucketName,omitempty" type:"string" locationName:"vectorBucketName"`
+
+	// 向量桶 ARN（与 VectorBucketName 二选一，二者互斥）。
+	VectorBucketArn *string `json:"vectorBucketArn,omitempty" type:"string" locationName:"vectorBucketArn"`
+
 	// 单次返回的最大数量，取值范围 1-500，不设时默认 100。
 	MaxResults *int64 `json:"maxResults,omitempty" type:"integer" locationName:"maxResults"`
 
@@ -191,26 +197,20 @@ type ListIndexesInput struct {
 	// 按索引名称前缀过滤。
 	Prefix *string `json:"prefix,omitempty" type:"string" locationName:"prefix"`
 
-	// 向量桶名称（与 VectorBucketArn 二选一，二者互斥）。
-	VectorBucketName *string `json:"vectorBucketName,omitempty" type:"string" locationName:"vectorBucketName"`
-
-	// 向量桶 ARN（与 VectorBucketName 二选一，二者互斥）。
-	VectorBucketArn *string `json:"vectorBucketArn,omitempty" type:"string" locationName:"vectorBucketArn"`
-
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
 // ListIndexesOutput 列举向量索引的输出参数。
 type ListIndexesOutput struct {
-	// 下一页分页令牌，为空表示已列举完毕。
-	NextToken *string `json:"nextToken,omitempty" type:"string" locationName:"nextToken"`
-
 	// 索引列表。
 	Indexes []*VectorIndex `json:"indexes,omitempty" type:"list" locationName:"indexes"`
+
+	// 下一页分页令牌，为空表示已列举完毕。
+	NextToken *string `json:"nextToken,omitempty" type:"string" locationName:"nextToken"`
 
 	// http响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
@@ -263,10 +263,10 @@ type DeleteIndexInput struct {
 	// 索引 ARN（与 VectorBucketName + IndexName 二选一，二者互斥）。
 	IndexArn *string `json:"indexArn,omitempty" type:"string" locationName:"indexArn"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 

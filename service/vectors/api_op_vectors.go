@@ -16,10 +16,10 @@ type PutVectorsInput struct {
 	// 写入的向量列表，单批最多 500 条。
 	Vectors []*Vector `json:"vectors,omitempty" type:"list" locationName:"vectors" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
@@ -103,10 +103,10 @@ type GetVectorsInput struct {
 	// 是否返回向量元数据，默认 false。
 	ReturnMetadata *bool `json:"returnMetadata,omitempty" type:"boolean" locationName:"returnMetadata"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
@@ -181,23 +181,23 @@ type ListVectorsInput struct {
 	// 并行列举的段数，取值范围 1-16，需与 SegmentIndex 同时指定。
 	SegmentCount *int64 `json:"segmentCount,omitempty" type:"integer" locationName:"segmentCount"`
 
-	// 当前列举的段索引，取值范围 1 到 SegmentCount（闭区间），需与 SegmentCount 同时指定。
+	// 当前列举的段索引，从 0 开始，取值范围 [0, SegmentCount)，需与 SegmentCount 同时指定。
 	SegmentIndex *int64 `json:"segmentIndex,omitempty" type:"integer" locationName:"segmentIndex"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
 // ListVectorsOutput 列举向量数据的输出参数。
 type ListVectorsOutput struct {
-	// 下一页分页令牌，为空表示已列举完毕。
-	NextToken *string `json:"nextToken,omitempty" type:"string" locationName:"nextToken"`
-
 	// 列举出的向量列表，响应不含 distance。
 	Vectors []*Vector `json:"vectors,omitempty" type:"list" locationName:"vectors"`
+
+	// 下一页分页令牌，为空表示已列举完毕。
+	NextToken *string `json:"nextToken,omitempty" type:"string" locationName:"nextToken"`
 
 	// http响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
@@ -253,10 +253,10 @@ type DeleteVectorsInput struct {
 	// 要删除的向量主键列表，不能为空。
 	Keys []*string `json:"keys,omitempty" type:"list" locationName:"keys" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 
@@ -331,10 +331,10 @@ type QueryVectorsInput struct {
 	// 是否返回相似度距离，默认 false。
 	ReturnDistance *bool `json:"returnDistance,omitempty" type:"boolean" locationName:"returnDistance"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `json:"-" location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `json:"-" location:"extendQueryParams" type:"map"`
 }
 

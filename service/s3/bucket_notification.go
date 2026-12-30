@@ -8,13 +8,13 @@ type PutBucketNotificationInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 存储桶事件通知规则的容器。
+	// 存储桶事件通知规则。
 	BucketNotification *BucketNotification `locationName:"Notification" type:"structure" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutBucketNotificationInput `json:"-" xml:"-"`
@@ -25,55 +25,38 @@ type metadataPutBucketNotificationInput struct {
 }
 
 type BucketNotification struct {
-	// 事件通知规则信息。
-	// 每个Bucket最多可同时配置10个事件通知规则。
+	// 事件通知规则信息，每个桶最多可同时配置 10 个事件通知规则。
 	Notifications []*Notification `locationName:"Notifications" type:"list"`
 }
 
 type Notification struct {
-	// 设置事件通知规则名称（单个UID内唯一），命名规范如下：
-	// 1.单个UID下创建的规则名称不能重复，重复设置就会覆盖。
-	// 2.长度不能超过32个字符。
-	// 3.必须以小写字母开头 ([a-z])，后面可以跟字母、数字或下划线 ([a-zA-Z0-9_]{0,31})。
+	// 事件通知规则名称，单 UID 内唯一，最长 32 字符，必须以小写字母开头，可跟字母、数字或下划线（[a-zA-Z0-9_]{0,31}）；
+	// 重复设置会覆盖。
 	RuleId *string `locationName:"RuleId" type:"string"`
 
-	// 事件通知内容推送至客户端地址的方式，取值如下：
-	// POST（默认）
-	// PUT
+	// 事件通知内容推送至客户端地址的方式，取值 POST（默认）、PUT。
 	Method *string `locationName:"Method" type:"string"`
 
 	// 设置需要触发消息通知的事件类型，单个规则支持选择多个事件类型。
 	Events []string `locationName:"Events" type:"list"`
 
-	// 设置需要触发事件通知的对象过滤规则。支持设置前缀（Prefix）、后缀（Suffix），即符合前后缀要求的文件才会触发事件通知规则。
-	// 1.如果同时设置了前缀与后缀规则，则事件需要同时满足二者，才会触发事件通知。
-	// 2.如果前后缀均未设置，则会匹配存储桶内所有对象。
-	// 3.单个规则（Rule）的路径不允许有重叠。
-	// 4.单条规则（Rule）支持最多同时设置5个触发路径。
-	// 5.两个规则（Rule）如果事件类型一致，则前缀或后缀不允许存在重叠。
+	// 触发事件通知的对象过滤规则，符合前缀（Prefix）、后缀（Suffix）要求的对象才触发；同时设置前后缀需同时满足，均未设置则匹配桶内所有对象。
+	// 单条规则最多 5 个触发路径且路径不可重叠，事件类型相同的不同规则前后缀也不可重叠。
 	Resources []*NotificationResource `locationName:"Resources" type:"list"`
 
-	// 包含回调地址信息的容器。
-	// 单个规则（Rule）内，最多支持填写5个回调地址。
+	// 回调地址信息，单个规则内最多支持 5 个回调地址。
 	Destinations []*NotificationDestination `locationName:"Destinations" type:"list"`
 
-	// 导出推送失败列表报告。
-	// 1.当触发事件通知规则时，KS3会将事件通知内容推送至客户回调地址内，推送成功后KS3接口会返回响应头x-kss-eventBridge-status ，该响应头的Value值为Base64编码，解码后的内容为Code: Success。
-	// 2.当触发事件通知规则时，由于网络抖动或其他异常场景导致事件通知内容推送至客户回调地址失败，KS3接口会返回响应头x-kss-eventBridge-status ，该响应头的Value值为Base64编码，解码后的内容为Code: Fail。
-	// 3.针对异常场景导致事件通知内容推送至客户回调地址失败，KS3会将该通知内容以失败列表的方式导出并每天定时投递至客户的指定桶内。
+	// 导出推送失败列表报告，推送失败的通知内容每天定时投递至指定桶；
+	// 事件推送结果通过响应头 x-kss-eventBridge-status 返回（Base64 编码的 Code: Success/Fail）。
 	Report *NotificationReport `locationName:"Report" type:"structure"`
 }
 
 type NotificationResource struct {
-	// 设置符合规则的对象前缀。取值：0-1024字节
-	// 1.当不填写Prefix和Suffix时，表示对整个桶内的文件均设置事件通知规则。
-	// 2.如果要匹配Bucket内下名称为examplefolder目录中的全部对象，则前缀填写为examplefolder/，后缀（Suffix）置空即可。
-	// 3.两个规则（Rule）如果事件类型一致，则前缀或后缀不允许存在重叠。
+	// 符合规则的对象前缀，长度 0-1024 字节；不填写前后缀时匹配整个桶内所有对象。
 	Prefix *string `locationName:"Prefix" type:"string"`
 
-	// 设置符合规则的对象后缀。取值：0-1024字节
-	// 1.如果要匹配Bucket内所有名称以.jpg结尾的对象，则前缀（Prefix）置空，后缀（Suffix）填写为.jpg即可。
-	// 2.两个规则（Rule）如果事件类型一致，则前缀或后缀不允许存在重叠。
+	// 符合规则的对象后缀，长度 0-1024 字节。
 	Suffix *string `locationName:"Suffix" type:"string"`
 }
 
@@ -81,12 +64,8 @@ type NotificationDestination struct {
 	// 回调地址信息的类型，固定取值：EndPoint。
 	DestType *string `locationName:"DestType" type:"string"`
 
-	// 回调地址。当触发事件通知时，KS3会以回调方式将事件通知消息体以JSON格式推送至该地址。
-	// 1.支持HTTP或HTTPS。
-	// 2.支持填写IP+端口号。示例：http://198.51.100.1:8080
-	// 3.支持填写域名地址。示例：http://test.com
-	// 4.支持填写带参数地址。示例：https://ip:port/oss/sync/{id}?ak=xxxx
-	// 5.仅支持公网推送，不支持内网推送。
+	// 回调地址，KS3 以 JSON 格式将事件消息推送至该地址；支持 HTTP/HTTPS 的 IP+端口、域名、带参数地址，
+	// 仅支持公网推送，不支持内网推送。
 	CallbackUrl *string `locationName:"CallbackUrl" type:"string"`
 }
 
@@ -100,20 +79,18 @@ type NotificationReport struct {
 	// 推送失败列表报告投递的桶名称。
 	Bucket *string `locationName:"Bucket" type:"string"`
 
-	// 推送失败列表报告投递的目录名称。取值范围：0-1024字节
-	// 如果Prefix不存在，KS3将自动创建该名称的Prefix。
+	// 推送失败列表报告投递的目录名称，长度 0-1024 字节，不存在时自动创建。
 	Prefix *string `locationName:"Prefix" type:"string"`
 }
 
 type PutBucketNotificationOutput struct {
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutBucketNotificationRequest generates a request for the PutBucketNotification operation.
 func (c *S3) PutBucketNotificationRequest(input *PutBucketNotificationInput) (req *aws.Request, output *PutBucketNotificationOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketNotification",
@@ -132,7 +109,7 @@ func (c *S3) PutBucketNotificationRequest(input *PutBucketNotificationInput) (re
 	return
 }
 
-// PutBucketNotification sets bucket notification configuration.
+// PutBucketNotification 设置桶事件通知配置。
 func (c *S3) PutBucketNotification(input *PutBucketNotificationInput) (*PutBucketNotificationOutput, error) {
 	req, out := c.PutBucketNotificationRequest(input)
 	err := req.Send()
@@ -150,21 +127,21 @@ type GetBucketNotificationInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type GetBucketNotificationOutput struct {
-	// 存储桶事件通知规则的容器。
+	// 存储桶事件通知规则。
 	BucketNotification *BucketNotification `locationName:"Notification" type:"structure"`
 
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetBucketNotificationOutput `json:"-" xml:"-"`
@@ -174,7 +151,6 @@ type metadataGetBucketNotificationOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"BucketNotification"`
 }
 
-// GetBucketNotificationRequest generates a request for the GetBucketNotification operation.
 func (c *S3) GetBucketNotificationRequest(input *GetBucketNotificationInput) (req *aws.Request, output *GetBucketNotificationOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketNotification",
@@ -195,7 +171,7 @@ func (c *S3) GetBucketNotificationRequest(input *GetBucketNotificationInput) (re
 	return
 }
 
-// GetBucketNotification gets bucket notification configuration.
+// GetBucketNotification 获取桶事件通知配置。
 func (c *S3) GetBucketNotification(input *GetBucketNotificationInput) (*GetBucketNotificationOutput, error) {
 	req, out := c.GetBucketNotificationRequest(input)
 	err := req.Send()
@@ -213,22 +189,24 @@ type DeleteBucketNotificationInput struct {
 	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 删除通知规则后是否立即停止推送。false（默认）：继续推送直至全部推完后再删除规则；true：立即停止推送并彻底删除规则。
+	TotalDelete *bool `location:"header" locationName:"x-amz-total-delete" type:"boolean"`
+
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type DeleteBucketNotificationOutput struct {
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// DeleteBucketNotificationRequest generates a request for the DeleteBucketNotification operation.
 func (c *S3) DeleteBucketNotificationRequest(input *DeleteBucketNotificationInput) (req *aws.Request, output *DeleteBucketNotificationOutput) {
 	op := &aws.Operation{
 		Name:       "DeleteBucketNotification",
@@ -246,7 +224,7 @@ func (c *S3) DeleteBucketNotificationRequest(input *DeleteBucketNotificationInpu
 	return
 }
 
-// DeleteBucketNotification deletes bucket notification configuration.
+// DeleteBucketNotification 删除桶事件通知配置。
 func (c *S3) DeleteBucketNotification(input *DeleteBucketNotificationInput) (*DeleteBucketNotificationOutput, error) {
 	req, out := c.DeleteBucketNotificationRequest(input)
 	err := req.Send()

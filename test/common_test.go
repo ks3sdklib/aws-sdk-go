@@ -19,11 +19,11 @@ func Test(t *testing.T) {
 	TestingT(t)
 }
 
-type Ks3utilCommandSuite struct {
+type KS3TestSuite struct {
 	startT time.Time
 }
 
-var _ = Suite(&Ks3utilCommandSuite{})
+var _ = Suite(&KS3TestSuite{})
 
 var (
 	endpoint                = os.Getenv("KS3_TEST_ENDPOINT")
@@ -38,11 +38,13 @@ var (
 	commonNamePrefix        = "go-sdk-test-"
 	testFileDir             = "go-sdk-test-file/"
 	timeout                 = 1 * time.Microsecond
+	// customerKey 是 SSE-C（客户提供密钥）测试用的加密密钥。
+	customerKey = "<encryption_key>"
 )
 
 // SetUpSuite 在测试套件启动前执行一次
-func (s *Ks3utilCommandSuite) SetUpSuite(c *C) {
-	fmt.Printf("set up Ks3utilCommandSuite\n")
+func (s *KS3TestSuite) SetUpSuite(c *C) {
+	fmt.Printf("set up KS3TestSuite\n")
 	// 清理上次异常退出残留的测试目录
 	os.RemoveAll(testFileDir)
 	var cre = credentials.NewStaticCredentials(accessKeyID, accessKeySecret, "")
@@ -60,7 +62,7 @@ func (s *Ks3utilCommandSuite) SetUpSuite(c *C) {
 }
 
 // SetUpBucketEnv 测试开始时，创建测试用bucket
-func (s *Ks3utilCommandSuite) SetUpBucketEnv(c *C) {
+func (s *KS3TestSuite) SetUpBucketEnv(c *C) {
 	bucket = commonNamePrefix + randLowStr(10)
 	_, err := client.CreateBucket(&s3.CreateBucketInput{
 		Bucket: aws.String(bucket),
@@ -70,16 +72,21 @@ func (s *Ks3utilCommandSuite) SetUpBucketEnv(c *C) {
 }
 
 // TearDownSuite 在测试套件用例都执行完成后执行一次
-func (s *Ks3utilCommandSuite) TearDownSuite(c *C) {
-	fmt.Printf("tear down Ks3utilCommandSuite\n")
-	// 无论桶清理是否成功都删除测试文件夹
-	defer func() {
-		if err := os.RemoveAll(testFileDir); err != nil {
-			fmt.Printf("remove %s failed: %v\n", testFileDir, err)
-		}
-	}()
+func (s *KS3TestSuite) TearDownSuite(c *C) {
+	fmt.Printf("tear down KS3TestSuite\n")
+	// 无论桶清理是否成功都删除测试产生的本地目录
+	defer removeDirs(testFileDir, "checkpoint", "temp")
 	// 删除测试bucket
 	RemoveBuckets(commonNamePrefix, c)
+}
+
+// removeDirs 删除多个本地目录，失败时打印提示
+func removeDirs(dirs ...string) {
+	for _, dir := range dirs {
+		if err := os.RemoveAll(dir); err != nil {
+			fmt.Printf("remove %s failed: %v\n", dir, err)
+		}
+	}
 }
 
 // RemoveBuckets 删除以prefix开头且没有合规保留策略的bucket
@@ -149,7 +156,7 @@ func RemoveBucket(bucketName string, c *C) {
 }
 
 // SetUpTest 在每个用例执行前执行一次
-func (s *Ks3utilCommandSuite) SetUpTest(c *C) {
+func (s *KS3TestSuite) SetUpTest(c *C) {
 	fmt.Printf("set up test:%s\n", c.TestName())
 	s.startT = time.Now()
 }
@@ -157,7 +164,7 @@ func (s *Ks3utilCommandSuite) SetUpTest(c *C) {
 var letters = []rune("0123456789abcdefghijklmnopqrstuvwxyz")
 
 // TearDownTest 在每个用例执行后执行一次
-func (s *Ks3utilCommandSuite) TearDownTest(c *C) {
+func (s *KS3TestSuite) TearDownTest(c *C) {
 	endT := time.Now()
 	cost := endT.UnixNano()/1000/1000 - s.startT.UnixNano()/1000/1000
 	fmt.Printf("tear down test:%s,cost:%d(ms)\n", c.TestName(), cost)
@@ -211,7 +218,7 @@ func createFileWithContent(filePath, content string) error {
 }
 
 // PutObject 上传单个文件
-func (s *Ks3utilCommandSuite) PutObject(key string, c *C) {
+func (s *KS3TestSuite) PutObject(key string, c *C) {
 	_, err := client.PutObject(&s3.PutObjectInput{
 		Bucket: aws.String(bucket),
 		Key:    aws.String(key),
@@ -221,7 +228,7 @@ func (s *Ks3utilCommandSuite) PutObject(key string, c *C) {
 }
 
 // CopyObject 拷贝单个文件
-func (s *Ks3utilCommandSuite) CopyObject(srcKey string, dstKey string, c *C) {
+func (s *KS3TestSuite) CopyObject(srcKey string, dstKey string, c *C) {
 	_, err := client.CopyObject(&s3.CopyObjectInput{
 		Bucket:       aws.String(bucket),
 		Key:          aws.String(dstKey),
@@ -232,7 +239,7 @@ func (s *Ks3utilCommandSuite) CopyObject(srcKey string, dstKey string, c *C) {
 }
 
 // HeadObject 判断文件是否存在
-func (s *Ks3utilCommandSuite) HeadObject(key string, c *C) {
+func (s *KS3TestSuite) HeadObject(key string, c *C) {
 	resp, err := client.HeadObject(&s3.HeadObjectInput{
 		Bucket: aws.String(bucket),
 		Key:    aws.String(key),
@@ -242,7 +249,7 @@ func (s *Ks3utilCommandSuite) HeadObject(key string, c *C) {
 }
 
 // DeleteObject 删除单个文件
-func (s *Ks3utilCommandSuite) DeleteObject(key string, c *C) {
+func (s *KS3TestSuite) DeleteObject(key string, c *C) {
 	_, err := client.DeleteObject(&s3.DeleteObjectInput{
 		Bucket: aws.String(bucket),
 		Key:    aws.String(key),
@@ -250,7 +257,7 @@ func (s *Ks3utilCommandSuite) DeleteObject(key string, c *C) {
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) DeleteObjectWithClient(client *s3.S3, bucket string, key string, c *C) {
+func (s *KS3TestSuite) DeleteObjectWithClient(client *s3.S3, bucket string, key string, c *C) {
 	_, err := client.DeleteObject(&s3.DeleteObjectInput{
 		Bucket: aws.String(bucket),
 		Key:    aws.String(key),
@@ -258,14 +265,14 @@ func (s *Ks3utilCommandSuite) DeleteObjectWithClient(client *s3.S3, bucket strin
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) CreateBucket(bucketName string, c *C) {
+func (s *KS3TestSuite) CreateBucket(bucketName string, c *C) {
 	_, err := client.CreateBucket(&s3.CreateBucketInput{
 		Bucket: aws.String(bucketName),
 	})
 	c.Assert(err, IsNil)
 }
 
-func (s *Ks3utilCommandSuite) DeleteBucket(bucketName string, c *C) {
+func (s *KS3TestSuite) DeleteBucket(bucketName string, c *C) {
 	_, err := client.DeleteBucket(&s3.DeleteBucketInput{
 		Bucket: aws.String(bucketName),
 	})

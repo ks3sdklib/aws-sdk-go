@@ -33,7 +33,6 @@ const DefaultMaxRetries = 3
 var DefaultConfig = &Config{
 	Credentials:                    DefaultChainCredentials,
 	Endpoint:                       "",
-	Ks3BillEndpoint:                "ks3bill.api.ksyun.com",
 	Region:                         "",
 	DisableSSL:                     false,
 	ManualSend:                     false,
@@ -58,7 +57,6 @@ var DefaultConfig = &Config{
 type Config struct {
 	Credentials                    *credentials.Credentials
 	Endpoint                       string
-	Ks3BillEndpoint                string
 	Region                         string
 	DisableSSL                     bool
 	ManualSend                     bool
@@ -74,10 +72,12 @@ type Config struct {
 	S3ForcePathStyle               bool
 	DomainMode                     bool
 	SignerVersion                  string
-	CrcCheckEnabled                bool // 允许crc64校验，默认为false
-	DisableRestProtocolURICleaning bool // 禁用path clean，默认为true
-	DisableDnsCache                bool // 禁用DNS缓存，默认为false
-	DisableHTTP2                   bool // 禁用HTTP2，默认为false
+	CrcCheckEnabled                bool              // 允许crc64校验，默认为false
+	DisableRestProtocolURICleaning bool              // 禁用path clean，默认为true
+	DisableDnsCache                bool              // 禁用DNS缓存，默认为false
+	DisableHTTP2                   bool              // 禁用HTTP2，默认为false
+	UploadBandwidthLimit           *BandwidthLimiter // 上传带宽限速器，单位：字节/秒，nil 表示不限速
+	DownloadBandwidthLimit         *BandwidthLimiter // 下载带宽限速器，单位：字节/秒，nil 表示不限速
 }
 
 // Copy will return a shallow copy of the Config object.
@@ -85,7 +85,6 @@ func (c Config) Copy() Config {
 	dst := Config{}
 	dst.Credentials = c.Credentials
 	dst.Endpoint = c.Endpoint
-	dst.Ks3BillEndpoint = c.Ks3BillEndpoint
 	dst.Region = c.Region
 	dst.DisableSSL = c.DisableSSL
 	dst.ManualSend = c.ManualSend
@@ -105,6 +104,8 @@ func (c Config) Copy() Config {
 	dst.DisableRestProtocolURICleaning = c.DisableRestProtocolURICleaning
 	dst.DisableDnsCache = c.DisableDnsCache
 	dst.DisableHTTP2 = c.DisableHTTP2
+	dst.UploadBandwidthLimit = c.UploadBandwidthLimit
+	dst.DownloadBandwidthLimit = c.DownloadBandwidthLimit
 	return dst
 }
 
@@ -130,12 +131,6 @@ func (c Config) Merge(newcfg *Config) *Config {
 		cfg.Endpoint = newcfg.Endpoint
 	} else {
 		cfg.Endpoint = c.Endpoint
-	}
-
-	if newcfg.Ks3BillEndpoint != "" {
-		cfg.Ks3BillEndpoint = newcfg.Ks3BillEndpoint
-	} else {
-		cfg.Ks3BillEndpoint = c.Ks3BillEndpoint
 	}
 
 	if newcfg.Region != "" {
@@ -249,6 +244,16 @@ func (c Config) Merge(newcfg *Config) *Config {
 		cfg.DisableRestProtocolURICleaning = newcfg.DisableRestProtocolURICleaning
 	} else {
 		cfg.DisableRestProtocolURICleaning = c.DisableRestProtocolURICleaning
+	}
+	if newcfg.UploadBandwidthLimit != nil {
+		cfg.UploadBandwidthLimit = newcfg.UploadBandwidthLimit
+	} else {
+		cfg.UploadBandwidthLimit = c.UploadBandwidthLimit
+	}
+	if newcfg.DownloadBandwidthLimit != nil {
+		cfg.DownloadBandwidthLimit = newcfg.DownloadBandwidthLimit
+	} else {
+		cfg.DownloadBandwidthLimit = c.DownloadBandwidthLimit
 	}
 
 	return &cfg

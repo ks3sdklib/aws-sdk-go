@@ -5,16 +5,16 @@ import (
 )
 
 type PutBucketEncryptionInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Bucket encryption configuration container.
+	// 桶加密配置。
 	ServerSideEncryptionConfiguration *ServerSideEncryptionConfiguration `locationName:"ServerSideEncryptionConfiguration" type:"structure" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 
 	metadataPutBucketEncryptionInput `json:"-" xml:"-"`
@@ -27,29 +27,28 @@ type metadataPutBucketEncryptionInput struct {
 }
 
 type ServerSideEncryptionConfiguration struct {
-	// Default encryption rule for bucket.
+	// 桶的默认加密规则。
 	Rule *BucketEncryptionRule `locationName:"Rule" type:"structure" required:"true"`
 }
 
 type BucketEncryptionRule struct {
-	// The child element of the default encryption configuration for the bucket.
+	// 桶默认加密配置。
 	ApplyServerSideEncryptionByDefault *ApplyServerSideEncryptionByDefault `locationName:"ApplyServerSideEncryptionByDefault" type:"structure" required:"true"`
 }
 
 type ApplyServerSideEncryptionByDefault struct {
-	// The server-side encryption algorithm to be used by the bucket's default encryption configuration.
+	// 桶默认加密配置使用的服务端加密算法。
 	SSEAlgorithm *string `locationName:"SSEAlgorithm" type:"string" required:"true"`
 }
 
 type PutBucketEncryptionOutput struct {
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutBucketEncryptionRequest generates a request for the PutBucketEncryption operation.
 func (c *S3) PutBucketEncryptionRequest(input *PutBucketEncryptionInput) (req *aws.Request, output *PutBucketEncryptionOutput) {
 	op := &aws.Operation{
 		Name:       "PutBucketEncryption",
@@ -68,7 +67,7 @@ func (c *S3) PutBucketEncryptionRequest(input *PutBucketEncryptionInput) (req *a
 	return
 }
 
-// PutBucketEncryption sets bucket encryption configuration.
+// PutBucketEncryption 设置桶的加密配置。
 func (c *S3) PutBucketEncryption(input *PutBucketEncryptionInput) (*PutBucketEncryptionOutput, error) {
 	req, out := c.PutBucketEncryptionRequest(input)
 	err := req.Send()
@@ -83,24 +82,24 @@ func (c *S3) PutBucketEncryptionWithContext(ctx aws.Context, input *PutBucketEnc
 }
 
 type GetBucketEncryptionInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type GetBucketEncryptionOutput struct {
-	// Bucket encryption configuration container.
+	// 桶加密配置。
 	ServerSideEncryptionConfiguration *ServerSideEncryptionConfiguration `locationName:"ServerSideEncryptionConfiguration" type:"structure"`
 
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 
 	metadataGetBucketEncryptionOutput `json:"-" xml:"-"`
@@ -110,7 +109,6 @@ type metadataGetBucketEncryptionOutput struct {
 	SDKShapeTraits bool `type:"structure" payload:"ServerSideEncryptionConfiguration"`
 }
 
-// GetBucketEncryptionRequest generates a request for the GetBucketEncryption operation.
 func (c *S3) GetBucketEncryptionRequest(input *GetBucketEncryptionInput) (req *aws.Request, output *GetBucketEncryptionOutput) {
 	op := &aws.Operation{
 		Name:       "GetBucketEncryption",
@@ -128,7 +126,7 @@ func (c *S3) GetBucketEncryptionRequest(input *GetBucketEncryptionInput) (req *a
 	return
 }
 
-// GetBucketEncryption gets bucket encryption configuration.
+// GetBucketEncryption 获取桶的加密配置。
 func (c *S3) GetBucketEncryption(input *GetBucketEncryptionInput) (*GetBucketEncryptionOutput, error) {
 	req, out := c.GetBucketEncryptionRequest(input)
 	err := req.Send()
@@ -143,25 +141,24 @@ func (c *S3) GetBucketEncryptionWithContext(ctx aws.Context, input *GetBucketEnc
 }
 
 type DeleteBucketEncryptionInput struct {
-	// The name of the bucket.
+	// 存储桶名称。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// Set extend request headers. If the existing fields do not support setting the request header you need, you can set it through this field.
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// Set extend query params. If the existing fields do not support setting the query param you need, you can set it through this field.
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type DeleteBucketEncryptionOutput struct {
-	// The HTTP headers of the response.
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// The HTTP status code of the response.
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// DeleteBucketEncryptionRequest generates a request for the DeleteBucketEncryption operation.
 func (c *S3) DeleteBucketEncryptionRequest(input *DeleteBucketEncryptionInput) (req *aws.Request, output *DeleteBucketEncryptionOutput) {
 	op := &aws.Operation{
 		Name:       "DeleteBucketEncryption",
@@ -179,7 +176,7 @@ func (c *S3) DeleteBucketEncryptionRequest(input *DeleteBucketEncryptionInput) (
 	return
 }
 
-// DeleteBucketEncryption deletes bucket encryption configuration.
+// DeleteBucketEncryption 删除桶的加密配置。
 func (c *S3) DeleteBucketEncryption(input *DeleteBucketEncryptionInput) (*DeleteBucketEncryptionOutput, error) {
 	req, out := c.DeleteBucketEncryptionRequest(input)
 	err := req.Send()

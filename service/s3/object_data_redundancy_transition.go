@@ -6,28 +6,27 @@ type PutObjectDataRedundancyTransitionInput struct {
 	// 目标桶名。
 	Bucket *string `location:"uri" locationName:"Bucket" type:"string" required:"true"`
 
-	// 目标对象的Key。
+	// 目标对象 Key。
 	Key *string `location:"uri" locationName:"Key" type:"string" required:"true"`
 
 	// 文件的冗余类型。
 	DataRedundancyType *string `location:"header" locationName:"x-amz-data-redundancy-type" type:"string"`
 
-	// 设置扩展请求头。如果现有字段不支持设置所需的请求头，您可以通过此字段进行设置。
+	// 扩展请求头，用于设置其它字段未覆盖的请求头。
 	ExtendHeaders map[string]*string `location:"extendHeaders" type:"map"`
 
-	// 设置扩展查询参数。如果现有字段不支持设置所需的查询参数，您可以通过此字段进行设置。
+	// 扩展查询参数，用于设置其它字段未覆盖的查询参数。
 	ExtendQueryParams map[string]*string `location:"extendQueryParams" type:"map"`
 }
 
 type PutObjectDataRedundancyTransitionOutput struct {
-	// http响应头。
+	// HTTP 响应头。
 	Metadata map[string]*string `location:"headers" type:"map"`
 
-	// http响应状态码。
+	// HTTP 响应状态码。
 	StatusCode *int64 `location:"statusCode" type:"integer"`
 }
 
-// PutObjectDataRedundancyTransitionRequest generates a request for the PutObjectDataRedundancyTransition operation.
 func (c *S3) PutObjectDataRedundancyTransitionRequest(input *PutObjectDataRedundancyTransitionInput) (req *aws.Request, output *PutObjectDataRedundancyTransitionOutput) {
 	op := &aws.Operation{
 		Name:       "PutObjectDataRedundancyTransition",
@@ -49,7 +48,7 @@ func (c *S3) PutObjectDataRedundancyTransitionRequest(input *PutObjectDataRedund
 	return
 }
 
-// PutObjectDataRedundancyTransition sets object data redundancy transition.
+// PutObjectDataRedundancyTransition 发起对象数据冗余类型转换。
 func (c *S3) PutObjectDataRedundancyTransition(input *PutObjectDataRedundancyTransitionInput) (*PutObjectDataRedundancyTransitionOutput, error) {
 	req, out := c.PutObjectDataRedundancyTransitionRequest(input)
 	err := req.Send()
